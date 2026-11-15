@@ -1,0 +1,9 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/forms';
+
+@layer base {
+	button,
+	a {
+		@apply cursor-pointer;
+	}
+}

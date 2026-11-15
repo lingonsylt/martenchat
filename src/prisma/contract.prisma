@@ -1,0 +1,48 @@
+// use prisma-8
+model User {
+  id           Uuid                       @id @default(uuid(7))
+
+  username     String                     @unique
+  passwordHash String
+
+  items        Item[]
+  connections  Connection[]
+
+  createdAt    TimestamptzString          @default(now())
+  updatedAt    temporal.updatedAtString()
+
+  @@index([username])
+}
+
+model Item {
+  id          Uuid                       @id @default(uuid(7))
+
+  data        String
+
+  creator     User                       @relation(fields: [creatorId], references: [id])
+  creatorId   Uuid
+
+  connections Connection[]
+
+  createdAt   TimestamptzString          @default(now())
+  updatedAt   temporal.updatedAtString()
+}
+
+model Connection {
+  id        Uuid                       @id @default(uuid(7))
+
+  data      String
+
+  item      Item                       @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  itemId    Uuid
+
+  user      User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    Uuid
+
+  createdAt TimestamptzString          @default(now())
+  updatedAt temporal.updatedAtString()
+
+  @@unique([itemId, userId])
+  @@index([itemId])
+  @@index([userId])
+}
