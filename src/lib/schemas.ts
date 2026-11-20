@@ -1,8 +1,9 @@
 import * as v from 'valibot';
+import { base64ToBytes } from './utils';
 
 export const nonEmptyString = () => v.pipe(v.string(), v.nonEmpty())
 
-export const uuid = (message = "Invalid UUID") =>
+export const uuidSchema = (message = "Invalid UUID") =>
 	v.pipe(v.string(), v.uuid(message), v.brand('UUID'));
 
 export const sessionTokenSchema = () => v.pipe(
@@ -12,3 +13,5 @@ export const sessionTokenSchema = () => v.pipe(
 	v.toLowerCase(),
 	v.brand('SessionToken')
 );
+
+export const encryptedSchema = () => v.pipe(v.string(), v.base64(), v.transform(base64ToBytes));

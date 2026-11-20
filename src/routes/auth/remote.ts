@@ -1,41 +1,55 @@
-import { form, getRequestEvent } from "$app/server";
+import { command, form, getRequestEvent } from "$app/server";
 import * as v from "valibot";
 import { db } from "../../prisma/db";
 import { createSession, deleteAllUserSessions, deleteSession, deleteSessionCookie, getSessionUser, setSessionCookie } from "#lib/server/sessions.ts";
 import { error, invalid, redirect } from "@sveltejs/kit";
-import { nonEmptyString, sessionTokenSchema } from "#lib/schemas.ts";
+import { encryptedSchema, nonEmptyString, sessionTokenSchema } from "#lib/schemas.ts";
+import { generateAccountNumber } from "#lib/random.ts";
 
-export const auth = form(
+export const login = command(
 	v.object({
-		username: nonEmptyString(),
-		password: nonEmptyString(),
-		action: v.picklist(['login', 'register'])
+		accountNumber: nonEmptyString(),
+		authKey: nonEmptyString(),
 	}),
-	async ({ username, password, action }) => {
-		if (action === 'login') {
-			const user = await db.orm.public.User.first({ username });
-			if (!user) invalid('Invalid credentials');
+	async ({ accountNumber, authKey }) => {
+		const user = await db.orm.public.User.first({ accountNumber });
+		if (!user) invalid('Invalid credentials');
 
-			const isCorrect = await Bun.password.verify(password, user.passwordHash)
-			if (!isCorrect) invalid('Invalid credentials')
+		const isValid = await Bun.password.verify(authKey, user.authKeyHash)
+		if (!isValid) invalid('Invalid credentials')
 
-			const token = await createSession(user.id);
-			setSessionCookie(token)
-			redirect(303, "/");
-		} else {
-			const passwordHash = await Bun.password.hash(password)
+		const token = await createSession(user.id);
+		setSessionCookie(token)
+		return { success: true };
+	},
+);
+
+export const register = command(
+	v.object({
+		nameEncrypted: encryptedSchema(),
+		authKey: nonEmptyString(),
+	}),
+	async ({ nameEncrypted, authKey }) => {
+		const authKeyHash = await Bun.password.hash(authKey)
+
+		for (let attempt = 0; attempt < 10; attempt++) {
+			const accountNumber = generateAccountNumber();
 			try {
-				const newUser = await db.orm.public.User.create({ username, passwordHash });
+				const newUser = await db.orm.public.User.create({ accountNumber, nameEncrypted, authKeyHash });
+
 				const token = await createSession(newUser.id);
 				setSessionCookie(token)
-				redirect(303, "/");
+
+				return { success: true }
 			} catch (error) {
 				if (error instanceof Error && 'sqlState' in error && error.sqlState === '23505') {
-					invalid('Username is taken');
+					continue
 				}
 				throw error;
 			}
 		}
+
+		return { success: false, error: 'Failed to generate unique account number' };
 	},
 );
 
@@ -44,8 +58,8 @@ export const deleteUser = form(
 	async () => {
 		const { locals } = getRequestEvent();
 
-		const ownedItems = await db.orm.public.Item.first({ creatorId: locals.userId })
-		if (ownedItems) error(400, 'User with owned items cannot be deleted')
+		const ownedRooms = await db.orm.public.Room.first({ ownerId: locals.userId })
+		if (ownedRooms) error(400, 'User with owned rooms cannot be deleted')
 
 		await db.orm.public.User.where({ id: locals.userId }).delete()
 		await deleteAllUserSessions(locals.userId)

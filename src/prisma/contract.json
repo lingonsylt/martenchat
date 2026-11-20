@@ -4,12 +4,16 @@
   "target": "postgres",
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
-    "Connection": {
-      "model": "Connection",
+    "Membership": {
+      "model": "Membership",
       "namespace": "public"
     },
-    "Item": {
-      "model": "Item",
+    "Message": {
+      "model": "Message",
+      "namespace": "public"
+    },
+    "Room": {
+      "model": "Room",
       "namespace": "public"
     },
     "User": {
@@ -21,19 +25,12 @@
     "namespaces": {
       "public": {
         "models": {
-          "Connection": {
+          "Membership": {
             "fields": {
               "createdAt": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz-string@1",
-                  "kind": "scalar"
-                }
-              },
-              "data": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -44,10 +41,24 @@
                   "kind": "scalar"
                 }
               },
-              "itemId": {
+              "nameEncrypted": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bytea@1",
+                  "kind": "scalar"
+                }
+              },
+              "roomId": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "roomKeyEncrypted": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bytea@1",
                   "kind": "scalar"
                 }
               },
@@ -67,19 +78,34 @@
               }
             },
             "relations": {
-              "item": {
+              "messages": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "authorId"
+                  ]
+                },
+                "to": {
+                  "model": "Message",
+                  "namespace": "public"
+                }
+              },
+              "room": {
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
                   "localFields": [
-                    "itemId"
+                    "roomId"
                   ],
                   "targetFields": [
                     "id"
                   ]
                 },
                 "to": {
-                  "model": "Item",
+                  "model": "Room",
                   "namespace": "public"
                 }
               },
@@ -105,14 +131,17 @@
                 "createdAt": {
                   "column": "createdAt"
                 },
-                "data": {
-                  "column": "data"
-                },
                 "id": {
                   "column": "id"
                 },
-                "itemId": {
-                  "column": "itemId"
+                "nameEncrypted": {
+                  "column": "nameEncrypted"
+                },
+                "roomId": {
+                  "column": "roomId"
+                },
+                "roomKeyEncrypted": {
+                  "column": "roomKeyEncrypted"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -122,11 +151,25 @@
                 }
               },
               "namespaceId": "public",
-              "table": "Connection"
+              "table": "Membership"
             }
           },
-          "Item": {
+          "Message": {
             "fields": {
+              "authorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "contentEncrypted": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bytea@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -134,21 +177,21 @@
                   "kind": "scalar"
                 }
               },
-              "creatorId": {
+              "id": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               },
-              "data": {
-                "nullable": false,
+              "replyToId": {
+                "nullable": true,
                 "type": {
-                  "codecId": "pg/text@1",
+                  "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               },
-              "id": {
+              "roomId": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/uuid@1",
@@ -164,27 +207,173 @@
               }
             },
             "relations": {
-              "connections": {
+              "author": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "authorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Membership",
+                  "namespace": "public"
+                }
+              },
+              "replies": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
                     "id"
                   ],
                   "targetFields": [
-                    "itemId"
+                    "replyToId"
                   ]
                 },
                 "to": {
-                  "model": "Connection",
+                  "model": "Message",
                   "namespace": "public"
                 }
               },
-              "creator": {
+              "replyTo": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "replyToId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Message",
+                  "namespace": "public"
+                }
+              },
+              "room": {
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
                   "localFields": [
-                    "creatorId"
+                    "roomId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Room",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "authorId": {
+                  "column": "authorId"
+                },
+                "contentEncrypted": {
+                  "column": "contentEncrypted"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "replyToId": {
+                  "column": "replyToId"
+                },
+                "roomId": {
+                  "column": "roomId"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Message"
+            }
+          },
+          "Room": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "nameEncrypted": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bytea@1",
+                  "kind": "scalar"
+                }
+              },
+              "ownerId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "memberships": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "roomId"
+                  ]
+                },
+                "to": {
+                  "model": "Membership",
+                  "namespace": "public"
+                }
+              },
+              "messages": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "roomId"
+                  ]
+                },
+                "to": {
+                  "model": "Message",
+                  "namespace": "public"
+                }
+              },
+              "owner": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "ownerId"
                   ],
                   "targetFields": [
                     "id"
@@ -201,25 +390,39 @@
                 "createdAt": {
                   "column": "createdAt"
                 },
-                "creatorId": {
-                  "column": "creatorId"
-                },
-                "data": {
-                  "column": "data"
-                },
                 "id": {
                   "column": "id"
+                },
+                "nameEncrypted": {
+                  "column": "nameEncrypted"
+                },
+                "ownerId": {
+                  "column": "ownerId"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
                 }
               },
               "namespaceId": "public",
-              "table": "Item"
+              "table": "Room"
             }
           },
           "User": {
             "fields": {
+              "accountNumber": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "authKeyHash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -234,10 +437,10 @@
                   "kind": "scalar"
                 }
               },
-              "passwordHash": {
+              "nameEncrypted": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/text@1",
+                  "codecId": "pg/bytea@1",
                   "kind": "scalar"
                 }
               },
@@ -247,17 +450,10 @@
                   "codecId": "pg/timestamptz-string@1",
                   "kind": "scalar"
                 }
-              },
-              "username": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
               }
             },
             "relations": {
-              "connections": {
+              "memberships": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
@@ -268,42 +464,45 @@
                   ]
                 },
                 "to": {
-                  "model": "Connection",
+                  "model": "Membership",
                   "namespace": "public"
                 }
               },
-              "items": {
+              "ownedRooms": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
                     "id"
                   ],
                   "targetFields": [
-                    "creatorId"
+                    "ownerId"
                   ]
                 },
                 "to": {
-                  "model": "Item",
+                  "model": "Room",
                   "namespace": "public"
                 }
               }
             },
             "storage": {
               "fields": {
+                "accountNumber": {
+                  "column": "accountNumber"
+                },
+                "authKeyHash": {
+                  "column": "authKeyHash"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
                 "id": {
                   "column": "id"
                 },
-                "passwordHash": {
-                  "column": "passwordHash"
+                "nameEncrypted": {
+                  "column": "nameEncrypted"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
-                },
-                "username": {
-                  "column": "username"
                 }
               },
               "namespaceId": "public",
@@ -319,7 +518,7 @@
       "public": {
         "entries": {
           "table": {
-            "Connection": {
+            "Membership": {
               "columns": {
                 "createdAt": {
                   "codecId": "pg/timestamptz-string@1",
@@ -330,19 +529,24 @@
                   },
                   "nullable": false
                 },
-                "data": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
                 "id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
-                "itemId": {
+                "nameEncrypted": {
+                  "codecId": "pg/bytea@1",
+                  "dataType": "pg/bytea",
+                  "nullable": false
+                },
+                "roomId": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "roomKeyEncrypted": {
+                  "codecId": "pg/bytea@1",
+                  "dataType": "pg/bytea",
                   "nullable": false
                 },
                 "updatedAt": {
@@ -359,27 +563,27 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "Connection_itemId_idx_41357140"
+                    "name": "Membership_roomId_idx_fe51d647"
                   },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "itemId"
+                      "roomId"
                     ],
                     "namespaceId": "public",
-                    "tableName": "Connection"
+                    "tableName": "Membership"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "Item"
+                    "tableName": "Room"
                   }
                 },
                 {
                   "index": {
-                    "name": "Connection_userId_idx_a489d58a"
+                    "name": "Membership_userId_idx_a489d58a"
                   },
                   "onDelete": "cascade",
                   "source": {
@@ -387,7 +591,7 @@
                       "userId"
                     ],
                     "namespaceId": "public",
-                    "tableName": "Connection"
+                    "tableName": "Membership"
                   },
                   "target": {
                     "columns": [
@@ -401,18 +605,18 @@
               "indexes": [
                 {
                   "columns": [
-                    "itemId"
+                    "roomId"
                   ],
-                  "name": "Connection_itemId_idx_41357140",
-                  "prefix": "Connection_itemId_idx",
+                  "name": "Membership_roomId_idx_fe51d647",
+                  "prefix": "Membership_roomId_idx",
                   "unique": false
                 },
                 {
                   "columns": [
                     "userId"
                   ],
-                  "name": "Connection_userId_idx_a489d58a",
-                  "prefix": "Connection_userId_idx",
+                  "name": "Membership_userId_idx_a489d58a",
+                  "prefix": "Membership_userId_idx",
                   "unique": false
                 }
               ],
@@ -424,14 +628,24 @@
               "uniques": [
                 {
                   "columns": [
-                    "itemId",
+                    "roomId",
                     "userId"
                   ]
                 }
               ]
             },
-            "Item": {
+            "Message": {
               "columns": {
+                "authorId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "contentEncrypted": {
+                  "codecId": "pg/bytea@1",
+                  "dataType": "pg/bytea",
+                  "nullable": false
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-string@1",
                   "dataType": "pg/timestamptz",
@@ -441,17 +655,17 @@
                   },
                   "nullable": false
                 },
-                "creatorId": {
+                "id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
-                "data": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
+                "replyToId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
                 },
-                "id": {
+                "roomId": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
@@ -465,31 +679,85 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "Item_creatorId_idx_3a77d800"
+                    "name": "Message_roomId_idx_fe51d647"
                   },
                   "source": {
                     "columns": [
-                      "creatorId"
+                      "roomId"
                     ],
                     "namespaceId": "public",
-                    "tableName": "Item"
+                    "tableName": "Message"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "User"
+                    "tableName": "Room"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Message_authorId_idx_e47547ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "authorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Message"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Membership"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Message_replyToId_idx_f2e7fcdc"
+                  },
+                  "source": {
+                    "columns": [
+                      "replyToId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Message"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Message"
                   }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
-                    "creatorId"
+                    "authorId"
                   ],
-                  "name": "Item_creatorId_idx_3a77d800",
-                  "prefix": "Item_creatorId_idx",
+                  "name": "Message_authorId_idx_e47547ed",
+                  "prefix": "Message_authorId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "replyToId"
+                  ],
+                  "name": "Message_replyToId_idx_f2e7fcdc",
+                  "prefix": "Message_replyToId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "roomId"
+                  ],
+                  "name": "Message_roomId_idx_fe51d647",
+                  "prefix": "Message_roomId_idx",
                   "unique": false
                 }
               ],
@@ -500,7 +768,7 @@
               },
               "uniques": []
             },
-            "User": {
+            "Room": {
               "columns": {
                 "createdAt": {
                   "codecId": "pg/timestamptz-string@1",
@@ -516,19 +784,101 @@
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
-                "passwordHash": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                "nameEncrypted": {
+                  "codecId": "pg/bytea@1",
+                  "dataType": "pg/bytea",
+                  "nullable": false
+                },
+                "ownerId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-string@1",
                   "dataType": "pg/timestamptz",
                   "nullable": false
-                },
-                "username": {
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Room_ownerId_idx_e2d0c1ef"
+                  },
+                  "source": {
+                    "columns": [
+                      "ownerId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Room"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "ownerId"
+                  ],
+                  "name": "Room_ownerId_idx_e2d0c1ef",
+                  "prefix": "Room_ownerId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "User": {
+              "checks": [
+                {
+                  "expression": "\"accountNumber\\\" ~ '^[0-9]{16}$'",
+                  "name": "account_number_format_2b577d3d",
+                  "prefix": "account_number_format"
+                }
+              ],
+              "columns": {
+                "accountNumber": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "nullable": false
+                },
+                "authKeyHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "nameEncrypted": {
+                  "codecId": "pg/bytea@1",
+                  "dataType": "pg/bytea",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
                   "nullable": false
                 }
               },
@@ -542,7 +892,7 @@
               "uniques": [
                 {
                   "columns": [
-                    "username"
+                    "accountNumber"
                   ]
                 }
               ]
@@ -553,19 +903,19 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "5b6fe23136fea89d8904969846b4a849c94fd3e354f2e595074620e87fb9fbb9"
+    "storageHash": "e077b7b3bb8f236d75d6bd8d902b24133de95af98ce72e174038ca7ad25c497a"
   },
   "execution": {
-    "executionHash": "91ea43743500b8bf6bbdfd6520801f595ce6bc0b21f83611c5a5d9882bf8f0d1",
+    "executionHash": "2a49293015ac1d79e2a05c56ab643e599f7eecc0decb7f5d4c8f2a04ffd9c7ad",
     "mutations": {
       "defaults": [
         {
           "onCreate": {
-            "id": "uuidv7",
+            "id": "uuidv4",
             "kind": "generator"
           },
           "ref": {
-            "entry": "Connection",
+            "entry": "Membership",
             "field": "id",
             "namespace": "public"
           }
@@ -580,18 +930,18 @@
             "kind": "generator"
           },
           "ref": {
-            "entry": "Connection",
+            "entry": "Membership",
             "field": "updatedAt",
             "namespace": "public"
           }
         },
         {
           "onCreate": {
-            "id": "uuidv7",
+            "id": "uuidv4",
             "kind": "generator"
           },
           "ref": {
-            "entry": "Item",
+            "entry": "Message",
             "field": "id",
             "namespace": "public"
           }
@@ -606,14 +956,40 @@
             "kind": "generator"
           },
           "ref": {
-            "entry": "Item",
+            "entry": "Message",
             "field": "updatedAt",
             "namespace": "public"
           }
         },
         {
           "onCreate": {
-            "id": "uuidv7",
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Room",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Room",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
             "kind": "generator"
           },
           "ref": {

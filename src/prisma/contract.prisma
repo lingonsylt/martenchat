@@ -1,48 +1,75 @@
 // use prisma-8
 model User {
-  id           Uuid                       @id @default(uuid(7))
+  id            Uuid                       @id @default(uuid())
 
-  username     String                     @unique
-  passwordHash String
+  accountNumber String                     @unique
+  nameEncrypted Bytes
+  authKeyHash   String
 
-  items        Item[]
-  connections  Connection[]
+  memberships   Membership[]
+  ownedRooms    Room[]
 
-  createdAt    TimestamptzString          @default(now())
-  updatedAt    temporal.updatedAtString()
+  createdAt     TimestamptzString          @default(now())
+  updatedAt     temporal.updatedAtString()
 
-  @@index([username])
+  @@check(expression: sql`"accountNumber\" ~ '^[0-9]{16}$'`, name: "account_number_format")
+  @@index([accountNumber])
 }
 
-model Item {
-  id          Uuid                       @id @default(uuid(7))
+model Room {
+  id            Uuid         @id @default(uuid())
 
-  data        String
+  nameEncrypted Bytes
 
-  creator     User                       @relation(fields: [creatorId], references: [id])
-  creatorId   Uuid
+  owner         User         @relation(fields: [ownerId], references: [id])
+  ownerId       Uuid
 
-  connections Connection[]
+  memberships   Membership[]
+  messages      Message[]
 
-  createdAt   TimestamptzString          @default(now())
-  updatedAt   temporal.updatedAtString()
+  createdAt        TimestamptzString          @default(now())
+  updatedAt        temporal.updatedAtString()
 }
 
-model Connection {
-  id        Uuid                       @id @default(uuid(7))
+model Membership {
+  id               Uuid                       @id @default(uuid())
 
-  data      String
+  nameEncrypted    Bytes
+  roomKeyEncrypted Bytes
 
-  item      Item                       @relation(fields: [itemId], references: [id], onDelete: Cascade)
-  itemId    Uuid
+  room             Room                       @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  roomId           Uuid
 
-  user      User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId    Uuid
+  user             User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId           Uuid
 
-  createdAt TimestamptzString          @default(now())
-  updatedAt temporal.updatedAtString()
+  messages         Message[]
 
-  @@unique([itemId, userId])
-  @@index([itemId])
+  createdAt        TimestamptzString          @default(now())
+  updatedAt        temporal.updatedAtString()
+
+  @@unique([roomId, userId])
+  @@index([roomId])
   @@index([userId])
+}
+
+model Message {
+  id               Uuid                       @id @default(uuid())
+
+  contentEncrypted Bytes
+
+  room             Room                       @relation(fields: [roomId], references: [id])
+  roomId           Uuid
+
+  author           Membership                 @relation(fields: [authorId], references: [id])
+  authorId         Uuid
+
+  replyTo          Message?                   @relation(fields: [replyToId], references: [id])
+  replyToId        Uuid?
+  replies          Message[]
+
+  createdAt        TimestamptzString          @default(now())
+  updatedAt        temporal.updatedAtString()
+
+  @@index([roomId])
 }
