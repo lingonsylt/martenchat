@@ -19,7 +19,6 @@
 	let passphrase = $state('');
 
 	const handleLogin = async (e) => {
-		// Login
 		e.preventDefault();
 		const baseKey = await passphraseToKey(passphrase);
 		const authKey = await deriveAuthKey(baseKey);

@@ -34,7 +34,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-string@1",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -177,7 +177,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-string@1",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -190,13 +190,6 @@
               },
               "replyToId": {
                 "nullable": true,
-                "type": {
-                  "codecId": "pg/uuid@1",
-                  "kind": "scalar"
-                }
-              },
-              "roomId": {
-                "nullable": false,
                 "type": {
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
@@ -265,22 +258,6 @@
                   "namespace": "public"
                 }
               },
-              "room": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "roomId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Room",
-                  "namespace": "public"
-                }
-              },
               "topic": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -315,9 +292,6 @@
                 "replyToId": {
                   "column": "replyToId"
                 },
-                "roomId": {
-                  "column": "roomId"
-                },
                 "topicId": {
                   "column": "topicId"
                 },
@@ -334,7 +308,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-string@1",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -380,21 +354,6 @@
                 },
                 "to": {
                   "model": "Membership",
-                  "namespace": "public"
-                }
-              },
-              "messages": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "roomId"
-                  ]
-                },
-                "to": {
-                  "model": "Message",
                   "namespace": "public"
                 }
               },
@@ -457,7 +416,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-string@1",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -564,7 +523,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-string@1",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -659,7 +618,7 @@
             "Membership": {
               "columns": {
                 "createdAt": {
-                  "codecId": "pg/timestamptz-string@1",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "dataType": "pg/timestamptz",
                   "default": {
                     "expression": "now()",
@@ -785,7 +744,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "pg/timestamptz-string@1",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "dataType": "pg/timestamptz",
                   "default": {
                     "expression": "now()",
@@ -803,11 +762,6 @@
                   "dataType": "pg/uuid",
                   "nullable": true
                 },
-                "roomId": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": false
-                },
                 "topicId": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
@@ -820,25 +774,6 @@
                 }
               },
               "foreignKeys": [
-                {
-                  "index": {
-                    "name": "Message_roomId_idx_fe51d647"
-                  },
-                  "source": {
-                    "columns": [
-                      "roomId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Message"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Room"
-                  }
-                },
                 {
                   "index": {
                     "name": "Message_topicId_idx_6f05808f"
@@ -916,14 +851,6 @@
                 },
                 {
                   "columns": [
-                    "roomId"
-                  ],
-                  "name": "Message_roomId_idx_fe51d647",
-                  "prefix": "Message_roomId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
                     "topicId"
                   ],
                   "name": "Message_topicId_idx_6f05808f",
@@ -941,7 +868,7 @@
             "Room": {
               "columns": {
                 "createdAt": {
-                  "codecId": "pg/timestamptz-string@1",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "dataType": "pg/timestamptz",
                   "default": {
                     "expression": "now()",
@@ -1011,7 +938,7 @@
             "Topic": {
               "columns": {
                 "createdAt": {
-                  "codecId": "pg/timestamptz-string@1",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "dataType": "pg/timestamptz",
                   "default": {
                     "expression": "now()",
@@ -1098,7 +1025,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "pg/timestamptz-string@1",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "dataType": "pg/timestamptz",
                   "default": {
                     "expression": "now()",
@@ -1143,7 +1070,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "f458b98e9eecfd9083ff09f1d4b93d4cbf3833199db7e82e31d37a901038b243"
+    "storageHash": "63287244e7ae8a1d6557d185551b2cf96b3bf055c62b15c835b1b47bcbceae3a"
   },
   "execution": {
     "executionHash": "945bed37fd15f4e4f97c7b9545aaf454d31eb98f3b79fbe7206936bc91beb6f0",

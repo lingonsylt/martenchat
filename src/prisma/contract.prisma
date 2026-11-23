@@ -9,7 +9,7 @@ model User {
   memberships   Membership[]
   ownedRooms    Room[]
 
-  createdAt     TimestamptzString          @default(now())
+  createdAt     Timestamptz                @default(now())
   updatedAt     temporal.updatedAtString()
 
   @@check(expression: sql`"accountNumber\" ~ '^[0-9]{16}$'`, name: "account_number_format")
@@ -26,9 +26,8 @@ model Room {
 
   memberships   Membership[]
   topics        Topic[]
-  messages      Message[]
 
-  createdAt     TimestamptzString          @default(now())
+  createdAt     Timestamptz                @default(now())
   updatedAt     temporal.updatedAtString()
 }
 
@@ -42,7 +41,7 @@ model Topic {
 
   messages      Message[]
 
-  createdAt     TimestamptzString          @default(now())
+  createdAt     Timestamptz                @default(now())
   updatedAt     temporal.updatedAtString()
 }
 
@@ -60,7 +59,7 @@ model Membership {
 
   messages         Message[]
 
-  createdAt        TimestamptzString          @default(now())
+  createdAt        Timestamptz                @default(now())
   updatedAt        temporal.updatedAtString()
 
   @@unique([roomId, userId])
@@ -73,9 +72,6 @@ model Message {
 
   contentEncrypted Bytes
 
-  room             Room                       @relation(fields: [roomId], references: [id])
-  roomId           Uuid
-
   topic            Topic                      @relation(fields: [topicId], references: [id])
   topicId          Uuid
 
@@ -86,8 +82,8 @@ model Message {
   replyToId        Uuid?
   replies          Message[]
 
-  createdAt        TimestamptzString          @default(now())
+  createdAt        Timestamptz                @default(now())
   updatedAt        temporal.updatedAtString()
 
-  @@index([roomId])
+  @@index([topicId])
 }

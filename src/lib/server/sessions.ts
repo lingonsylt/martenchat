@@ -8,6 +8,11 @@ const generateSessionToken = () => randomBytes(32).toString('hex')
 
 const hashSessionToken = (sessionToken: string) => SHA256.hash(sessionToken, 'hex')
 
+export const getLocals = () => {
+	const { locals } = getRequestEvent()
+	return locals
+}
+
 export const getSessionCookie = () => {
 	const { cookies } = getRequestEvent();
 	return cookies.get("sessionToken")
