@@ -17,18 +17,33 @@ model User {
 }
 
 model Room {
-  id            Uuid         @id @default(uuid())
+  id            Uuid                       @id @default(uuid())
 
   nameEncrypted Bytes
 
-  owner         User         @relation(fields: [ownerId], references: [id])
+  owner         User                       @relation(fields: [ownerId], references: [id])
   ownerId       Uuid
 
   memberships   Membership[]
+  topics        Topic[]
   messages      Message[]
 
-  createdAt        TimestamptzString          @default(now())
-  updatedAt        temporal.updatedAtString()
+  createdAt     TimestamptzString          @default(now())
+  updatedAt     temporal.updatedAtString()
+}
+
+model Topic {
+  id            Uuid                       @id @default(uuid())
+
+  nameEncrypted Bytes
+
+  room          Room                       @relation(fields: [roomId], references: [id])
+  roomId        Uuid
+
+  messages      Message[]
+
+  createdAt     TimestamptzString          @default(now())
+  updatedAt     temporal.updatedAtString()
 }
 
 model Membership {
@@ -60,6 +75,9 @@ model Message {
 
   room             Room                       @relation(fields: [roomId], references: [id])
   roomId           Uuid
+
+  topic            Topic                      @relation(fields: [topicId], references: [id])
+  topicId          Uuid
 
   author           Membership                 @relation(fields: [authorId], references: [id])
   authorId         Uuid

@@ -16,6 +16,10 @@
       "model": "Room",
       "namespace": "public"
     },
+    "Topic": {
+      "model": "Topic",
+      "namespace": "public"
+    },
     "User": {
       "model": "User",
       "namespace": "public"
@@ -198,6 +202,13 @@
                   "kind": "scalar"
                 }
               },
+              "topicId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
@@ -269,6 +280,22 @@
                   "model": "Room",
                   "namespace": "public"
                 }
+              },
+              "topic": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "topicId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Topic",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -290,6 +317,9 @@
                 },
                 "roomId": {
                   "column": "roomId"
+                },
+                "topicId": {
+                  "column": "topicId"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -383,6 +413,21 @@
                   "model": "User",
                   "namespace": "public"
                 }
+              },
+              "topics": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "roomId"
+                  ]
+                },
+                "to": {
+                  "model": "Topic",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -405,6 +450,99 @@
               },
               "namespaceId": "public",
               "table": "Room"
+            }
+          },
+          "Topic": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "nameEncrypted": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bytea@1",
+                  "kind": "scalar"
+                }
+              },
+              "roomId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "messages": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "topicId"
+                  ]
+                },
+                "to": {
+                  "model": "Message",
+                  "namespace": "public"
+                }
+              },
+              "room": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "roomId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Room",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "nameEncrypted": {
+                  "column": "nameEncrypted"
+                },
+                "roomId": {
+                  "column": "roomId"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Topic"
             }
           },
           "User": {
@@ -670,6 +808,11 @@
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
+                "topicId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-string@1",
                   "dataType": "pg/timestamptz",
@@ -694,6 +837,25 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Room"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Message_topicId_idx_6f05808f"
+                  },
+                  "source": {
+                    "columns": [
+                      "topicId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Message"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Topic"
                   }
                 },
                 {
@@ -758,6 +920,14 @@
                   ],
                   "name": "Message_roomId_idx_fe51d647",
                   "prefix": "Message_roomId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "topicId"
+                  ],
+                  "name": "Message_topicId_idx_6f05808f",
+                  "prefix": "Message_topicId_idx",
                   "unique": false
                 }
               ],
@@ -838,6 +1008,76 @@
               },
               "uniques": []
             },
+            "Topic": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "nameEncrypted": {
+                  "codecId": "pg/bytea@1",
+                  "dataType": "pg/bytea",
+                  "nullable": false
+                },
+                "roomId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Topic_roomId_idx_fe51d647"
+                  },
+                  "source": {
+                    "columns": [
+                      "roomId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Topic"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Room"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "roomId"
+                  ],
+                  "name": "Topic_roomId_idx_fe51d647",
+                  "prefix": "Topic_roomId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "User": {
               "checks": [
                 {
@@ -903,10 +1143,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "e077b7b3bb8f236d75d6bd8d902b24133de95af98ce72e174038ca7ad25c497a"
+    "storageHash": "f458b98e9eecfd9083ff09f1d4b93d4cbf3833199db7e82e31d37a901038b243"
   },
   "execution": {
-    "executionHash": "2a49293015ac1d79e2a05c56ab643e599f7eecc0decb7f5d4c8f2a04ffd9c7ad",
+    "executionHash": "945bed37fd15f4e4f97c7b9545aaf454d31eb98f3b79fbe7206936bc91beb6f0",
     "mutations": {
       "defaults": [
         {
@@ -983,6 +1223,32 @@
           },
           "ref": {
             "entry": "Room",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Topic",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Topic",
             "field": "updatedAt",
             "namespace": "public"
           }

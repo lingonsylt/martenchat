@@ -2,7 +2,7 @@ import { command, form, getRequestEvent } from "$app/server";
 import * as v from "valibot";
 import { db } from "../../prisma/db";
 import { createSession, deleteAllUserSessions, deleteSession, deleteSessionCookie, getSessionUser, setSessionCookie } from "#lib/server/sessions.ts";
-import { error, invalid, redirect } from "@sveltejs/kit";
+import { error, invalid } from "@sveltejs/kit";
 import { encryptedSchema, nonEmptyString, sessionTokenSchema } from "#lib/schemas.ts";
 import { generateAccountNumber } from "#lib/random.ts";
 
@@ -20,7 +20,7 @@ export const login = command(
 
 		const token = await createSession(user.id);
 		setSessionCookie(token)
-		return { success: true };
+		return { ok: true };
 	},
 );
 
@@ -40,7 +40,7 @@ export const register = command(
 				const token = await createSession(newUser.id);
 				setSessionCookie(token)
 
-				return { success: true }
+				return { ok: true, accountNumber }
 			} catch (error) {
 				if (error instanceof Error && 'sqlState' in error && error.sqlState === '23505') {
 					continue
@@ -49,7 +49,7 @@ export const register = command(
 			}
 		}
 
-		return { success: false, error: 'Failed to generate unique account number' };
+		return { ok: false, error: 'Failed to generate unique account number' };
 	},
 );
 
