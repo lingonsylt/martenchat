@@ -1,7 +1,7 @@
 <script lang="ts">
 	import {
 		deriveAuthKey,
-		deriveEncryptionKey,
+		deriveMasterKey,
 		encryptString,
 		passphraseToKey
 	} from '#lib/client/crypto.ts';
@@ -26,7 +26,7 @@
 			const { ok } = await login({ accountNumber, authKey });
 			if (ok) {
 				console.log('auth success');
-				secrets.masterKey = await deriveEncryptionKey(baseKey);
+				secrets.masterKey = await deriveMasterKey(baseKey);
 				await goto(resolve('/(main)'));
 			} else {
 				console.log('auth failed');
@@ -39,7 +39,7 @@
 		e.preventDefault();
 		const baseKey = await passphraseToKey(passphrase);
 		const authKey = await deriveAuthKey(baseKey);
-		const masterKey = await deriveEncryptionKey(baseKey);
+		const masterKey = await deriveMasterKey(baseKey);
 		const nameEncrypted = await encryptString(masterKey, name);
 		try {
 			const { ok, accountNumber } = await register({ nameEncrypted, authKey });
