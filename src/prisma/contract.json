@@ -181,6 +181,13 @@
                   "kind": "scalar"
                 }
               },
+              "edited": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -285,6 +292,9 @@
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "edited": {
+                  "column": "edited"
                 },
                 "id": {
                   "column": "id"
@@ -752,6 +762,15 @@
                   },
                   "nullable": false
                 },
+                "edited": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
                 "id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
@@ -1070,7 +1089,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "63287244e7ae8a1d6557d185551b2cf96b3bf055c62b15c835b1b47bcbceae3a"
+    "storageHash": "374a5df20d546b4ad3867c5d55947aa4ea1a7971a417d5e833588c2982a3d763"
   },
   "execution": {
     "executionHash": "945bed37fd15f4e4f97c7b9545aaf454d31eb98f3b79fbe7206936bc91beb6f0",

@@ -71,6 +71,7 @@ model Message {
   id               Uuid                       @id @default(uuid())
 
   contentEncrypted Bytes
+  edited           Boolean                    @default(false)
 
   topic            Topic                      @relation(fields: [topicId], references: [id])
   topicId          Uuid

@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'63287244e7ae8a1d6557d185551b2cf96b3bf055c62b15c835b1b47bcbceae3a'>;
+  StorageHashBase<'374a5df20d546b4ad3867c5d55947aa4ea1a7971a417d5e833588c2982a3d763'>;
 export type ExecutionHash =
   ExecutionHashBase<'945bed37fd15f4e4f97c7b9545aaf454d31eb98f3b79fbe7206936bc91beb6f0'>;
 export type ProfileHash =
@@ -247,6 +247,7 @@ export type FieldOutputTypes = {
       readonly authorId: CodecTypes['pg/uuid@1']['output'];
       readonly contentEncrypted: CodecTypes['pg/bytea@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly edited: CodecTypes['pg/bool@1']['output'];
       readonly id: CodecTypes['pg/uuid@1']['output'];
       readonly replyToId: CodecTypes['pg/uuid@1']['output'] | null;
       readonly topicId: CodecTypes['pg/uuid@1']['output'];
@@ -291,6 +292,7 @@ export type FieldInputTypes = {
       readonly authorId: CodecTypes['pg/uuid@1']['input'];
       readonly contentEncrypted: CodecTypes['pg/bytea@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly edited: CodecTypes['pg/bool@1']['input'];
       readonly id: CodecTypes['pg/uuid@1']['input'];
       readonly replyToId: CodecTypes['pg/uuid@1']['input'] | null;
       readonly topicId: CodecTypes['pg/uuid@1']['input'];
@@ -335,6 +337,7 @@ export type StorageColumnTypes = {
       readonly authorId: CodecTypes['pg/uuid@1']['output'];
       readonly contentEncrypted: CodecTypes['pg/bytea@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly edited: CodecTypes['pg/bool@1']['output'];
       readonly id: CodecTypes['pg/uuid@1']['output'];
       readonly replyToId: CodecTypes['pg/uuid@1']['output'] | null;
       readonly topicId: CodecTypes['pg/uuid@1']['output'];
@@ -379,6 +382,7 @@ export type StorageColumnInputTypes = {
       readonly authorId: CodecTypes['pg/uuid@1']['input'];
       readonly contentEncrypted: CodecTypes['pg/bytea@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly edited: CodecTypes['pg/bool@1']['input'];
       readonly id: CodecTypes['pg/uuid@1']['input'];
       readonly replyToId: CodecTypes['pg/uuid@1']['input'] | null;
       readonly topicId: CodecTypes['pg/uuid@1']['input'];
@@ -427,6 +431,7 @@ export namespace Models {
     authorId: CodecTypes['pg/uuid@1']['output'];
     contentEncrypted: CodecTypes['pg/bytea@1']['output'];
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    edited: CodecTypes['pg/bool@1']['output'];
     id: CodecTypes['pg/uuid@1']['output'];
     replyToId: CodecTypes['pg/uuid@1']['output'] | null;
     topicId: CodecTypes['pg/uuid@1']['output'];
@@ -607,6 +612,16 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly edited: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
                   readonly many: false;
                 };
                 readonly id: {
@@ -981,6 +996,10 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-temporal@1';
                 };
               };
+              readonly edited: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
@@ -1057,6 +1076,7 @@ type ContractBase = Omit<
                 readonly authorId: { readonly column: 'authorId' };
                 readonly contentEncrypted: { readonly column: 'contentEncrypted' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly edited: { readonly column: 'edited' };
                 readonly id: { readonly column: 'id' };
                 readonly replyToId: { readonly column: 'replyToId' };
                 readonly topicId: { readonly column: 'topicId' };
