@@ -1,0 +1,81 @@
+import * as v from "valibot";
+import { command, form, query } from "$app/server"
+import { encryptedSchema, uuidSchema } from "#lib/schemas.ts";
+import { getLocals } from "#lib/server/sessions.ts";
+import { verifyTopicAccess } from "#lib/server/utils.ts";
+import { error } from "@sveltejs/kit";
+import { db } from "../../prisma/db";
+
+
+export const sendMessage = command(
+	v.object({
+		contentEncrypted: encryptedSchema('message'),
+		topicId: uuidSchema(),
+		replyToId: v.optional(uuidSchema())
+	}),
+	async ({ contentEncrypted, topicId, replyToId }) => {
+		const { userId } = getLocals()
+
+		const hasAccess = await verifyTopicAccess(userId, topicId)
+		if (!hasAccess) error(400, 'Topic does not exist')
+
+		if (replyToId) {
+			const replyTo = await db.orm.public.Message.first({ id: replyToId, topicId })
+			if (!replyTo) error(400, 'Replying to nonexistent message')
+		}
+
+		await db.orm.public.Message.create({ contentEncrypted, authorId: userId, topicId, replyToId })
+	}
+)
+
+export const deleteMessage = form(
+	v.object({
+		id: uuidSchema()
+	}),
+	async ({ id }) => {
+		const { userId } = getLocals()
+
+		const message = await db.orm.public.Message.first({ id })
+		if (!message || message.authorId !== userId) error(400, 'Owned message not found')
+
+		await db.orm.public.Message.where({ id }).delete()
+	}
+)
+
+export const editMessage = command(
+	v.object({
+		messageId: uuidSchema(),
+		contentEncrypted: encryptedSchema('message')
+	}),
+	async ({ messageId, contentEncrypted }) => {
+		const { userId } = getLocals()
+
+		const message = await db.orm.public.Message.first({ id: messageId })
+		if (!message || message.authorId !== userId) error(400, 'Owned message not found')
+
+		await db.orm.public.Message.where({ id: messageId }).update({ contentEncrypted, edited: true })
+	}
+)
+
+export const getTopicMessages = query(
+	v.object({
+		topicId: uuidSchema(),
+		offset: v.optional(v.pipe(v.number(), v.safeInteger()), 0)
+	}),
+	async ({ topicId, offset }) => {
+		const { userId } = getLocals()
+
+		const hasAccess = await verifyTopicAccess(userId, topicId)
+		if (!hasAccess) error(404, 'Topic not found')
+
+		const messages = await db.orm.public.Message
+			.where({ topicId }).
+			select('id', 'contentEncrypted', 'authorId', 'replyToId', 'createdAt', 'updatedAt')
+			.orderBy(m => m.createdAt.desc())
+			.offset(offset)
+			.limit(20)
+			.all()
+
+		return messages
+	}
+)
