@@ -18,7 +18,7 @@
 	let accountNumber = $state('');
 	let passphrase = $state('');
 
-	const handleLogin = async (e) => {
+	const handleLogin = async (e: SubmitEvent) => {
 		e.preventDefault();
 		const baseKey = await passphraseToKey(passphrase);
 		const authKey = await deriveAuthKey(baseKey);
@@ -35,7 +35,7 @@
 			console.log(error);
 		}
 	};
-	const handleRegister = async (e) => {
+	const handleRegister = async (e: SubmitEvent) => {
 		e.preventDefault();
 		const baseKey = await passphraseToKey(passphrase);
 		const authKey = await deriveAuthKey(baseKey);
