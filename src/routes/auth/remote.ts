@@ -26,7 +26,7 @@ export const login = command(
 
 export const register = command(
 	v.object({
-		nameEncrypted: encryptedSchema(),
+		nameEncrypted: encryptedSchema('name'),
 		authKey: nonEmptyString(),
 	}),
 	async ({ nameEncrypted, authKey }) => {

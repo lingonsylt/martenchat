@@ -60,7 +60,7 @@ export const getTopicMessages = query(
 
 export const sendMessage = command(
 	v.object({
-		contentEncrypted: encryptedSchema(),
+		contentEncrypted: encryptedSchema('message'),
 		topicId: uuidSchema(),
 		replyToId: v.optional(uuidSchema())
 	}),
