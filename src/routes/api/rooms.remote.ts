@@ -14,8 +14,17 @@ export const createRoom = command(
 	async ({ roomNameEncrypted, ownerNameEncrypted, roomKeyForOwner }) => {
 		const { userId } = getLocals()
 
-		const room = await db.orm.public.Room.create({ nameEncrypted: roomNameEncrypted, ownerId: userId })
-		await db.orm.public.Membership.create({ roomId: room.id, userId, nameEncrypted: ownerNameEncrypted, roomKeyEncrypted: roomKeyForOwner })
+		const room = await db.orm.public.Room.create({
+			nameEncrypted: roomNameEncrypted,
+			ownerId: userId
+		})
+
+		await db.orm.public.Membership.create({
+			roomId: room.id,
+			userId,
+			nameEncrypted: ownerNameEncrypted,
+			roomKeyEncrypted: roomKeyForOwner
+		})
 	}
 )
 
