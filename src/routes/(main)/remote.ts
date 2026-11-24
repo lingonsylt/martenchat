@@ -6,7 +6,7 @@ import { db } from "../../prisma/db";
 import * as v from "valibot";
 
 
-export const getRooms = query(async () => {
+export const getMemberships = query(async () => {
 	const { userId } = getLocals()
 
 	const rooms = await db.orm.public.Membership
