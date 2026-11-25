@@ -8,7 +8,7 @@
 	import { secrets } from '#lib/client/secrets.svelte.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { login, register } from './remote';
+	import { login, register } from '../api/auth.remote';
 
 	const ZEROS = '0000 0000 0000 0000';
 
