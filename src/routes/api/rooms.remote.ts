@@ -1,6 +1,6 @@
 import { encryptedSchema, uuidSchema } from '#lib/schemas.ts'
 import { getLocals } from '#lib/server/sessions.ts'
-import { command, form } from '$app/server'
+import { command, form, query } from '$app/server'
 import * as v from 'valibot'
 import { db } from '../../prisma/db'
 import { error } from '@sveltejs/kit'
@@ -41,3 +41,19 @@ export const deleteRoom = form(
 		await db.orm.public.Room.where({ id }).delete()
 	}
 )
+
+export const getRoom = query(uuidSchema(), async (roomId) => {
+	const { userId } = getLocals()
+
+	const membership = await db.orm.public.Membership.first({ roomId, userId })
+	if (!membership) error(404, 'Room not found')
+
+	const room = await db.orm.public.Room
+		.where({ id: roomId })
+		.include('topics', t => t.select('id', 'nameEncrypted'))
+		.include('memberships', m => m.select('id', 'nameEncrypted'))
+		.first()
+
+	if (!room) error(404, 'Room not found')
+	return room
+})
