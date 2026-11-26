@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { decryptSymmetrical } from '#lib/client/crypto.ts';
+	import { decryptSymmetricKeySymmetrical } from '#lib/client/crypto.ts';
 	import { secrets } from '#lib/client/secrets.svelte.ts';
 	import { resolve } from '$app/paths';
+	import type { UUID } from 'crypto';
 	import type { LayoutProps } from '../$types';
 	import { getMemberships } from './remote';
 
@@ -11,19 +12,28 @@
 	$effect(() => {
 		if (memberships && secrets.masterKey) {
 			for (const membership of memberships) {
-				const roomKey = decryptSymmetrical(secrets.masterKey, membership.roomKeyEncrypted)
+				if (!membership.room) console.error('Membership without room detected');
+				decryptSymmetricKeySymmetrical(secrets.masterKey, membership.roomKeyEncrypted).then(
+					(key) => (secrets.roomKeys[membership.room!.id] = key)
+				);
 			}
 		}
-	})
+	});
 </script>
 
-<aside class="flex flex-col">
-	{#each memberships as membership (membership.room?.id)}
-		{#if !membership.room}
-			<p>broken membership error flizz</p>
-		{:else}
-			<a href={resolve('/(main)')}>{membership.room.nameEncrypted}</a>
-		{/if}
-	{/each}
-</aside>
-{@render children()}
+<div class="absolute top-0 left-0 flex h-dvh w-dvh items-stretch justify-stretch">
+	<aside class="flex flex-col bg-mist-900">
+		{#each memberships as membership (membership.room?.id)}
+			{#if !membership.room}
+				<p>broken membership error flizz</p>
+			{:else}
+				<a href={resolve('/(main)/', { roomId: membership.room.id })}
+					>{membership.room.nameEncrypted}</a
+				>
+			{/if}
+		{/each}
+	</aside>
+	<div class="flex-1">
+		{@render children()}
+	</div>
+</div>

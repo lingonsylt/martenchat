@@ -1,6 +1,6 @@
 import type { UUID } from "crypto";
 
-type KeyMap = Record<UUID, CryptoKey>
+type KeyMap = Record<UUID, CryptoKey | null>
 
 interface Secrets {
 	masterKey: CryptoKey | null
