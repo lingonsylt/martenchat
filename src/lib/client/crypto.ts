@@ -123,8 +123,9 @@ export const decryptSymmetricKeySymmetrical = async (wrappingKey: CryptoKey, com
 	return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt'])
 }
 
+// TODO fix this function
 export const roomDecrypt = async (roomId: string, encrypted: Uint8Array) => {
 	const key = secrets.roomKeys[roomId as UUID]
-	
+	if (!key) return 'key not found'
 	return decryptString(key, encrypted)
 }
