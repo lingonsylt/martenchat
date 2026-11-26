@@ -27,7 +27,7 @@
 			{#if !membership.room}
 				<p>broken membership error flizz</p>
 			{:else}
-				<a href={resolve('/(main)/', { roomId: membership.room.id })}
+				<a href={resolve('/(main)/room/[roomId]', { roomId: membership.room.id })}
 					>{membership.room.nameEncrypted}</a
 				>
 			{/if}

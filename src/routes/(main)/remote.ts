@@ -1,7 +1,6 @@
-import { uuidSchema } from "#lib/schemas.ts";
+
 import { getLocals } from "#lib/server/sessions.ts";
 import { query } from "$app/server";
-import { error } from "@sveltejs/kit";
 import { db } from "../../prisma/db";
 
 
