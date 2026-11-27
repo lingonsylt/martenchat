@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { trimToLimit, type TextKind } from '#lib/limits.ts';
+	import type { HTMLInputAttributes } from 'svelte/elements';
 
-	interface Props {
+	interface Props extends HTMLInputAttributes {
 		kind: TextKind;
 		input: string;
-		placeholder?: string;
 	}
 
-	let { kind, input = $bindable(''), placeholder = '' }: Props = $props();
+	let { kind, input = $bindable(), ...rest }: Props = $props();
 
 	$effect(() => {
 		if (input.length > 0) {
@@ -16,4 +16,4 @@
 	});
 </script>
 
-<input type="text" {placeholder} bind:value={input} />
+<input type="text" bind:value={input} {...rest} />
