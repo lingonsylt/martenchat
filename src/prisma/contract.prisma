@@ -12,7 +12,7 @@ model User {
   createdAt     Timestamptz                @default(now())
   updatedAt     temporal.updatedAtString()
 
-  @@check(expression: sql`"accountNumber\" ~ '^[0-9]{16}$'`, name: "account_number_format")
+  @@check(expression: sql`"accountNumber" ~ '^[0-9]{16}$'`, name: "account_number_format")
   @@index([accountNumber])
 }
 

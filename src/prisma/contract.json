@@ -1027,8 +1027,8 @@
             "User": {
               "checks": [
                 {
-                  "expression": "\"accountNumber\\\" ~ '^[0-9]{16}$'",
-                  "name": "account_number_format_2b577d3d",
+                  "expression": "\"accountNumber\" ~ '^[0-9]{16}$'",
+                  "name": "account_number_format_2052ca4a",
                   "prefix": "account_number_format"
                 }
               ],
@@ -1089,7 +1089,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "374a5df20d546b4ad3867c5d55947aa4ea1a7971a417d5e833588c2982a3d763"
+    "storageHash": "4eaf9317fcdcef9054ee407029077328dd75fb64f38c49f0d3ae297b140aa2b0"
   },
   "execution": {
     "executionHash": "945bed37fd15f4e4f97c7b9545aaf454d31eb98f3b79fbe7206936bc91beb6f0",
