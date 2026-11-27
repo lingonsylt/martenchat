@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { getMemberName } from '#lib/client/state.svelte.ts';
-	import type { Message } from '#lib/types.ts';
+	import type { MaybePendingKey, Message } from '#lib/types.ts';
 	import Cryptext from './Cryptext.svelte';
 
 	interface Props {
 		message: Message;
-		key: CryptoKey;
+		key: MaybePendingKey;
 	}
 
 	const { message, key }: Props = $props();
@@ -17,7 +17,7 @@
 	{#if nameEncrypted}
 		<Cryptext encr={nameEncrypted} {key} kind="name" />
 	{:else}
-		no name fruzz
+		no name
 	{/if}
 	<Cryptext encr={message.contentEncrypted} {key} kind="message" />
 	{#if message.edited}
