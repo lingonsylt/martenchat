@@ -26,7 +26,10 @@
 </script>
 
 <div class="absolute top-0 left-0 flex h-dvh w-dvh items-stretch justify-stretch">
-	<aside class="flex flex-col bg-mist-900">
+	<aside class="flex flex-col">
+		{#if memberships.length === 0}
+			<p>No rooms</p>
+		{/if}
 		{#each memberships as membership (membership.room?.id)}
 			{#if !membership.room}
 				<p>broken membership error flizz</p>
