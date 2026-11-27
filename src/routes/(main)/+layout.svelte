@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { decryptSymmetricKeySymmetrical } from '#lib/client/crypto.ts';
 	import { getMasterKey, setRoomKey } from '#lib/client/secrets.svelte.ts';
-	import { resolve } from '$app/paths';
+	import PopupHost from '#lib/components/PopupHost.svelte';
+	import RoomList from '#lib/components/RoomList.svelte';
 	import type { LayoutProps } from '../$types';
 	import { getMemberships } from './remote';
 
@@ -26,19 +27,8 @@
 </script>
 
 <div class="fixed inset-x-0 top-0 flex h-dvh items-stretch justify-stretch">
-	<aside class="flex flex-col">
-		{#if memberships.length === 0}
-			<p>No rooms</p>
-		{/if}
-		{#each memberships as membership (membership.room?.id)}
-			{#if !membership.room}
-				<p>broken membership error flizz</p>
-			{:else}
-				<a href={resolve('/(main)/room/[roomId]', { roomId: membership.room.id })}
-					>{membership.room.nameEncrypted}</a
-				>
-			{/if}
-		{/each}
+	<aside>
+		<RoomList {memberships} />
 	</aside>
 	<div class="flex-1">
 		{@render children()}
