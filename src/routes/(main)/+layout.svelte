@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { decryptSymmetricKeySymmetrical } from '#lib/client/crypto.ts';
-	import { secrets } from '#lib/client/secrets.svelte.ts';
+	import { getMasterKey, setRoomKey } from '#lib/client/secrets.svelte.ts';
 	import { resolve } from '$app/paths';
-	import type { UUID } from 'crypto';
 	import type { LayoutProps } from '../$types';
 	import { getMemberships } from './remote';
 
@@ -10,11 +9,16 @@
 
 	const memberships = await getMemberships();
 	$effect(() => {
-		if (memberships && secrets.masterKey) {
+		if (memberships && getMasterKey()) {
+			const key = getMasterKey();
+			if (!key) return;
 			for (const membership of memberships) {
-				if (!membership.room) console.error('Membership without room detected');
-				decryptSymmetricKeySymmetrical(secrets.masterKey, membership.roomKeyEncrypted).then(
-					(key) => (secrets.roomKeys[membership.room!.id] = key)
+				if (!membership.room) {
+					console.error('Membership without room detected');
+					continue;
+				}
+				decryptSymmetricKeySymmetrical(key, membership.roomKeyEncrypted).then((key) =>
+					setRoomKey(membership.room!.id, key)
 				);
 			}
 		}
