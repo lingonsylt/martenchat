@@ -1,6 +1,6 @@
-const AES_GCM_OVERHEAD = 12 + 16; // IV + GCM tag
+const AES_GCM_OVERHEAD = 12 + 16;
 const AES_256_KEY_BYTES = 32;
-const RSA_OUTPUT_BYTES = 4096 / 8; // must match modulusLength in your keygen
+const RSA_OUTPUT_BYTES = 4096 / 8;
 const MAX_UTF8_BYTES_PER_CODE_POINT = 4;
 
 export const CHAR_LIMITS = {
