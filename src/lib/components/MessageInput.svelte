@@ -3,6 +3,7 @@
 	import { trimToLimit } from '#lib/limits.ts';
 	import type { UUID } from 'crypto';
 	import { sendMessage } from '../../routes/api/messages.remote';
+	import LimitedInput from './LimitedInput.svelte';
 
 	interface Props {
 		key: CryptoKey;
@@ -13,12 +14,6 @@
 
 	let input = $state('');
 
-	$effect(() => {
-		if (input.length > 0) {
-			input = trimToLimit('message', input);
-		}
-	});
-
 	const handleSubmit = async (e: SubmitEvent) => {
 		e.preventDefault();
 		const trimmed = trimToLimit('message', input); // Redundant or good practice?
@@ -28,5 +23,5 @@
 </script>
 
 <form onsubmit={handleSubmit}>
-	<input type="text" placeholder="Send a message" bind:value={input} />
+	<LimitedInput placeholder="Send a message" bind:input kind="message" />
 </form>
