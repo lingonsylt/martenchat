@@ -5,7 +5,7 @@
 		encryptString,
 		passphraseToKey
 	} from '#lib/client/crypto.ts';
-	import { secrets } from '#lib/client/secrets.svelte.ts';
+	import { setMasterKey } from '#lib/client/secrets.svelte.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { login, register } from '../api/auth.remote';
@@ -26,7 +26,7 @@
 			const { ok } = await login({ accountNumber, authKey });
 			if (ok) {
 				console.log('auth success');
-				secrets.masterKey = await deriveMasterKey(baseKey);
+				setMasterKey(await deriveMasterKey(baseKey));
 				await goto(resolve('/(main)'));
 			} else {
 				console.log('auth failed');
@@ -45,7 +45,7 @@
 			const { ok, accountNumber } = await register({ nameEncrypted, authKey });
 			if (ok) {
 				console.log('auth success', accountNumber!);
-				secrets.masterKey = masterKey;
+				setMasterKey(masterKey);
 				await goto(resolve('/(main)'));
 			} else {
 				console.log('auth failed');
@@ -66,7 +66,6 @@
 			<label>
 				Account Number
 				<input
-					disabled={registerChecked}
 					inputmode="numeric"
 					autocomplete="off"
 					maxlength={19}
