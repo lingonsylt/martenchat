@@ -15,7 +15,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 			event.locals.sessionToken = sessionToken;
 		}
 	}
-	if (event.locals.userId && event.url.pathname === '/auth') redirect(303, "/");
+	if (event.locals.userId && event.url.pathname === '/auth') redirect(303, '/');
+	if (!event.locals.userId && event.route.id?.startsWith('/(main)')) redirect(303, '/auth')
 
 	const response = await resolve(event);
 	return response;
