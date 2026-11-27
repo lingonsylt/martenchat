@@ -1,36 +1,21 @@
 <script lang="ts">
-	import { readCryptoCache, writeCryptoCache } from '#lib/client/cache.ts';
-	import { decryptString } from '#lib/client/crypto.ts';
+	// import { readCryptoCache, writeCryptoCache } from '#lib/client/cache.ts';
+	import { patientDecrypt } from '#lib/client/crypto.ts';
 	import { trimToLimit, type TextKind } from '#lib/limits.ts';
+	import type { MaybePendingKey } from '#lib/types.ts';
 
 	interface Props {
-		key: CryptoKey;
+		key: MaybePendingKey;
 		encr: Uint8Array;
 		kind: TextKind;
 	}
 	const { key, encr, kind }: Props = $props();
-
-	let decrypted = $state('');
-
-	$effect(() => {
-		if (kind === 'name') {
-			const cached = readCryptoCache(encr);
-			if (cached) {
-				decrypted = cached;
-				return;
-			}
-		}
-		decryptString(key, encr).then((res) => {
-			decrypted = res;
-			writeCryptoCache(encr, res);
-		});
-	});
 </script>
 
 <span>
-	{#if decrypted}
-		{trimToLimit(kind, decrypted)}
-	{:else}
+	{#await patientDecrypt(key, encr)}
 		Loading...
-	{/if}
+	{:then text}
+		{trimToLimit(kind, text)}
+	{/await}
 </span>

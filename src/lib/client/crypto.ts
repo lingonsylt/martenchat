@@ -1,3 +1,4 @@
+import type { MaybePendingKey } from "#lib/types.ts";
 import { bitsToHex, bytesToString, stringToBytes } from "#lib/utils.ts";
 
 const encoder = new TextEncoder()
@@ -81,6 +82,12 @@ export const decryptString = async (key: CryptoKey, encryptedBytes: Uint8Array) 
 	const plaintextBytes = await decryptSymmetrical(key, encryptedBytes);
 	return bytesToString(plaintextBytes);
 };
+
+export const patientEncrypt = async (key: MaybePendingKey, plaintext: string) =>
+	encryptString(await key, plaintext)
+
+export const patientDecrypt = async (key: MaybePendingKey, encryptedBytes: Uint8Array) =>
+	decryptString(await key, encryptedBytes)
 
 // Private key wrapping
 export const encryptPrivateKey = async (wrappingKey: CryptoKey, privateKey: CryptoKey) => {
