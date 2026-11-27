@@ -1,0 +1,49 @@
+<script lang="ts">
+	import {
+		encryptString,
+		encryptSymmetricKeySymmetrical,
+		generateSymmetricKey
+	} from '#lib/client/crypto.ts';
+	import { getMasterKey } from '#lib/client/keys.svelte.ts';
+	import { trimToLimit } from '#lib/limits.ts';
+	import { createRoom } from '../../../routes/api/rooms.remote';
+	import LimitedInput from '../LimitedInput.svelte';
+
+	let roomName = $state('');
+	let userAlias = $state('');
+
+	const handleSubmit = async (e: SubmitEvent) => {
+		e.preventDefault();
+		console.log('create room submit');
+		const trimmedName = trimToLimit('message', roomName); // Redundant or good practice?
+		const trimmedAlias = trimToLimit('message', userAlias); // Redundant or good practice?
+
+		const roomKey = await generateSymmetricKey();
+
+		console.log('room key generated');
+
+		const roomNameEncrypted = await encryptString(roomKey, trimmedName);
+		const ownerNameEncrypted = await encryptString(roomKey, trimmedAlias);
+
+		console.log('names encrypted', roomNameEncrypted, ownerNameEncrypted);
+
+		const roomKeyForOwner = await encryptSymmetricKeySymmetrical(await getMasterKey(), roomKey);
+		console.log('room key encrypted for owner');
+
+		await createRoom({ roomNameEncrypted, ownerNameEncrypted, roomKeyForOwner });
+		console.log('done');
+	};
+</script>
+
+<form class="flex flex-col" onsubmit={handleSubmit}>
+	<h2>Create your own room</h2>
+	<label class="flex flex-col">
+		Name
+		<LimitedInput bind:input={roomName} kind="name" />
+	</label>
+	<label class="flex flex-col">
+		What do you want to be called in this room?
+		<LimitedInput bind:input={userAlias} kind="name" />
+	</label>
+	<button>Create</button>
+</form>
