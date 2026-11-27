@@ -70,7 +70,7 @@ export const getTopicMessages = query(
 
 		const messages = await db.orm.public.Message
 			.where({ topicId }).
-			select('id', 'contentEncrypted', 'authorId', 'replyToId', 'createdAt', 'updatedAt')
+			select('id', 'contentEncrypted', 'edited', 'authorId', 'replyToId', 'createdAt', 'updatedAt')
 			.orderBy(m => m.createdAt.desc())
 			.offset(offset)
 			.limit(20)
