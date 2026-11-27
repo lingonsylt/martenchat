@@ -12,7 +12,10 @@ export const login = command(
 		authKey: nonEmptyString(),
 	}),
 	async ({ accountNumber, authKey }) => {
-		const user = await db.orm.public.User.first({ accountNumber });
+		const user = await db.orm.public.User
+			.select('id', 'authKeyHash')
+			.where({ accountNumber })
+			.first()
 		if (!user) invalid('Invalid credentials');
 
 		const isValid = await Bun.password.verify(authKey, user.authKeyHash)
