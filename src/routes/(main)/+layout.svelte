@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { decryptSymmetricKeySymmetrical } from '#lib/client/crypto.ts';
 	import { getMasterKey, setRoomKey } from '#lib/client/secrets.svelte.ts';
-	import PopupHost from '#lib/components/PopupHost.svelte';
+	import ModalHost from '#lib/components/ModalHost.svelte';
 	import RoomList from '#lib/components/RoomList.svelte';
 	import type { LayoutProps } from '../$types';
 	import { getMemberships } from './remote';
@@ -34,3 +34,4 @@
 		{@render children()}
 	</div>
 </div>
+<ModalHost />
