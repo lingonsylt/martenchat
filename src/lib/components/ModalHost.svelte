@@ -7,13 +7,20 @@
 {#if modal.component}
 	<div
 		class="fixed inset-0 z-40 flex items-center justify-center bg-black/50"
-		onclick={() => closeModal()}
+		onclick={(e) => {
+			if (modal.closable && e.target === e.currentTarget) closeModal();
+		}}
 		onkeyup={(e: KeyboardEvent) => {
-			if (e.key === 'Escape') closeModal();
+			if (modal.closable && e.key === 'Escape') closeModal();
 		}}
 		role="presentation"
 	>
-		<div class="max-h-[90dvh] max-w-[90dvw]" role="dialog" aria-modal="true">
+		<div
+			class="max-h-[90dvh] max-w-[90dvw] border bg-white"
+			role="dialog"
+			aria-modal="true"
+			tabindex="-1"
+		>
 			<modal.component {...modal.props} />
 		</div>
 	</div>
