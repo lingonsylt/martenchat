@@ -5,11 +5,11 @@
 	import { sendMessage } from '../../routes/api/messages.remote';
 
 	interface Props {
-		roomKey: CryptoKey;
+		key: CryptoKey;
 		topicId: UUID;
 		replyToId?: UUID;
 	}
-	const { topicId, roomKey, replyToId }: Props = $props();
+	const { topicId, key, replyToId }: Props = $props();
 
 	let input = $state('');
 
@@ -22,7 +22,7 @@
 	const handleSubmit = async (e: SubmitEvent) => {
 		e.preventDefault();
 		const trimmed = trimToLimit('message', input); // Redundant or good practice?
-		const contentEncrypted = await encryptString(roomKey, trimmed);
+		const contentEncrypted = await encryptString(key, trimmed);
 		await sendMessage({ topicId, contentEncrypted, replyToId });
 	};
 </script>
