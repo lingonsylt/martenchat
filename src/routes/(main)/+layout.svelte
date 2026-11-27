@@ -25,7 +25,7 @@
 	});
 </script>
 
-<div class="absolute top-0 left-0 flex h-dvh w-dvh items-stretch justify-stretch">
+<div class="fixed inset-x-0 top-0 flex h-dvh items-stretch justify-stretch">
 	<aside class="flex flex-col">
 		{#if memberships.length === 0}
 			<p>No rooms</p>
