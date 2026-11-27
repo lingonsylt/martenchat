@@ -1,6 +1,4 @@
 import { bitsToHex, bytesToString, stringToBytes } from "#lib/utils.ts";
-import type { UUID } from "crypto";
-import { secrets } from "./secrets.svelte";
 
 const encoder = new TextEncoder()
 
@@ -121,11 +119,4 @@ export const encryptSymmetricKeySymmetrical = async (wrappingKey: CryptoKey, key
 export const decryptSymmetricKeySymmetrical = async (wrappingKey: CryptoKey, combined: Uint8Array) => {
 	const raw = await decryptSymmetrical(wrappingKey, combined)
 	return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt'])
-}
-
-// TODO fix this function
-export const roomDecrypt = async (roomId: string, encrypted: Uint8Array) => {
-	const key = secrets.roomKeys[roomId as UUID]
-	if (!key) return 'key not found'
-	return decryptString(key, encrypted)
 }
