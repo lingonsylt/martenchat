@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { getRoomKey } from '#lib/client/secrets.svelte.ts';
+	import { getRoomKey } from '#lib/client/keys.svelte.ts';
 	import Cryptext from '#lib/components/Cryptext.svelte';
-	import { resolve } from '$app/paths';
+	import TopicList from '#lib/components/TopicList.svelte';
 	import type { LayoutProps } from '../../../$types';
 	import { getRoom } from '../../../api/rooms.remote';
 
@@ -13,23 +13,15 @@
 </script>
 
 {#if room && key}
-	<div class="flex">
-		<aside>
+	<div class="flex h-full flex-1">
+		<aside class="flex flex-col border-r px-4">
 			<h1><Cryptext encr={room.nameEncrypted} {key} kind="name" /></h1>
-			<ul>
-				{#each room.topics as topic (topic.id)}
-					<a
-						href={resolve('/(main)/room/[roomId]/[topicId]', {
-							roomId: room.id,
-							topicId: topic.id
-						})}
-						><Cryptext encr={topic.nameEncrypted} {key} kind="name" />
-					</a>
-				{/each}
-			</ul>
+			<TopicList topics={room.topics} roomId={room.id} />
 		</aside>
-		{@render children()}
-		<aside>
+		<div class="flex-1">
+			{@render children()}
+		</div>
+		<aside class="border-l">
 			<h3>Members</h3>
 			<ul>
 				{#each room.memberships as member (member.id)}
