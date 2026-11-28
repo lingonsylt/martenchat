@@ -5,7 +5,24 @@ import { getLocals } from "#lib/server/sessions.ts";
 import { getMembership, verifyTopicAccess } from "#lib/server/utils.ts";
 import { error } from "@sveltejs/kit";
 import { db } from "../../prisma/db";
+import { listen } from "#lib/server/events.ts";
 
+
+export const getLiveMessages = query.live(
+	v.object({
+		topicId: uuidSchema()
+	}),
+	async function* ({ topicId }) {
+		const { userId } = getLocals()
+
+		const hasAccess = await verifyTopicAccess(userId, topicId)
+		if (!hasAccess) error(404, 'Topic does not exist')
+
+		for await (const message of listen('newMessage', topicId)) {
+			yield message
+		}
+	}
+)
 
 export const sendMessage = command(
 	v.object({
