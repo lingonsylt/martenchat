@@ -5,7 +5,7 @@
 		encryptString,
 		passphraseToKey
 	} from '#lib/client/crypto.ts';
-	import { setMasterKey } from '#lib/client/secrets.svelte.ts';
+	import { setMasterKey } from '#lib/client/keys.svelte.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { login, register } from '../api/auth.remote';
@@ -24,13 +24,11 @@
 		const authKey = await deriveAuthKey(baseKey);
 		try {
 			const { ok } = await login({ accountNumber, authKey });
-			if (ok) {
-				console.log('auth success');
-				setMasterKey(await deriveMasterKey(baseKey));
-				await goto(resolve('/(main)'));
-			} else {
-				console.log('auth failed');
-			}
+			if (!ok) throw new Error('Auth failed');
+
+			console.log('auth success');
+			setMasterKey(await deriveMasterKey(baseKey));
+			await goto(resolve('/(main)'));
 		} catch (error) {
 			console.log(error);
 		}
@@ -43,13 +41,11 @@
 		const nameEncrypted = await encryptString(masterKey, name);
 		try {
 			const { ok, accountNumber } = await register({ nameEncrypted, authKey });
-			if (ok) {
-				console.log('auth success', accountNumber!);
-				setMasterKey(masterKey);
-				await goto(resolve('/(main)'));
-			} else {
-				console.log('auth failed');
-			}
+			if (!ok) throw new Error('Auth failed');
+
+			console.log('auth success', accountNumber!);
+			setMasterKey(masterKey);
+			await goto(resolve('/(main)'));
 		} catch (error) {
 			console.log(error);
 		}
@@ -64,6 +60,11 @@
 		</label>
 		{#if registerChecked}
 			<label>
+				Name
+				<input type="text" bind:value={name} />
+			</label>
+		{:else}
+			<label>
 				Account Number
 				<input
 					inputmode="numeric"
@@ -72,11 +73,6 @@
 					placeholder={ZEROS}
 					bind:value={accountNumber}
 				/>
-			</label>
-		{:else}
-			<label>
-				Name
-				<input type="text" bind:value={name} />
 			</label>
 		{/if}
 		<label>
