@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { getMasterKey } from '#lib/client/keys.svelte.ts';
+	import { openModal } from '#lib/client/modal.svelte.ts';
 	import { getAccountData } from '../../routes/api/account.remote';
-	import { deleteThisSession } from '../../routes/api/auth.remote';
 	import Cryptext from './Cryptext.svelte';
+	import Settings from './modals/Settings.svelte';
 
 	const account = $derived(await getAccountData()); // Does derive do anything here?
 	const masterKey = $derived(getMasterKey());
@@ -13,7 +14,5 @@
 		<Cryptext encr={account.nameEncrypted} key={masterKey} kind="name" />
 		{account.accountNumber}
 	</div>
-	<form {...deleteThisSession}>
-		<button>Sign out</button>
-	</form>
+	<button onclick={() => openModal(Settings)}>Settings</button>
 </div>
