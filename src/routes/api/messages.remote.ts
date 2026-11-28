@@ -70,9 +70,18 @@ export const editMessage = command(
 		const { userId } = getLocals()
 
 		const message = await db.orm.public.Message.first({ id: messageId })
-		if (!message || message.authorId !== userId) error(400, 'Owned message not found')
+		if (!message) error(404, 'Message not found')
 
-		await db.orm.public.Message.where({ id: messageId }).update({ contentEncrypted, edited: true })
+		const membership = await getMembership(userId, message.topicId)
+		if (!membership) error(404, 'Message not found')
+
+		if (message.authorId !== membership.id) error(400, 'You do not own this message')
+
+		const result = await db.orm.public.Message.where({ id: messageId }).update({ contentEncrypted, edited: true })
+		if (!result) error(500, 'Internal error when editing message')
+
+		const { topicId: _, ...newMessage } = result
+		return newMessage
 	}
 )
 
