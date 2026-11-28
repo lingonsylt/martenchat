@@ -4,14 +4,17 @@
 	const modal = $derived(getModal());
 </script>
 
+<svelte:window
+	onkeydown={(e: KeyboardEvent) => {
+		if (modal.component && modal.closable && e.key === 'Escape') closeModal();
+	}}
+/>
+
 {#if modal.component}
 	<div
 		class="fixed inset-0 z-40 flex items-center justify-center bg-black/50"
 		onclick={(e) => {
 			if (modal.closable && e.target === e.currentTarget) closeModal();
-		}}
-		onkeyup={(e: KeyboardEvent) => {
-			if (modal.closable && e.key === 'Escape') closeModal();
 		}}
 		role="presentation"
 	>
