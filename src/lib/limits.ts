@@ -45,3 +45,6 @@ export const trimToLimit = (kind: TextKind, text: string) => {
 	}
 	return text.slice(0, end);
 };
+
+export const expectedLength = (bytes: Uint8Array) =>
+	(bytes.byteLength - AES_GCM_OVERHEAD) // Assuming that all characters are 1 byte seems to work well

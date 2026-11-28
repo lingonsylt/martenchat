@@ -1,7 +1,7 @@
 <script lang="ts">
 	// import { readCryptoCache, writeCryptoCache } from '#lib/client/cache.ts';
 	import { patientDecrypt } from '#lib/client/crypto.ts';
-	import { trimToLimit, type TextKind } from '#lib/limits.ts';
+	import { expectedLength, trimToLimit, type TextKind } from '#lib/limits.ts';
 	import type { MaybePendingKey } from '#lib/types.ts';
 
 	interface Props {
@@ -14,7 +14,7 @@
 
 <span>
 	{#await patientDecrypt(key, encr)}
-		Loading...
+		{'X'.repeat(expectedLength(encr))}
 	{:then text}
 		{trimToLimit(kind, text)}
 	{/await}
