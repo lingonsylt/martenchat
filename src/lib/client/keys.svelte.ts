@@ -35,11 +35,11 @@ const settleWaiter = (keyId: string, key: CryptoKey) => {
 	waiters.delete(keyId)
 
 }
-export const getMasterKey = async () =>
+export const getMasterKey = () =>
 	rawGetMasterKey() ?? waitForKey('master')
 
 
-export const getRoomKey = async (roomId: string) =>
+export const getRoomKey = (roomId: string) =>
 	rawGetRoomKey(roomId) ?? waitForKey(roomId)
 
 
