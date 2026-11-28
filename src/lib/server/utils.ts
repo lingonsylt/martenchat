@@ -9,3 +9,11 @@ export const verifyTopicAccess = async (userId: string, topicId: string) => {
 
 	return true
 }
+
+export const getMembership = async (userId: string, topicId: string) => {
+	const topic = await db.orm.public.Topic.where({ id: topicId }).select('roomId').first()
+	if (!topic) return null
+
+	const membership = db.orm.public.Membership.first({ roomId: topic.roomId, userId })
+	return membership
+}
