@@ -1,7 +1,7 @@
 import { command, form, getRequestEvent } from "$app/server";
 import * as v from "valibot";
 import { db } from "../../prisma/db";
-import { createSession, deleteAllUserSessions, deleteSession, deleteSessionCookie, getSessionUser, setSessionCookie } from "#lib/server/sessions.ts";
+import { createSession, deleteAllUserSessions, deleteSession, deleteSessionCookie, getLocals, getSessionUser, setSessionCookie } from "#lib/server/sessions.ts";
 import { error, invalid } from "@sveltejs/kit";
 import { encryptedSchema, nonEmptyString, sessionTokenSchema } from "#lib/schemas.ts";
 import { generateAccountNumber } from "#lib/random.ts";
@@ -16,10 +16,10 @@ export const login = command(
 			.select('id', 'authKeyHash')
 			.where({ accountNumber })
 			.first()
-		if (!user) invalid('Invalid credentials');
+		if (!user) error(401, 'Invalid credentials');
 
 		const isValid = await Bun.password.verify(authKey, user.authKeyHash)
-		if (!isValid) invalid('Invalid credentials')
+		if (!isValid) error(401, 'Invalid credentials')
 
 		const token = await createSession(user.id);
 		setSessionCookie(token)
@@ -66,6 +66,19 @@ export const deleteUser = form(
 
 		await db.orm.public.User.where({ id: locals.userId }).delete()
 		await deleteAllUserSessions(locals.userId)
+	}
+)
+
+export const validateAuthKey = command(
+	nonEmptyString(),
+	async (authKey) => {
+		const { userId } = getLocals()
+
+		const user = await db.orm.public.User.select('authKeyHash').where({ id: userId }).first()
+		if (!user) error(404, 'User not found')
+
+		const isValid = await Bun.password.verify(authKey, user.authKeyHash)
+		return isValid
 	}
 )
 
