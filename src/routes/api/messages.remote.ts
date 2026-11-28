@@ -41,7 +41,9 @@ export const sendMessage = command(
 			if (!replyTo) error(400, 'Replying to nonexistent message')
 		}
 
-		await db.orm.public.Message.create({ contentEncrypted, authorId: membership.id, topicId, replyToId })
+		const { topicId: _, ...message } = await db.orm.public.Message.create({ contentEncrypted, authorId: membership.id, topicId, replyToId })
+
+		return message
 	}
 )
 
