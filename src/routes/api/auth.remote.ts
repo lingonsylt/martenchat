@@ -2,7 +2,7 @@ import { command, form, getRequestEvent } from "$app/server";
 import * as v from "valibot";
 import { db } from "../../prisma/db";
 import { createSession, deleteAllUserSessions, deleteSession, deleteSessionCookie, getLocals, getSessionUser, setSessionCookie } from "#lib/server/sessions.ts";
-import { error, invalid } from "@sveltejs/kit";
+import { error, invalid, redirect } from "@sveltejs/kit";
 import { encryptedSchema, nonEmptyString, sessionTokenSchema } from "#lib/schemas.ts";
 import { generateAccountNumber } from "#lib/random.ts";
 
@@ -88,6 +88,7 @@ export const deleteThisSession = form(async () => {
 	if (locals.sessionToken) {
 		await deleteSession(locals.sessionToken);
 		deleteSessionCookie()
+		redirect(303, '/auth')
 	}
 });
 
@@ -110,5 +111,6 @@ export const deleteAllSessions = form(
 		const { locals } = getRequestEvent()
 		await deleteAllUserSessions(locals.userId)
 		deleteSessionCookie()
+		redirect(303, '/auth')
 	}
 )
