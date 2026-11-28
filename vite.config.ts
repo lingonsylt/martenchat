@@ -16,5 +16,7 @@ export default defineConfig({
 			adapter: adapter(),
 			experimental: { remoteFunctions: true }
 		})
-	]
+	],
+	optimizeDeps: { exclude: ['bun'] },
+	ssr: { external: ['bun'] },
 });
