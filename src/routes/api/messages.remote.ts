@@ -2,7 +2,7 @@ import * as v from "valibot";
 import { command, form, query } from "$app/server"
 import { encryptedSchema, uuidSchema } from "#lib/schemas.ts";
 import { getLocals } from "#lib/server/sessions.ts";
-import { verifyTopicAccess } from "#lib/server/utils.ts";
+import { getMembership, verifyTopicAccess } from "#lib/server/utils.ts";
 import { error } from "@sveltejs/kit";
 import { db } from "../../prisma/db";
 
@@ -16,15 +16,15 @@ export const sendMessage = command(
 	async ({ contentEncrypted, topicId, replyToId }) => {
 		const { userId } = getLocals()
 
-		const hasAccess = await verifyTopicAccess(userId, topicId)
-		if (!hasAccess) error(400, 'Topic does not exist')
+		const membership = await getMembership(userId, topicId)
+		if (!membership) error(400, 'Topic does not exist')
 
 		if (replyToId) {
 			const replyTo = await db.orm.public.Message.first({ id: replyToId, topicId })
 			if (!replyTo) error(400, 'Replying to nonexistent message')
 		}
 
-		await db.orm.public.Message.create({ contentEncrypted, authorId: userId, topicId, replyToId })
+		await db.orm.public.Message.create({ contentEncrypted, authorId: membership.id, topicId, replyToId })
 	}
 )
 
