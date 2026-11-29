@@ -8,6 +8,7 @@ export type Message = Messages[number]
 
 export type Memberships = NonNullable<Awaited<ReturnType<typeof getMemberships>>>;
 
+export type Room = NonNullable<Awaited<ReturnType<typeof getRoom>>>
 export type Topics = NonNullable<Awaited<ReturnType<typeof getRoom>>>['topics']
 
 export type MaybePendingKey = MaybePromise<CryptoKey>

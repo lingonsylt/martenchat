@@ -7,7 +7,14 @@
 
 	const { params, children }: LayoutProps = $props();
 
-	const room = $derived(params.roomId ? await getRoom(params.roomId) : null);
+	const roomId = $derived(params.roomId);
+
+	$effect(() => {
+		if (roomId) {
+			getRoom(roomId).then((r) => store.addRoom(r));
+		}
+	});
+	const room = $derived(roomId ? await getRoom(roomId) : null);
 
 	const key = $derived(room ? getRoomKey(room.id) : null);
 </script>

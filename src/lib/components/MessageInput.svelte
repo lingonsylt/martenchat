@@ -5,6 +5,7 @@
 	import { sendMessage } from '../../routes/api/messages.remote';
 	import LimitedInput from './LimitedInput.svelte';
 	import type { MaybePendingKey } from '#lib/types.ts';
+	import { messageStore } from '#lib/client/stores.svelte.ts';
 
 	interface Props {
 		key: MaybePendingKey;
@@ -18,8 +19,14 @@
 	const handleSubmit = async (e: SubmitEvent) => {
 		e.preventDefault();
 		const trimmed = trimToLimit('message', input); // Redundant or good practice?
+		input = '';
 		const contentEncrypted = await encryptString(await key, trimmed);
-		await sendMessage({ topicId, contentEncrypted, replyToId });
+		try {
+			const message = await sendMessage({ topicId, contentEncrypted, replyToId });
+			messageStore.add(topicId, message);
+		} catch (e) {
+			console.error(e);
+		}
 	};
 </script>
 

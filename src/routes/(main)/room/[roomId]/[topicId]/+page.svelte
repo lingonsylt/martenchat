@@ -7,8 +7,15 @@
 
 	const { params } = $props();
 
-	// TODO make messages better (update live etc)
-	const messages = $derived(await getTopicMessages({ topicId: params.topicId }));
+	const topicId = $derived(params.topicId);
+
+	$effect(() => {
+		getTopicMessages({ topicId }).then((m) => messageStore.add(topicId, m));
+		// for await (const newMessage of getLiveMessages({ topicId })) {
+		// 	addToMessageStore(params.topicId, newMessage);
+		// }
+	});
+
 	const key = $derived(getRoomKey(params.roomId));
 </script>
 

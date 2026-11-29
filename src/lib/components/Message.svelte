@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { decryptString, encryptString } from '#lib/client/crypto.ts';
-	import { getMemberName } from '#lib/client/stores.svelte.ts';
 	import type { MaybePendingKey, Message } from '#lib/types.ts';
 	import { tick } from 'svelte';
 	import { editMessage } from '../../routes/api/messages.remote';
 	import Cryptext from './Cryptext.svelte';
 	import LimitedInput from './LimitedInput.svelte';
+	import { store } from '#lib/client/stores.svelte.ts';
 
 	interface Props {
 		message: Message;
@@ -14,7 +14,7 @@
 
 	let { message, key }: Props = $props();
 
-	const nameEncrypted = $derived(getMemberName(message.authorId));
+	const nameEncrypted = $derived(store.getMemberName(message.authorId));
 
 	let inputElement: LimitedInput | null = $state(null);
 	let isEditing = $state(false);
