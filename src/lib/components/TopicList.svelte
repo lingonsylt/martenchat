@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { openModal } from '#lib/client/modal.svelte.ts';
-	import { getRoomKey } from '#lib/client/keys.svelte.ts';
+	import { getRoomKey } from '#lib/client/keys.ts';
 	import type { Topics } from '#lib/types.ts';
 	import { resolve } from '$app/paths';
 	import Cryptext from './Cryptext.svelte';

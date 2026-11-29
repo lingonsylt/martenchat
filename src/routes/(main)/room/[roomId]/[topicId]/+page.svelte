@@ -1,9 +1,8 @@
 <script lang="ts">
-	import { getRoomKey } from '#lib/client/keys.svelte.js';
-	import Message from '#lib/components/Message.svelte';
+	import { getRoomKey } from '#lib/client/keys.js';
 	import MessageInput from '#lib/components/MessageInput.svelte';
 	import type { UUID } from 'crypto';
-	import { getLiveMessages, getTopicMessages } from '../../../../api/messages.remote';
+	import { getTopicMessages } from '../../../../api/messages.remote';
 	import { messageStore } from '#lib/client/stores.svelte.js';
 
 	const { params } = $props();

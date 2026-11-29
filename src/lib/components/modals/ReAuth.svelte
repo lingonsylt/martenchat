@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { deriveAuthKey, deriveMasterKey, passphraseToKey } from '#lib/client/crypto.ts';
-	import { setMasterKey } from '#lib/client/keys.svelte.ts';
+	import { setMasterKey } from '#lib/client/keys.ts';
 	import { closeModal } from '#lib/client/modal.svelte.ts';
 	import { validateAuthKey } from '../../../routes/api/auth.remote';
 

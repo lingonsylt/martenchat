@@ -9,10 +9,10 @@ interface Secrets {
 	roomKeys: Record<UUID, MaybeKey>
 }
 
-const secrets: Secrets = $state({
+const secrets: Secrets = {
 	masterKey: null,
 	roomKeys: {}
-});
+};
 
 export const rawGetMasterKey = () => {
 	if (!secrets.masterKey) openModal(ReAuth, {}, false)
@@ -21,7 +21,6 @@ export const rawGetMasterKey = () => {
 export const rawGetRoomKey = (roomId: string) => secrets.roomKeys[roomId as UUID]
 
 // Not UI state: internal promise bookkeeping, intentionally non-reactive
-// eslint-disable-next-line svelte/prefer-svelte-reactivity
 const waiters = new Map<string, PromiseWithResolvers<CryptoKey>>()
 
 const waitForKey = (keyId: string) => {

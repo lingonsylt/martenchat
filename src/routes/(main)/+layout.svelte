@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { decryptSymmetricKeySymmetrical } from '#lib/client/crypto.ts';
-	import { getMasterKey, rawGetMasterKey, setRoomKey } from '#lib/client/keys.svelte.ts';
-	import { openModal } from '#lib/client/modal.svelte.ts';
+	import { getMasterKey, setRoomKey } from '#lib/client/keys.ts';
 	import AccountPanel from '#lib/components/AccountPanel.svelte';
 	import ModalHost from '#lib/components/ModalHost.svelte';
 	import ReAuth from '#lib/components/modals/ReAuth.svelte';

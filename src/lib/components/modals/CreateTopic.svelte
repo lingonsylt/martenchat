@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { encryptString } from '#lib/client/crypto.ts';
-	import { getRoomKey } from '#lib/client/keys.svelte.ts';
+	import { getRoomKey } from '#lib/client/keys.ts';
 	import { trimToLimit } from '#lib/limits.ts';
 	import { createTopic } from '../../../routes/api/topics.remote';
 	import LimitedInput from '../LimitedInput.svelte';

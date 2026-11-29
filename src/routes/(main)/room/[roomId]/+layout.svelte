@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { getRoomKey } from '#lib/client/keys.svelte.ts';
+	import { getRoomKey } from '#lib/client/keys.ts';
+	import { openModal } from '#lib/client/modal.svelte.ts';
+	import { store } from '#lib/client/stores.svelte.ts';
 	import Cryptext from '#lib/components/Cryptext.svelte';
 	import TopicList from '#lib/components/TopicList.svelte';
 	import type { LayoutProps } from '../../../$types';

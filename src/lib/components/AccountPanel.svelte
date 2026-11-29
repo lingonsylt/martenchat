@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { getMasterKey } from '#lib/client/keys.svelte.ts';
+	import { getMasterKey } from '#lib/client/keys.ts';
 	import { openModal } from '#lib/client/modal.svelte.ts';
 	import { getAccountData } from '../../routes/api/account.remote';
 	import Cryptext from './Cryptext.svelte';
 	import Settings from './modals/Settings.svelte';
 
 	const account = $derived(await getAccountData()); // Does derive do anything here?
-	const masterKey = $derived(getMasterKey());
+	const masterKey = getMasterKey();
 </script>
 
 <div class="flex items-center gap-4 bg-mist-800 text-white">

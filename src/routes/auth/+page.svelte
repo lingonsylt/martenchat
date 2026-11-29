@@ -5,7 +5,7 @@
 		encryptString,
 		passphraseToKey
 	} from '#lib/client/crypto.ts';
-	import { setMasterKey } from '#lib/client/keys.svelte.ts';
+	import { setMasterKey } from '#lib/client/keys.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { login, register } from '../api/auth.remote';

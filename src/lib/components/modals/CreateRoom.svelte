@@ -4,7 +4,7 @@
 		encryptSymmetricKeySymmetrical,
 		generateSymmetricKey
 	} from '#lib/client/crypto.ts';
-	import { getMasterKey } from '#lib/client/keys.svelte.ts';
+	import { getMasterKey } from '#lib/client/keys.ts';
 	import { trimToLimit } from '#lib/limits.ts';
 	import { createRoom } from '../../../routes/api/rooms.remote';
 	import LimitedInput from '../LimitedInput.svelte';
