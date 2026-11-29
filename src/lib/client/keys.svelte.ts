@@ -1,4 +1,6 @@
 import type { UUID } from "crypto";
+import { openModal } from "./modal.svelte";
+import ReAuth from "#lib/components/modals/ReAuth.svelte";
 
 type MaybeKey = CryptoKey | null | undefined
 
@@ -12,7 +14,10 @@ const secrets: Secrets = $state({
 	roomKeys: {}
 });
 
-export const rawGetMasterKey = () => secrets.masterKey
+export const rawGetMasterKey = () => {
+	if (!secrets.masterKey) openModal(ReAuth, {}, false)
+	return secrets.masterKey
+}
 export const rawGetRoomKey = (roomId: string) => secrets.roomKeys[roomId as UUID]
 
 // Not UI state: internal promise bookkeeping, intentionally non-reactive
@@ -35,11 +40,11 @@ const settleWaiter = (keyId: string, key: CryptoKey) => {
 	waiters.delete(keyId)
 
 }
-export const getMasterKey = () =>
+export const getMasterKey = async () =>
 	rawGetMasterKey() ?? waitForKey('master')
 
 
-export const getRoomKey = (roomId: string) =>
+export const getRoomKey = async (roomId: string) =>
 	rawGetRoomKey(roomId) ?? waitForKey(roomId)
 
 

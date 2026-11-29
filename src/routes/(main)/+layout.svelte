@@ -25,10 +25,6 @@
 			}
 		}
 	});
-	const rawMasterKey = $derived(rawGetMasterKey());
-	$effect(() => {
-		if (!rawMasterKey) openModal(ReAuth, {}, false);
-	});
 </script>
 
 <div class="fixed inset-x-0 top-0 flex h-dvh items-stretch justify-stretch">
