@@ -19,6 +19,7 @@
 	let inputElement: LimitedInput | null = $state(null);
 	let isEditing = $state(false);
 	let newContent = $state('');
+	export const stopEdit = () => (isEditing = false);
 
 	const startEdit = async () => {
 		newContent = await decryptString(await key, message.contentEncrypted);
@@ -30,13 +31,29 @@
 	const finishEdit = async (e: SubmitEvent) => {
 		e.preventDefault();
 		const oldContent = await decryptString(await key, message.contentEncrypted);
-		if (newContent !== oldContent) {
-			const contentEncrypted = await encryptString(await key, newContent);
-			message = await editMessage({ messageId: message.id, contentEncrypted });
+		if (newContent === oldContent) {
+			stopEdit();
+			return;
 		}
+		const contentEncrypted = await encryptString(await key, newContent);
 		isEditing = false;
+		const oldMessage = message;
+		message = { ...message, contentEncrypted, edited: true };
+		try {
+			message = await editMessage({
+				messageId: message.id,
+				contentEncrypted
+			});
+			console.log('message edit success');
+		} catch (err) {
+			console.error('Failed to edit message', err);
+			message = oldMessage;
+		}
+		stopEdit();
 	};
 </script>
+
+<svelte:window onkeydown={(e) => e.key === 'Escape' && stopEdit()} />
 
 <article>
 	{#if nameEncrypted}
@@ -50,7 +67,8 @@
 	{:else}
 		<form onsubmit={finishEdit}>
 			<LimitedInput kind="message" bind:this={inputElement} bind:input={newContent} />
-			<button>Done</button>
+			<button type="button" onclick={stopEdit}>Cancel</button>
+			<button type="submit">Done</button>
 		</form>
 	{/if}
 	{#if message.edited}
