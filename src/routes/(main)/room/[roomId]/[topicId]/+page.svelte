@@ -4,6 +4,7 @@
 	import type { UUID } from 'crypto';
 	import { getTopicMessages } from '../../../../api/messages.remote';
 	import { messageStore } from '#lib/client/stores.svelte.js';
+	import MessageList from '#lib/components/MessageList.svelte';
 
 	const { params } = $props();
 
@@ -20,10 +21,6 @@
 </script>
 
 <div class="flex h-full w-full flex-col">
-	<ul class="flex-1 overflow-scroll">
-		{#each messageStore.get(topicId) as message (message.id)}
-			<Message {message} {key} />
-		{/each}
-	</ul>
+	<MessageList {topicId} {key} />
 	<MessageInput topicId={params.topicId as UUID} {key} />
 </div>
