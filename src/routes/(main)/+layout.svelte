@@ -3,7 +3,6 @@
 	import { getMasterKey, setRoomKey } from '#lib/client/keys.ts';
 	import AccountPanel from '#lib/components/AccountPanel.svelte';
 	import ModalHost from '#lib/components/ModalHost.svelte';
-	import ReAuth from '#lib/components/modals/ReAuth.svelte';
 	import RoomList from '#lib/components/RoomList.svelte';
 	import type { LayoutProps } from '../$types';
 	import { getMemberships } from './remote';
