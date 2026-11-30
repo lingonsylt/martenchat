@@ -4,7 +4,7 @@ import { db } from "../../prisma/db";
 import { createSession, deleteAllUserSessions, deleteSession, deleteSessionCookie, getLocals, getSessionUser, setSessionCookie } from "#lib/server/sessions.ts";
 import { error, invalid, redirect } from "@sveltejs/kit";
 import { encryptedSchema, nonEmptyString, sessionTokenSchema } from "#lib/schemas.ts";
-import { generateAccountNumber } from "#lib/random.ts";
+import { generateAccountNumber } from "#lib/server/random.ts";
 
 export const login = command(
 	v.object({
