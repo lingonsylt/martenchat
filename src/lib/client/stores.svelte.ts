@@ -27,6 +27,7 @@ class MessageStore {
 			incoming = [incoming]
 		}
 		if (incoming.length === 0) return
+		incoming.reverse()
 
 		const existing = this.store.get(topicId)
 		if (!existing) {
