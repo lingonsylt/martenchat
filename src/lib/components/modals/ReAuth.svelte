@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { deriveAuthKey, deriveMasterKey, passphraseToKey } from '#lib/client/crypto.ts';
-	import { setMasterKey } from '#lib/client/keys.ts';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import { closeModal } from '#lib/client/modal.svelte.ts';
 	import { validateAuthKey } from '../../../routes/api/auth.remote';
 
@@ -18,7 +18,7 @@
 				return;
 			}
 			console.log('re-auth success');
-			setMasterKey(await deriveMasterKey(baseKey));
+			keys.setMaster(await deriveMasterKey(baseKey));
 			closeModal();
 		} catch (error) {
 			console.log(error);

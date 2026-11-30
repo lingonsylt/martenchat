@@ -4,7 +4,7 @@
 		encryptSymmetricKeySymmetrical,
 		generateSymmetricKey
 	} from '#lib/client/crypto.ts';
-	import { getMasterKey } from '#lib/client/keys.ts';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import { trimToLimit } from '#lib/limits.ts';
 	import { createRoom } from '../../../routes/api/rooms.remote';
 	import LimitedInput from '../LimitedInput.svelte';
@@ -27,7 +27,8 @@
 
 		console.log('names encrypted', roomNameEncrypted, ownerNameEncrypted);
 
-		const roomKeyForOwner = await encryptSymmetricKeySymmetrical(await getMasterKey(), roomKey);
+		const masterKey = await keys.awaitMaster();
+		const roomKeyForOwner = await encryptSymmetricKeySymmetrical(masterKey!, roomKey);
 		console.log('room key encrypted for owner');
 
 		await createRoom({ roomNameEncrypted, ownerNameEncrypted, roomKeyForOwner });

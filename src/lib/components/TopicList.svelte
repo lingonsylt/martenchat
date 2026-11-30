@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { openModal } from '#lib/client/modal.svelte.ts';
-	import { getRoomKey } from '#lib/client/keys.ts';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import type { Topics } from '#lib/types.ts';
 	import { resolve } from '$app/paths';
 	import Cryptext from './Cryptext.svelte';
@@ -13,7 +13,7 @@
 
 	const { roomId, topics }: Props = $props();
 
-	const key = $derived(getRoomKey(roomId));
+	const key = $derived(keys.getRoom(roomId));
 </script>
 
 {#if topics.length === 0}

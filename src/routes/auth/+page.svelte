@@ -5,7 +5,7 @@
 		encryptString,
 		passphraseToKey
 	} from '#lib/client/crypto.ts';
-	import { setMasterKey } from '#lib/client/keys.ts';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { login, register } from '../api/auth.remote';
@@ -27,7 +27,7 @@
 			if (!ok) throw new Error('Auth failed');
 
 			console.log('auth success');
-			setMasterKey(await deriveMasterKey(baseKey));
+			keys.setMaster(await deriveMasterKey(baseKey));
 			await goto(resolve('/(main)'));
 		} catch (error) {
 			console.log(error);
@@ -44,7 +44,7 @@
 			if (!ok) throw new Error('Auth failed');
 
 			console.log('auth success', accountNumber!);
-			setMasterKey(masterKey);
+			keys.setMaster(masterKey);
 			await goto(resolve('/(main)'));
 		} catch (error) {
 			console.log(error);

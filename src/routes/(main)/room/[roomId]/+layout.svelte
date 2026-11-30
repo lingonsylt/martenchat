@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getRoomKey } from '#lib/client/keys.ts';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import { openModal } from '#lib/client/modal.svelte.ts';
 	import { store } from '#lib/client/stores.svelte.ts';
 	import Cryptext from '#lib/components/Cryptext.svelte';
@@ -18,7 +18,7 @@
 	});
 	const room = $derived(roomId ? await getRoom(roomId) : null);
 
-	const key = $derived(room ? getRoomKey(room.id) : null);
+	const key = $derived(room ? keys.getRoom(room.id) : null);
 </script>
 
 {#if room && key}

@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { messageStore } from '#lib/client/stores.svelte.ts';
-	import type { MaybePendingKey } from '#lib/types.ts';
+	import type { MaybeKey } from '#lib/types.ts';
 	import Message from './Message.svelte';
 
 	interface Props {
 		topicId: string;
-		key: MaybePendingKey;
+		key: MaybeKey;
 	}
 	const { topicId, key }: Props = $props();
 </script>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getRoomKey } from '#lib/client/keys.js';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import MessageInput from '#lib/components/MessageInput.svelte';
 	import type { UUID } from 'crypto';
 	import { getTopicMessages } from '../../../../api/messages.remote';
@@ -17,7 +17,7 @@
 		// }
 	});
 
-	const key = $derived(getRoomKey(params.roomId));
+	const key = $derived(keys.getRoom(params.roomId));
 </script>
 
 <div class="flex h-full w-full flex-col">

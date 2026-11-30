@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { decryptString, encryptString } from '#lib/client/crypto.ts';
-	import type { MaybePendingKey, Message } from '#lib/types.ts';
+	import type { MaybeKey, Message } from '#lib/types.ts';
 	import { tick } from 'svelte';
 	import { editMessage } from '../../routes/api/messages.remote';
 	import Cryptext from './Cryptext.svelte';
@@ -9,7 +9,7 @@
 
 	interface Props {
 		message: Message;
-		key: MaybePendingKey;
+		key: MaybeKey;
 	}
 
 	let { message, key }: Props = $props();
@@ -22,7 +22,8 @@
 	export const stopEdit = () => (isEditing = false);
 
 	const startEdit = async () => {
-		newContent = await decryptString(await key, message.contentEncrypted);
+		if (!key) return;
+		newContent = await decryptString(key, message.contentEncrypted);
 		isEditing = true;
 		await tick();
 		inputElement?.focus();
@@ -30,12 +31,13 @@
 
 	const finishEdit = async (e: SubmitEvent) => {
 		e.preventDefault();
-		const oldContent = await decryptString(await key, message.contentEncrypted);
+		if (!key) return;
+		const oldContent = await decryptString(key, message.contentEncrypted);
 		if (newContent === oldContent) {
 			stopEdit();
 			return;
 		}
-		const contentEncrypted = await encryptString(await key, newContent);
+		const contentEncrypted = await encryptString(key, newContent);
 		isEditing = false;
 		const oldMessage = message;
 		message = { ...message, contentEncrypted, edited: true };
