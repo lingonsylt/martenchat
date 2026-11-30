@@ -125,5 +125,5 @@ export const encryptSymmetricKeySymmetrical = async (wrappingKey: CryptoKey, key
 
 export const decryptSymmetricKeySymmetrical = async (wrappingKey: CryptoKey, combined: Uint8Array) => {
 	const raw = await decryptSymmetrical(wrappingKey, combined)
-	return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt'])
+	return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, true, ['encrypt', 'decrypt'])
 }
