@@ -17,5 +17,7 @@ export type LiveEvent =
 	| { type: 'account'; userId: string }
 	// The user was removed from a room, by its owner or by contract violation votes
 	| { type: 'removed'; userId: string; roomId: string; reason: 'owner' | 'votes' }
+	// The owner answered the user's request to join a room
+	| { type: 'joinRequest'; userId: string; roomId: string; approved: boolean }
 	// The user was banned from the platform (see lib/contract.ts); their sessions are gone
 	| { type: 'banned'; userId: string }

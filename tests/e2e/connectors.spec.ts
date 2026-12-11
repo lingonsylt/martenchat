@@ -136,3 +136,56 @@ test('user connectors can be deleted', async ({ page }) => {
 	await connector.getByRole('button', { name: 'Delete connector' }).click();
 	await expect(connector).toHaveCount(0);
 });
+
+test('room connectors can require the owner to approve joins', async ({ page, browser, cdn }) => {
+	await register(page);
+	const roomName = await createRoom(page);
+
+	// Create a connector that needs approval
+	await page.getByRole('button', { name: 'Room settings' }).click();
+	const settings = page.getByRole('dialog');
+	await settings.getByLabel('Usage limit').selectOption('Unlimited uses');
+	await settings.getByLabel('Ask me before people join').check();
+	await settings.getByRole('button', { name: 'Create' }).click();
+	const connector = settings.getByTestId('connector').first();
+	await expect(connector).toContainText('needs approval');
+	const code = (await connector.getByTestId('connector-code').textContent())!.trim();
+	await page.keyboard.press('Escape');
+
+	// Two users ask to join
+	const approved = await newUserPage(browser, cdn);
+	const declined = await newUserPage(browser, cdn);
+	for (const { page: guest } of [approved, declined]) {
+		const dialog = await joinWithCode(guest, code);
+		await expect(dialog.getByRole('heading')).toHaveText(`Ask to join ${roomName}`);
+		await dialog.getByRole('button', { name: 'Ask to join' }).click();
+		await expect(guest.getByTestId('toast-success').filter({ hasText: 'Join request sent' })).toBeVisible();
+		await expect(guest.getByRole('navigation', { name: 'Rooms' }).getByRole('link')).toHaveCount(0);
+	}
+
+	// Asking twice is caught
+	await joinWithCode(approved.page, code);
+	await expect(approved.page.getByTestId('toast-info').filter({ hasText: 'You already asked' })).toBeVisible();
+
+	// The owner sees the requests live
+	await expect(page.getByTestId('join-requests-badge')).toBeVisible();
+	await page.getByRole('button', { name: 'Room settings' }).click();
+	const requests = settings.getByTestId('join-request');
+	await expect(requests).toHaveCount(2);
+	await requests.filter({ hasText: approved.user.name }).getByRole('button', { name: 'Approve' }).click();
+	await expect(requests).toHaveCount(1);
+	await requests.filter({ hasText: declined.user.name }).getByRole('button', { name: 'Decline' }).click();
+	await expect(requests).toHaveCount(0);
+	await page.keyboard.press('Escape');
+	await expect(page.getByTestId('join-requests-badge')).toBeHidden();
+	await expect(page.getByTestId('member')).toHaveCount(2);
+
+	// Both are told
+	await expect(approved.page.getByTestId('toast-success').filter({ hasText: 'was approved' })).toBeVisible();
+	await expect(approved.page.getByRole('navigation', { name: 'Rooms' })).toContainText(roomName);
+	await expect(declined.page.getByTestId('toast-error').filter({ hasText: 'was declined' })).toBeVisible();
+	await expect(declined.page.getByRole('navigation', { name: 'Rooms' }).getByRole('link')).toHaveCount(0);
+
+	await approved.close();
+	await declined.close();
+});

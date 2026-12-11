@@ -14,12 +14,15 @@
 	import { attempt } from '#lib/client/toast.svelte.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { Cable, Crown, Pencil, Plus, Trash2, UserPlus } from '@lucide/svelte';
+	import { Cable, Check, Crown, DoorOpen, Pencil, Plus, Trash2, UserPlus, X } from '@lucide/svelte';
+	import Avatar from '../Avatar.svelte';
 	import { trimToLimit } from '#lib/limits.ts';
 	import LimitedInput from '../LimitedInput.svelte';
 	import { inviteWithConnector, resolveUserConnector } from '../../../routes/api/account.remote';
 	import {
+		approveJoinRequest,
 		createRoomConnector,
+		declineJoinRequest,
 		deleteRoom,
 		deleteRoomConnector,
 		getRoom,
@@ -83,6 +86,21 @@
 	};
 
 	let usesLeft = $state<number | null>(1);
+	let requiresApproval = $state(false);
+
+	const answerRequest = async (requestId: string, approve: boolean) => {
+		busy = true;
+		await attempt(
+			() => thenRefresh((approve ? approveJoinRequest : declineJoinRequest)(requestId), getRoom(roomId)),
+			approve ? 'Request approved' : 'Request declined'
+		);
+		busy = false;
+	};
+
+	const requestAvatar = (request: (typeof room.joinRequests)[number]) =>
+		request.avatarFileId && request.avatarKeyEncrypted
+			? { fileId: request.avatarFileId, keyEncrypted: request.avatarKeyEncrypted as Uint8Array<ArrayBuffer> }
+			: null;
 	let userConnectorCode = $state('');
 	let busy = $state(false);
 
@@ -95,7 +113,7 @@
 			const key = await roomKey;
 			const { secret, verifier, roomKeyEncrypted } = await createRoomConnectorSecrets(key);
 			const secretEncrypted = await encryptString(key, secret);
-			await thenRefresh(createRoomConnector({ roomId, roomKeyEncrypted, verifier, secretEncrypted, usesLeft }), getRoomConnectors(roomId));
+			await thenRefresh(createRoomConnector({ roomId, roomKeyEncrypted, verifier, secretEncrypted, usesLeft, requiresApproval }), getRoomConnectors(roomId));
 		}, 'Room connector created');
 		busy = false;
 	};
@@ -139,6 +157,28 @@
 		</form>
 	</section>
 
+	{#if room.joinRequests.length > 0}
+		<section class="flex flex-col gap-2 border-t border-line pt-4">
+			<h3 class="section-title"><DoorOpen class="size-4 text-warn" /> Join requests</h3>
+			<ul class="flex flex-col divide-y divide-line rounded border border-line">
+				{#each room.joinRequests as request (request.id)}
+					<li class="flex items-center gap-2 px-3 py-2" data-testid="join-request">
+						<Avatar avatar={requestAvatar(request)} wrappingKey={roomKey} nameEncrypted={request.nameEncrypted} size="sm" />
+						<span class="min-w-0 flex-1 truncate text-sm">
+							{#await decryptString(await roomKey, request.nameEncrypted) then name}{name}{/await}
+						</span>
+						<button class="btn" disabled={busy} onclick={() => answerRequest(request.id, true)}>
+							<Check class="size-4 text-success" /> Approve
+						</button>
+						<button class="btn" disabled={busy} onclick={() => answerRequest(request.id, false)}>
+							<X class="size-4 text-danger" /> Decline
+						</button>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
+
 	<section class="flex flex-col gap-2 border-t border-line pt-4">
 		<h3 class="section-title"><UserPlus class="size-4 text-accent" /> Invite a user</h3>
 		<p class="text-sm text-muted">Ask them for a user connector code (on their account page).</p>
@@ -160,6 +200,10 @@
 		<p class="text-sm text-muted">Anyone with a room connector code can join this room.</p>
 		<div class="flex flex-wrap items-center gap-2">
 			<UsesPicker bind:usesLeft />
+			<label class="flex items-center gap-1.5 text-sm">
+				<input type="checkbox" bind:checked={requiresApproval} />
+				Ask me before people join
+			</label>
 			<button class="btn btn-accent" onclick={createConnector} disabled={busy}>
 				<Plus class="size-4" /> Create
 			</button>
@@ -170,7 +214,7 @@
 					{#await connectorCode(connector) then code}
 						<ConnectorRow
 							{code}
-							label="Room connector"
+							label={connector.requiresApproval ? 'Room connector · needs approval' : 'Room connector'}
 							usesLeft={connector.usesLeft}
 							createdAt={connector.createdAt}
 							onDelete={() => thenRefresh(deleteRoomConnector(connector.id), getRoomConnectors(roomId))}

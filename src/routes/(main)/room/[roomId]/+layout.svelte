@@ -68,8 +68,15 @@
 				<UserPen class="size-4" />
 			</button>
 			{#if room.isOwner}
-				<button class="btn-icon" aria-label="Room settings" title="Room settings" onclick={openSettings}>
+				<button class="btn-icon relative" aria-label="Room settings" title="Room settings" onclick={openSettings}>
 					<Settings class="size-4" />
+					{#if room.joinRequests.length > 0}
+						<span
+							class="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-warn"
+							title="{room.joinRequests.length} join request{room.joinRequests.length === 1 ? '' : 's'}"
+							data-testid="join-requests-badge"
+						></span>
+					{/if}
 				</button>
 			{/if}
 		</header>

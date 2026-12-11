@@ -9,7 +9,7 @@
 	import { getMasterKey, setRoomKey } from '#lib/client/keys.svelte.ts';
 	import { closeModal } from '#lib/client/modal.svelte.ts';
 	import { buildMembershipProfile, getAccountAvatar, loadProfileDefaults, type AvatarChoice } from '#lib/client/profile.ts';
-	import { attempt } from '#lib/client/toast.svelte.ts';
+	import { attempt, toast } from '#lib/client/toast.svelte.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { untrack } from 'svelte';
@@ -31,6 +31,7 @@
 		roomId: string;
 		roomName: string;
 		roomKey: CryptoKey;
+		requiresApproval: boolean;
 	} | null>(null);
 
 	// Default to the user's profile
@@ -54,13 +55,19 @@
 				return;
 			}
 
+			if (result.alreadyRequested) {
+				closeModal();
+				toast('You already asked to join this room. You will be told when the owner answers', 'info');
+				return;
+			}
 			const roomKey = await decryptSymmetricKeySymmetrical(parsed.key, result.roomKeyEncrypted);
 			preview = {
 				connectorId: parsed.connectorId,
 				verifier: parsed.verifier,
 				roomId: result.roomId,
 				roomName: await decryptString(roomKey, result.roomNameEncrypted),
-				roomKey
+				roomKey,
+				requiresApproval: result.requiresApproval
 			};
 		});
 		submitting = false;
@@ -76,7 +83,7 @@
 			const profile = await buildMembershipProfile({ name, avatar, account, masterKey, roomKey });
 			const roomKeyEncrypted = await encryptSymmetricKeySymmetrical(masterKey, roomKey);
 
-			await thenRefresh(joinRoom({
+			const result = await thenRefresh(joinRoom({
 				connectorId,
 				verifier,
 				nameEncrypted: profile.nameEncrypted,
@@ -84,8 +91,12 @@
 				avatar: profile.avatar
 			}), getMemberships());
 
-			setRoomKey(roomId, roomKey);
 			closeModal();
+			if (result.pending) {
+				toast('Join request sent. You will be told when the owner answers', 'success');
+				return;
+			}
+			setRoomKey(roomId, roomKey);
 			await goto(resolve('/(main)/room/[roomId]', { roomId }));
 		});
 		submitting = false;
@@ -105,8 +116,13 @@
 	</form>
 {:else}
 	<form class="flex flex-col gap-4" onsubmit={join}>
-		<h2 class="text-lg">Join <span class="text-accent">{preview.roomName}</span></h2>
+		<h2 class="text-lg">
+			{preview.requiresApproval ? 'Ask to join' : 'Join'} <span class="text-accent">{preview.roomName}</span>
+		</h2>
+		{#if preview.requiresApproval}
+			<p class="text-sm text-muted">The owner approves new members of this room. You will be told when they answer.</p>
+		{/if}
 		<ProfileFields bind:name bind:avatar {hasProfileAvatar} />
-		<button class="btn btn-accent" disabled={submitting}>Join room</button>
+		<button class="btn btn-accent" disabled={submitting}>{preview.requiresApproval ? 'Ask to join' : 'Join room'}</button>
 	</form>
 {/if}

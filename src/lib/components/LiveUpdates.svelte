@@ -108,6 +108,14 @@
 				await refreshMemberships();
 				break;
 			}
+			case 'joinRequest':
+				if (event.approved) {
+					await refreshMemberships();
+					toast('Your request to join a room was approved', 'success', resolve('/(main)/room/[roomId]', { roomId: event.roomId }));
+				} else {
+					toast('Your request to join a room was declined', 'error');
+				}
+				break;
 			case 'invites': {
 				const invites = getInvites();
 				const before = invites.current?.length ?? 0;

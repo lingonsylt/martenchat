@@ -91,9 +91,19 @@ export const getRoom = query(uuidSchema(), async (roomId) => {
 	const reportCounts = new Map<string, number>()
 	for (const { targetUserId } of reports) reportCounts.set(targetUserId, (reportCounts.get(targetUserId) ?? 0) + 1)
 
+	// Pending join requests, only for the owner (see RoomConnector.requiresApproval)
+	const joinRequests = room.ownerId === userId
+		? await db.orm.public.JoinRequest
+			.select('id', 'nameEncrypted', 'avatarFileId', 'avatarKeyEncrypted', 'createdAt')
+			.where({ roomId })
+			.orderBy(r => r.createdAt.asc())
+			.all()
+		: []
+
 	const { ownerId, memberships, ...rest } = room
 	return {
 		...rest,
+		joinRequests,
 		isOwner: ownerId === userId,
 		myMembershipId: membership.id,
 		reportsNeeded: requiredReporters(memberships.length),
@@ -203,7 +213,7 @@ export const getRoomConnectors = query(uuidSchema(), async (roomId) => {
 	await requireRoomOwner(userId, roomId)
 
 	return db.orm.public.RoomConnector
-		.select('id', 'usesLeft', 'secretEncrypted', 'createdAt')
+		.select('id', 'usesLeft', 'requiresApproval', 'secretEncrypted', 'createdAt')
 		.where({ roomId })
 		.orderBy(c => c.createdAt.desc())
 		.all()
@@ -215,9 +225,10 @@ export const createRoomConnector = command(
 		roomKeyEncrypted: encryptedSchema('symmetricKey'),
 		verifier: verifierSchema(),
 		secretEncrypted: encryptedSchema('connectorSecret'),
-		usesLeft: usesLeftSchema()
+		usesLeft: usesLeftSchema(),
+		requiresApproval: v.optional(v.boolean(), false)
 	}),
-	async ({ roomId, roomKeyEncrypted, verifier, secretEncrypted, usesLeft }) => {
+	async ({ roomId, roomKeyEncrypted, verifier, secretEncrypted, usesLeft, requiresApproval }) => {
 		const { userId } = getLocals()
 		await requireRoomOwner(userId, roomId)
 
@@ -226,7 +237,8 @@ export const createRoomConnector = command(
 			roomKeyEncrypted,
 			verifierHash: hashVerifier(verifier),
 			secretEncrypted,
-			usesLeft
+			usesLeft,
+			requiresApproval
 		})
 		return { id: connector.id }
 	}
@@ -241,6 +253,60 @@ export const deleteRoomConnector = command(uuidSchema(), async (id) => {
 
 	await db.orm.public.RoomConnector.where({ id }).delete()
 })
+
+// Join requests
+
+const requireJoinRequest = async (userId: string, requestId: string) => {
+	const request = await db.orm.public.JoinRequest.first({ id: requestId })
+	if (!request) error(404, 'Join request not found')
+	await requireRoomOwner(userId, request.roomId)
+	return request
+}
+
+export const approveJoinRequest = command(uuidSchema(), async (requestId) => {
+	const { userId } = getLocals()
+	const request = await requireJoinRequest(userId, requestId)
+	await requireNotBannedUser(request.userId, request.roomId)
+
+	await db.orm.public.JoinRequest.where({ id: requestId }).delete()
+	const existing = await db.orm.public.Membership.first({ roomId: request.roomId, userId: request.userId })
+	if (!existing) {
+		await db.orm.public.Membership.create({
+			roomId: request.roomId,
+			userId: request.userId,
+			nameEncrypted: request.nameEncrypted,
+			roomKeyEncrypted: request.roomKeyEncrypted,
+			avatarFileId: request.avatarFileId,
+			avatarKeyEncrypted: request.avatarKeyEncrypted
+		})
+	}
+	await db.orm.public.RoomInvite.where({ roomId: request.roomId, userId: request.userId }).delete()
+
+	publish(
+		{ type: 'room', roomId: request.roomId },
+		{ type: 'memberships', userId: request.userId },
+		{ type: 'invites', userId: request.userId },
+		{ type: 'joinRequest', userId: request.userId, roomId: request.roomId, approved: true }
+	)
+})
+
+export const declineJoinRequest = command(uuidSchema(), async (requestId) => {
+	const { userId } = getLocals()
+	const request = await requireJoinRequest(userId, requestId)
+
+	await db.orm.public.JoinRequest.where({ id: requestId }).delete()
+	publish(
+		{ type: 'room', roomId: request.roomId },
+		{ type: 'joinRequest', userId: request.userId, roomId: request.roomId, approved: false }
+	)
+	destroyLater(() => destroyAvatarsIfUnreferenced([request.avatarFileId]))
+})
+
+// Checked when approving: the user may have been voted out after asking
+const requireNotBannedUser = async (userId: string, roomId: string) => {
+	const ban = await db.orm.public.RoomBan.first({ roomId, userId })
+	if (ban) error(403, 'This user was removed from the room by votes and cannot join it again')
+}
 
 const requireRoomConnector = async (connectorId: string, verifier: string) => {
 	const connector = await db.orm.public.RoomConnector.first({ id: connectorId })
@@ -262,12 +328,15 @@ export const previewRoomConnector = command(
 
 		const membership = await db.orm.public.Membership.first({ roomId: room.id, userId })
 		if (!membership) await requireNotBanned(userId, room.id)
+		const request = await db.orm.public.JoinRequest.first({ roomId: room.id, userId })
 
 		return {
 			roomId: room.id,
 			roomNameEncrypted: room.nameEncrypted,
 			roomKeyEncrypted: connector.roomKeyEncrypted,
-			alreadyMember: !!membership
+			alreadyMember: !!membership,
+			alreadyRequested: !!request,
+			requiresApproval: connector.requiresApproval
 		}
 	}
 )
@@ -290,6 +359,24 @@ export const joinRoom = command(
 
 		if (avatar) await validateAvatar(userId, avatar)
 
+		if (connector.requiresApproval) {
+			const request = await db.orm.public.JoinRequest.first({ roomId: connector.roomId, userId })
+			if (request) error(409, 'You already asked to join this room')
+
+			await db.orm.public.JoinRequest.create({
+				roomId: connector.roomId,
+				userId,
+				nameEncrypted,
+				roomKeyEncrypted,
+				avatarFileId: avatar?.fileId ?? null,
+				avatarKeyEncrypted: avatar?.keyEncrypted ?? null
+			})
+			await consumeConnectorUse('RoomConnector', connector)
+			// The owner sees requests with the room
+			publish({ type: 'room', roomId: connector.roomId })
+			return { roomId: connector.roomId, pending: true }
+		}
+
 		await db.orm.public.Membership.create({
 			roomId: connector.roomId,
 			userId,
@@ -309,6 +396,6 @@ export const joinRoom = command(
 			{ type: 'invites', userId }
 		)
 
-		return { roomId: connector.roomId }
+		return { roomId: connector.roomId, pending: false }
 	}
 )
