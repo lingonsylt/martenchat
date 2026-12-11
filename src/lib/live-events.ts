@@ -2,6 +2,8 @@
 export type LiveEvent =
 	// A message was sent, edited or deleted. Sent to the room's members
 	| { type: 'message'; action: 'created' | 'edited' | 'deleted'; roomId: string; topicId: string; messageId: string; authorUserId: string | null }
+	// A member is typing in a topic. Not stored anywhere
+	| { type: 'typing'; roomId: string; topicId: string; membershipId: string }
 	// Topics were created or deleted. Sent to the room's members
 	| { type: 'topics'; roomId: string }
 	// Room details changed: members joined, left or changed their profile. Sent to the room's members

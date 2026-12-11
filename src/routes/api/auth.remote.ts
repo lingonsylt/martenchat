@@ -71,7 +71,7 @@ export const deleteUser = command(
 		if (!(await Bun.password.verify(authKey, user.authKeyHash))) error(401, 'Wrong passphrase')
 
 		const ownedRoom = await db.orm.public.Room.first({ ownerId: userId })
-		if (ownedRoom) error(400, 'You own rooms. Delete them before deleting your account')
+		if (ownedRoom) error(400, 'You own rooms. Transfer their ownership or delete them first')
 
 		const memberships = await db.orm.public.Membership.select('avatarFileId', 'roomId').where({ userId }).all()
 

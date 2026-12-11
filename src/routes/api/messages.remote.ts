@@ -88,6 +88,16 @@ export const editMessage = command(
 	}
 )
 
+// Tells the other members that the user is typing. Clients send this at most every few seconds
+export const sendTyping = command(uuidSchema(), async (topicId) => {
+	const { userId } = getLocals()
+
+	const membership = await getMembership(userId, topicId)
+	if (!membership) error(404, 'Topic not found')
+
+	publish({ type: 'typing', roomId: membership.roomId, topicId, membershipId: membership.id })
+})
+
 // Returns a page of messages, newest first
 export const getTopicMessages = query(
 	v.object({

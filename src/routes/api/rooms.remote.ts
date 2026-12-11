@@ -165,6 +165,25 @@ export const removeMember = command(uuidSchema(), async (membershipId) => {
 	destroyLater(() => destroyAvatarsIfUnreferenced([membership.avatarFileId]))
 })
 
+// Makes another member the owner. The room key stays the same, and the new owner can read the
+// room connector secrets as they are encrypted with it
+export const transferOwnership = command(
+	v.object({ roomId: uuidSchema(), membershipId: uuidSchema() }),
+	async ({ roomId, membershipId }) => {
+		const { userId } = getLocals()
+		await requireRoomOwner(userId, roomId)
+
+		const target = await db.orm.public.Membership.first({ id: membershipId, roomId })
+		if (!target) error(404, 'Member not found')
+		if (target.userId === userId) error(400, 'You already own this room')
+
+		await db.orm.public.Room.where({ id: roomId }).update({ ownerId: target.userId })
+		// Reports against the new owner no longer count: owners cannot be voted out
+		await db.orm.public.Report.where({ roomId, targetUserId: target.userId }).delete()
+		publish({ type: 'room', roomId })
+	}
+)
+
 // Room connectors
 
 export const getRoomConnectors = query(uuidSchema(), async (roomId) => {
