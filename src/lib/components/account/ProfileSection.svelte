@@ -58,7 +58,7 @@
 		<ProfileNameForm {account} />
 	{/if}
 	<p class="text-sm text-muted">
-		Account number <span class="font-mono text-white" data-testid="account-number">{account.accountNumber}</span>.
-		You need it and your passphrase to sign in.
+		Account number <span class="font-mono text-white" data-testid="account-number">{account.accountNumber}</span>
+		(used to sign in)
 	</p>
 </section>

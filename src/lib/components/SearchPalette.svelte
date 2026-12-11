@@ -222,7 +222,7 @@
 				{/each}
 			</ul>
 			<p class="border-t border-line px-3 py-2 text-xs text-muted">
-				Messages are end-to-end encrypted, so only messages already opened in this browser can be found.
+				Only finds messages already opened in this browser.
 			</p>
 		</div>
 	</div>

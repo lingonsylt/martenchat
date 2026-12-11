@@ -30,8 +30,7 @@
 <form class="flex flex-col gap-4" onsubmit={handleSubmit}>
 	<h2 class="text-lg text-danger">Delete account</h2>
 	<p class="text-sm text-muted">
-		Your memberships are removed. Messages you sent stay in their rooms, shown as from a deleted user. This cannot
-		be undone.
+		Your messages stay, shown as from a deleted user. This cannot be undone.
 	</p>
 	<label class="flex flex-col gap-1 text-sm">
 		Passphrase

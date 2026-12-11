@@ -129,10 +129,7 @@
 						Repeat passphrase
 						<input type="password" required autocomplete="new-password" bind:value={passphraseRepeat} />
 					</label>
-					<p class="text-xs text-muted">
-						Your passphrase encrypts everything and cannot be recovered. You get an account number to sign in
-						with.
-					</p>
+					<p class="text-xs text-muted">Your passphrase cannot be recovered if you forget it.</p>
 				{/if}
 				{#if error}
 					<p class="flex items-start gap-2 text-sm text-danger" role="alert">

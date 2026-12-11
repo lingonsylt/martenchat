@@ -6,6 +6,7 @@
 	import NotificationsSection from '#lib/components/account/NotificationsSection.svelte';
 	import ProfileSection from '#lib/components/account/ProfileSection.svelte';
 	import SessionsSection from '#lib/components/account/SessionsSection.svelte';
+	import HelpTip from '#lib/components/HelpTip.svelte';
 	import DeleteAccount from '#lib/components/modals/DeleteAccount.svelte';
 	import { TriangleAlert } from '@lucide/svelte';
 </script>
@@ -23,8 +24,13 @@
 	<NotificationsSection />
 	<SessionsSection />
 	<section class="flex flex-col gap-3 p-6">
-		<h2 class="section-title"><TriangleAlert class="size-4 text-danger" /> Danger zone</h2>
-		<p class="text-sm text-muted">You cannot delete your account while you own rooms. Transfer them to another member in the room settings, or delete them.</p>
+		<h2 class="section-title">
+			<TriangleAlert class="size-4 text-danger" /> Danger zone
+			<HelpTip label="About deleting your account">
+				You cannot delete your account while you own rooms. Transfer them to another member in the room settings,
+				or delete them.
+			</HelpTip>
+		</h2>
 		<button class="btn btn-danger w-fit" onclick={() => openModal(DeleteAccount)}>Delete account</button>
 	</section>
 </div>

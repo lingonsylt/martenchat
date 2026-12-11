@@ -22,8 +22,7 @@
 
 {#if requests.length > 0}
 	<section class="flex flex-col gap-3 border-b border-line p-6">
-		<h2 class="section-title"><DoorOpen class="size-4 text-warn" /> Join requests</h2>
-		<p class="text-sm text-muted">Waiting for the owners of these rooms to let you in.</p>
+		<h2 class="section-title"><DoorOpen class="size-4 text-warn" /> Pending join requests</h2>
 		<ul class="flex flex-col divide-y divide-line rounded border border-line">
 			{#each requests as request (request.id)}
 				<li class="flex items-center gap-3 px-3 py-2" data-testid="my-join-request">

@@ -34,6 +34,7 @@
 	} from '../../../routes/api/rooms.remote';
 	import { getMemberships } from '../../../routes/(main)/remote';
 	import ConnectorRow from '../ConnectorRow.svelte';
+	import HelpTip from '../HelpTip.svelte';
 	import UsesPicker from '../UsesPicker.svelte';
 
 	interface Props {
@@ -193,7 +194,7 @@
 
 	<section class="flex flex-col gap-2 border-t border-line pt-4">
 		<h3 class="section-title"><UserPlus class="size-4 text-accent" /> Invite a user</h3>
-		<p class="text-sm text-muted">Ask them for a user connector code (on their account page).</p>
+		<p class="text-sm text-muted">Enter the code from their account page.</p>
 		<form class="flex gap-2" onsubmit={invite}>
 			<NumericInput
 				length={6}
@@ -208,8 +209,10 @@
 	</section>
 
 	<section class="flex flex-col gap-2 border-t border-line pt-4">
-		<h3 class="section-title"><Cable class="size-4 text-success" /> Room connectors</h3>
-		<p class="text-sm text-muted">Anyone with a room connector code can join this room.</p>
+		<h3 class="section-title">
+			<Cable class="size-4 text-success" /> Room connectors
+			<HelpTip label="About room connectors">Anyone with a room connector code can join this room.</HelpTip>
+		</h3>
 		<div class="flex flex-wrap items-center gap-2">
 			<UsesPicker bind:usesLeft />
 			<label class="flex items-center gap-1.5 text-sm">
@@ -239,8 +242,12 @@
 
 	{#if room.bans.length > 0}
 		<section class="flex flex-col gap-2 border-t border-line pt-4">
-			<h3 class="section-title"><Ban class="size-4 text-danger" /> Removed by votes</h3>
-			<p class="text-sm text-muted">Members reported for breaking the room's rules. They cannot join again unless you allow it.</p>
+			<h3 class="section-title">
+				<Ban class="size-4 text-danger" /> Removed by votes
+				<HelpTip label="About removals">
+					Members reported for breaking the room's rules. They cannot join again unless you allow it.
+				</HelpTip>
+			</h3>
 			<ul class="flex flex-col divide-y divide-line rounded border border-line">
 				{#each room.bans as ban (ban.id)}
 					{#await decryptBanName(ban.nameEncrypted) then name}

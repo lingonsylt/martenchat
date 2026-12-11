@@ -7,6 +7,7 @@
 	import { toast } from '#lib/client/toast.svelte.ts';
 	import { Bell } from '@lucide/svelte';
 	import { onMount } from 'svelte';
+	import HelpTip from '../HelpTip.svelte';
 
 	// Notification permissions only exist in the browser
 	let supported = $state(false);
@@ -27,12 +28,14 @@
 </script>
 
 <section class="flex flex-col gap-3 border-b border-line p-6">
-	<h2 class="section-title"><Bell class="size-4 text-accent" /> Notifications</h2>
-	<p class="text-sm text-muted">
-		New messages in other topics show up as notices in the corner and as dots next to rooms and topics. Desktop
-		notifications also tell you about them while this tab is in the background. They only name the room and topic,
-		never the message.
-	</p>
+	<h2 class="section-title">
+		<Bell class="size-4 text-accent" /> Notifications
+		<HelpTip label="About notifications">
+			New messages in other topics show up as notices in the corner and as dots next to rooms and topics. Desktop
+			notifications also tell you about them while this tab is in the background. They only name the room and
+			topic, never the message.
+		</HelpTip>
+	</h2>
 	{#if supported}
 		<button class="btn w-fit" onclick={toggle} aria-pressed={enabled}>
 			<Bell class={['size-4', enabled ? 'text-success' : 'text-muted']} />

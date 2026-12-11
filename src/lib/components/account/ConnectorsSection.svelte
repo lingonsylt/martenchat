@@ -4,6 +4,7 @@
 	import { Cable, Plus } from '@lucide/svelte';
 	import { createUserConnector, deleteUserConnector, getAccountData, getUserConnectors } from '../../../routes/api/account.remote';
 	import ConnectorRow from '../ConnectorRow.svelte';
+	import HelpTip from '../HelpTip.svelte';
 	import UsesPicker from '../UsesPicker.svelte';
 
 	const account = $derived(await getAccountData());
@@ -20,11 +21,13 @@
 </script>
 
 <section class="flex flex-col gap-3 border-b border-line p-6">
-	<h2 class="section-title"><Cable class="size-4 text-success" /> User connectors</h2>
-	<p class="max-w-prose text-sm text-muted">
-		Give a user connector to a room owner so they can invite you. The room key is encrypted for you, so only you
-		can read the invite.
-	</p>
+	<h2 class="section-title">
+		<Cable class="size-4 text-success" /> User connectors
+		<HelpTip label="About user connectors">
+			Give a user connector code to a room owner so they can invite you. The room key is encrypted for you, so
+			only you can read the invite.
+		</HelpTip>
+	</h2>
 	<div class="flex flex-wrap items-center gap-2">
 		<UsesPicker bind:usesLeft />
 		<button class="btn btn-accent" onclick={create} disabled={busy || !account.publicKey}>

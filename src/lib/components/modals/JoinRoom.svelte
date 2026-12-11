@@ -108,8 +108,7 @@
 {#if !preview}
 	<form class="flex flex-col gap-4" onsubmit={checkCode}>
 		<h2 class="text-lg">Join a room</h2>
-		<p class="text-sm text-muted">Paste a room connector code you got from a room owner.</p>
-		<label class="flex flex-col gap-1 text-sm">
+				<label class="flex flex-col gap-1 text-sm">
 			Room connector code
 			<!-- svelte-ignore a11y_autofocus -->
 			<input type="text" bind:value={code} required autofocus autocomplete="off" class="font-mono text-xs" />
@@ -122,7 +121,7 @@
 			{preview.requiresApproval ? 'Ask to join' : 'Join'} <span class="text-accent">{preview.roomName}</span>
 		</h2>
 		{#if preview.requiresApproval}
-			<p class="text-sm text-muted">The owner approves new members of this room. You will be told when they answer.</p>
+			<p class="text-sm text-muted">The owner must approve you.</p>
 		{/if}
 		<ProfileFields bind:name bind:avatar {hasProfileAvatar} />
 		<button class="btn btn-accent" disabled={submitting}>{preview.requiresApproval ? 'Ask to join' : 'Join room'}</button>
