@@ -114,3 +114,24 @@ test('owners can remove members, who are told live', async ({ page, browser, cdn
 	await expect(guest.page.getByRole('navigation', { name: 'Rooms' }).getByRole('link')).toHaveCount(0);
 	await guest.close();
 });
+
+test('members viewing a deleted topic are sent back to the room', async ({ page, browser, cdn }) => {
+	await register(page);
+	await createRoom(page);
+	await createTopic(page);
+	const code = await createRoomConnector(page, 'Single use');
+
+	const guest = await newUserPage(browser, cdn);
+	await joinRoomWithCode(guest.page, code);
+	await openTopic(guest.page);
+
+	page.once('dialog', (dialog) => dialog.accept());
+	const topic = page.getByRole('navigation', { name: 'Topics' }).locator('.nav-link').first();
+	await topic.hover();
+	await topic.getByRole('button', { name: 'Delete topic' }).click();
+
+	await expect(guest.page.getByTestId('toast-info').filter({ hasText: 'This topic was deleted' })).toBeVisible();
+	await expect(guest.page).toHaveURL(/\/room\/[0-9a-f-]+$/);
+	await expect(guest.page.getByRole('navigation', { name: 'Topics' })).toContainText('No topics yet');
+	await guest.close();
+});

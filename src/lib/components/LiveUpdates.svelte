@@ -74,10 +74,19 @@
 				}
 				break;
 			}
-			case 'topics':
+			case 'topics': {
 				getMemberships().refresh();
-				refreshOpenRoom(event.roomId);
+				if (page.params.roomId !== event.roomId) break;
+				const room = getRoom(event.roomId);
+				await room.refresh();
+				// The open topic may have been deleted
+				const topicId = page.params.topicId;
+				if (topicId && room.current && !room.current.topics.some((topic) => topic.id === topicId)) {
+					toast('This topic was deleted', 'info');
+					await goto(resolve('/(main)/room/[roomId]', { roomId: event.roomId }));
+				}
 				break;
+			}
 			case 'room':
 				refreshOpenRoom(event.roomId);
 				break;
