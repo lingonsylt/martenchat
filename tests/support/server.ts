@@ -53,7 +53,7 @@ await postgres.createDatabase('martenchat_test');
 
 const POSTGRES_URL = `postgresql://postgres:postgres@127.0.0.1:${PG_PORT}/martenchat_test`;
 
-const init = Bun.spawnSync(['bunx', 'prisma', 'db', 'init', '--db', POSTGRES_URL, '--yes'], {
+const init = Bun.spawnSync([process.execPath, 'x', 'prisma', 'db', 'init', '--db', POSTGRES_URL, '--yes'], {
 	cwd: root,
 	env: { ...process.env, POSTGRES_URL },
 	stdout: 'pipe',
@@ -65,7 +65,7 @@ if (init.exitCode !== 0) {
 }
 
 children.push(
-	Bun.spawn(['bun', path.join(root, 'tests/support/mini-redis.ts')], {
+	Bun.spawn([process.execPath, path.join(root, 'tests/support/mini-redis.ts')], {
 		env: { ...process.env, MINI_REDIS_PORT: String(REDIS_PORT) },
 		stdout: 'ignore',
 		stderr: 'inherit'
@@ -73,7 +73,7 @@ children.push(
 );
 
 children.push(
-	Bun.spawn(['bun', path.join(root, 'build/index.js')], {
+	Bun.spawn([process.execPath, path.join(root, 'build/index.js')], {
 		cwd: root,
 		env: {
 			...process.env,
