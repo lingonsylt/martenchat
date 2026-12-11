@@ -916,6 +916,13 @@
                   "kind": "scalar"
                 }
               },
+              "nameEncrypted": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/bytea@1",
+                  "kind": "scalar"
+                }
+              },
               "roomId": {
                 "nullable": false,
                 "type": {
@@ -972,6 +979,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nameEncrypted": {
+                  "column": "nameEncrypted"
                 },
                 "roomId": {
                   "column": "roomId"
@@ -2259,6 +2269,11 @@
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
+                "nameEncrypted": {
+                  "codecId": "pg/bytea@1",
+                  "dataType": "pg/bytea",
+                  "nullable": true
+                },
                 "roomId": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
@@ -2772,7 +2787,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "ab53068e4d1a05d23d873b086e4ac068268ab5e573d26a62a84fcf0c81ed6c3e"
+    "storageHash": "dafd528f074b7c299903a74a77c602a4940e193239d840fe92b8200d13296e18"
   },
   "execution": {
     "executionHash": "561fad11eb6585635e0ab1e77d181b99d7b7d823d246ae498075c683337a2f55",

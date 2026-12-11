@@ -223,7 +223,7 @@ model Report {
   @@index([roomId, targetUserId])
 }
 
-// A user removed from a room by votes, who cannot rejoin it
+// A user removed from a room by votes, who cannot rejoin it unless the owner lifts the ban
 model RoomBan {
   id        Uuid        @id @default(uuid())
 
@@ -232,6 +232,9 @@ model RoomBan {
 
   user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId    Uuid
+
+  // The removed member's name, encrypted with the room key, so the owner knows who it was
+  nameEncrypted Bytes?
 
   createdAt Timestamptz @default(now())
 

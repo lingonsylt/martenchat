@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'ab53068e4d1a05d23d873b086e4ac068268ab5e573d26a62a84fcf0c81ed6c3e'>;
+  StorageHashBase<'dafd528f074b7c299903a74a77c602a4940e193239d840fe92b8200d13296e18'>;
 export type ExecutionHash =
   ExecutionHashBase<'561fad11eb6585635e0ab1e77d181b99d7b7d823d246ae498075c683337a2f55'>;
 export type ProfileHash =
@@ -292,6 +292,7 @@ export type FieldOutputTypes = {
     readonly RoomBan: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly nameEncrypted: CodecTypes['pg/bytea@1']['output'] | null;
       readonly roomId: CodecTypes['pg/uuid@1']['output'];
       readonly userId: CodecTypes['pg/uuid@1']['output'];
     };
@@ -401,6 +402,7 @@ export type FieldInputTypes = {
     readonly RoomBan: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly nameEncrypted: CodecTypes['pg/bytea@1']['input'] | null;
       readonly roomId: CodecTypes['pg/uuid@1']['input'];
       readonly userId: CodecTypes['pg/uuid@1']['input'];
     };
@@ -510,6 +512,7 @@ export type StorageColumnTypes = {
     readonly RoomBan: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly nameEncrypted: CodecTypes['pg/bytea@1']['output'] | null;
       readonly roomId: CodecTypes['pg/uuid@1']['output'];
       readonly userId: CodecTypes['pg/uuid@1']['output'];
     };
@@ -619,6 +622,7 @@ export type StorageColumnInputTypes = {
     readonly RoomBan: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly nameEncrypted: CodecTypes['pg/bytea@1']['input'] | null;
       readonly roomId: CodecTypes['pg/uuid@1']['input'];
       readonly userId: CodecTypes['pg/uuid@1']['input'];
     };
@@ -764,6 +768,7 @@ export namespace Models {
   export type public_RoomBan = {
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     id: CodecTypes['pg/uuid@1']['output'];
+    nameEncrypted: CodecTypes['pg/bytea@1']['output'] | null;
     roomId: CodecTypes['pg/uuid@1']['output'];
     userId: CodecTypes['pg/uuid@1']['output'];
     room: public_Room;
@@ -1416,6 +1421,12 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly nameEncrypted: {
+                  readonly dataType: 'pg/bytea';
+                  readonly codecId: 'pg/bytea@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly roomId: {
@@ -2433,6 +2444,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly nameEncrypted: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bytea@1' };
+              };
               readonly roomId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
@@ -2468,6 +2483,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
+                readonly nameEncrypted: { readonly column: 'nameEncrypted' };
                 readonly roomId: { readonly column: 'roomId' };
                 readonly userId: { readonly column: 'userId' };
               };
