@@ -11,7 +11,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
-	import { getAccountData, getInvites, getUserConnectors } from '../../routes/api/account.remote';
+	import { getAccountData, getInvites, getMyJoinRequests, getUserConnectors } from '../../routes/api/account.remote';
 	import { getTopicMessages } from '../../routes/api/messages.remote';
 	import { getRoom } from '../../routes/api/rooms.remote';
 	import { getMemberships } from '../../routes/(main)/remote';
@@ -113,6 +113,7 @@
 				break;
 			}
 			case 'joinRequest':
+				getMyJoinRequests().refresh();
 				if (event.approved) {
 					await refreshMemberships();
 					await refreshRoomBeforeOpening(getRoom(event.roomId));

@@ -13,7 +13,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { untrack } from 'svelte';
-	import { getAccountData } from '../../../routes/api/account.remote';
+	import { getAccountData, getMyJoinRequests } from '../../../routes/api/account.remote';
 	import { getRoom, joinRoom, previewRoomConnector } from '../../../routes/api/rooms.remote';
 	import { getMemberships } from '../../../routes/(main)/remote';
 	import ProfileFields from '../ProfileFields.svelte';
@@ -93,6 +93,7 @@
 
 			closeModal();
 			if (result.pending) {
+				getMyJoinRequests().refresh();
 				toast('Join request sent. You will be told when the owner answers', 'success');
 				return;
 			}

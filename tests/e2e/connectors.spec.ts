@@ -189,3 +189,27 @@ test('room connectors can require the owner to approve joins', async ({ page, br
 	await approved.close();
 	await declined.close();
 });
+
+test('join requests can be withdrawn', async ({ page, browser, cdn }) => {
+	await register(page);
+	const roomName = await createRoom(page);
+	await page.getByRole('button', { name: 'Room settings' }).click();
+	const settings = page.getByRole('dialog');
+	await settings.getByLabel('Ask me before people join').check();
+	await settings.getByRole('button', { name: 'Create' }).click();
+	const code = (await settings.getByTestId('connector').first().getByTestId('connector-code').textContent())!.trim();
+	await page.keyboard.press('Escape');
+
+	const guest = await newUserPage(browser, cdn);
+	const dialog = await joinWithCode(guest.page, code);
+	await dialog.getByRole('button', { name: 'Ask to join' }).click();
+	await expect(page.getByTestId('join-requests-badge')).toBeVisible();
+
+	// The account page lists it, with the room's name
+	const request = guest.page.getByTestId('my-join-request');
+	await expect(request).toContainText(roomName);
+	await request.getByRole('button', { name: 'Withdraw' }).click();
+	await expect(request).toHaveCount(0);
+	await expect(page.getByTestId('join-requests-badge')).toBeHidden();
+	await guest.close();
+});

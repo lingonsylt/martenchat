@@ -2,6 +2,7 @@
 	import { openModal } from '#lib/client/modal.svelte.ts';
 	import ConnectorsSection from '#lib/components/account/ConnectorsSection.svelte';
 	import InvitesSection from '#lib/components/account/InvitesSection.svelte';
+	import JoinRequestsSection from '#lib/components/account/JoinRequestsSection.svelte';
 	import NotificationsSection from '#lib/components/account/NotificationsSection.svelte';
 	import ProfileSection from '#lib/components/account/ProfileSection.svelte';
 	import SessionsSection from '#lib/components/account/SessionsSection.svelte';
@@ -17,6 +18,7 @@
 	</header>
 	<ProfileSection />
 	<InvitesSection />
+	<JoinRequestsSection />
 	<ConnectorsSection />
 	<NotificationsSection />
 	<SessionsSection />

@@ -193,6 +193,28 @@ export const declineInvite = command(uuidSchema(), async (inviteId) => {
 	publish({ type: 'invites', userId })
 })
 
+// The user's own pending join requests (see RoomConnector.requiresApproval)
+export const getMyJoinRequests = query(async () => {
+	const { userId } = getLocals()
+	return db.orm.public.JoinRequest
+		.select('id', 'roomKeyEncrypted', 'createdAt')
+		.where({ userId })
+		.include('room', r => r.select('id', 'nameEncrypted'))
+		.orderBy(r => r.createdAt.desc())
+		.all()
+})
+
+export const cancelJoinRequest = command(uuidSchema(), async (requestId) => {
+	const { userId } = getLocals()
+
+	const request = await db.orm.public.JoinRequest.first({ id: requestId, userId })
+	if (!request) error(404, 'Join request not found')
+
+	await db.orm.public.JoinRequest.where({ id: requestId }).delete()
+	publish({ type: 'room', roomId: request.roomId })
+	destroyLater(() => destroyAvatarsIfUnreferenced([request.avatarFileId]))
+})
+
 // Used by room owners: invite the user behind a UserConnector
 export const inviteWithConnector = command(
 	v.object({
