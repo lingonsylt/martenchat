@@ -1,4 +1,5 @@
 import type { UUID } from "crypto";
+import { clearSearchIndex } from "./search-index";
 
 type MaybeKey = CryptoKey | null | undefined
 
@@ -58,4 +59,5 @@ export const clearRoomKey = (roomId: string) => delete secrets.roomKeys[roomId a
 export const clearKeys = () => {
 	secrets.masterKey = null
 	Object.entries(secrets.roomKeys).forEach(((x) => clearRoomKey(x[0])))
+	clearSearchIndex()
 }

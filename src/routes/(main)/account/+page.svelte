@@ -2,6 +2,7 @@
 	import { openModal } from '#lib/client/modal.svelte.ts';
 	import ConnectorsSection from '#lib/components/account/ConnectorsSection.svelte';
 	import InvitesSection from '#lib/components/account/InvitesSection.svelte';
+	import NotificationsSection from '#lib/components/account/NotificationsSection.svelte';
 	import ProfileSection from '#lib/components/account/ProfileSection.svelte';
 	import SessionsSection from '#lib/components/account/SessionsSection.svelte';
 	import DeleteAccount from '#lib/components/modals/DeleteAccount.svelte';
@@ -17,6 +18,7 @@
 	<ProfileSection />
 	<InvitesSection />
 	<ConnectorsSection />
+	<NotificationsSection />
 	<SessionsSection />
 	<section class="flex flex-col gap-3 p-6">
 		<h2 class="section-title"><TriangleAlert class="size-4 text-danger" /> Danger zone</h2>

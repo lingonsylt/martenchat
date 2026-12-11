@@ -7,6 +7,8 @@ interface Toast {
 	id: number
 	kind: ToastKind
 	message: string
+	// Optional link, e.g. to the room of a new message
+	href?: string
 }
 
 const TOAST_DURATION_MS = 5000
@@ -21,9 +23,9 @@ export const dismissToast = (id: number) => {
 	if (index !== -1) toasts.splice(index, 1)
 }
 
-export const toast = (message: string, kind: ToastKind = 'info') => {
+export const toast = (message: string, kind: ToastKind = 'info', href?: string) => {
 	const id = nextId++
-	toasts.push({ id, kind, message })
+	toasts.push({ id, kind, message, href })
 	setTimeout(() => dismissToast(id), TOAST_DURATION_MS)
 }
 
@@ -42,8 +44,15 @@ export const errorMessage = (error: unknown): string => {
 	return 'Something went wrong'
 }
 
+// The generic 401 of an ended session: the user is being sent to the sign in page anyway
+const isSessionEnded = (error: unknown) => {
+	const { status, body } = (error ?? {}) as { status?: unknown; body?: { message?: unknown } }
+	return status === 401 && body?.message === 'Unauthorized'
+}
+
 export const toastError = (error: unknown) => {
 	console.error(error)
+	if (isSessionEnded(error)) return
 	toast(errorMessage(error), 'error')
 }
 

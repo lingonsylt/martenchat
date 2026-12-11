@@ -3,6 +3,7 @@
 	import { openModal } from '#lib/client/modal.svelte.ts';
 	import { getRoomKey } from '#lib/client/keys.svelte.ts';
 	import { attempt } from '#lib/client/toast.svelte.ts';
+	import { isTopicUnread } from '#lib/client/unread.svelte.ts';
 	import type { Topics } from '#lib/types.ts';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -45,6 +46,9 @@
 			>
 				<MessageSquare class="size-4 shrink-0 text-accent" />
 				<span class="truncate"><Cryptext encr={topic.nameEncrypted} {key} kind="name" /></span>
+				{#if page.params.topicId !== topic.id && isTopicUnread(topic)}
+					<span class="ml-auto size-2 shrink-0 rounded-full bg-accent" title="Unread messages" data-testid="unread"></span>
+				{/if}
 			</a>
 			{#if isOwner}
 				<button

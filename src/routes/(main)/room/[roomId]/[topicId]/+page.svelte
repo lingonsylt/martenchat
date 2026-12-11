@@ -10,13 +10,17 @@
 	import type { UUID } from 'crypto';
 	import { onMount, tick } from 'svelte';
 	import type { PageProps } from './$types';
-	import { deleteMessage, getTopicMessages } from '../../../../api/messages.remote';
+	import { deleteMessage, editMessage, getTopicMessages } from '../../../../api/messages.remote';
+	import { encryptString } from '#lib/client/crypto.ts';
+	import { onLiveEvent } from '#lib/client/live.ts';
+	import { verifyRoomKey } from '#lib/client/contract.ts';
+	import { unindexMessage } from '#lib/client/search-index.ts';
+	import { markSeen } from '#lib/client/unread.svelte.ts';
+	import { page } from '$app/state';
 	import { MESSAGE_PAGE_SIZE } from '#lib/limits.ts';
 	import { getRoom } from '../../../../api/rooms.remote';
 
 	const { params }: PageProps = $props();
-
-	const POLL_INTERVAL_MS = 5000;
 
 	const room = $derived(await getRoom(params.roomId));
 	const topic = $derived(room.topics.find((t) => t.id === params.topicId));
@@ -56,13 +60,42 @@
 		if (stickToBottom && list) tick().then(() => list?.scrollTo({ top: list.scrollHeight }));
 	});
 
-	// Messages are not pushed live, so poll for new ones while the page is visible
+	// Lets the contract checks of the messages below report violations (see verifyRoomKey)
+	$effect(() => {
+		const nameEncrypted = room.nameEncrypted;
+		Promise.resolve(key).then((roomKey) => verifyRoomKey(roomKey, nameEncrypted));
+	});
+
+	// Everything up to the newest message has been seen (see unread markers)
+	$effect(() => {
+		const newest = latest[0];
+		if (newest) markSeen(params.topicId, newest.createdAt);
+	});
+
+	// New and edited messages arrive through the refreshed query (see LiveUpdates), but deleted
+	// messages may also be on older pages
 	$effect(() => {
 		const topicId = params.topicId;
-		const interval = setInterval(() => {
-			if (document.visibilityState === 'visible') getTopicMessages({ topicId }).refresh();
-		}, POLL_INTERVAL_MS);
-		return () => clearInterval(interval);
+		return onLiveEvent((event) => {
+			if (event.type === 'message' && event.topicId === topicId && event.action === 'deleted') {
+				older = older.filter((m) => m.id !== event.messageId);
+				unindexMessage(event.messageId);
+			}
+		});
+	});
+
+	// Search results link to a message: scroll to it once it is rendered
+	$effect(() => {
+		const hash = page.url.hash;
+		if (!mounted || !hash.startsWith('#message-')) return;
+		void messages.length;
+		tick().then(() => {
+			const target = document.getElementById(hash.slice(1));
+			if (target) {
+				stickToBottom = false;
+				target.scrollIntoView({ block: 'center' });
+			}
+		});
 	});
 
 	const onScroll = () => {
@@ -84,6 +117,14 @@
 	const removeMessage = async (id: string) => {
 		await thenRefresh(deleteMessage(id), getTopicMessages({ topicId: params.topicId }));
 		older = older.filter((m) => m.id !== id);
+		unindexMessage(id);
+	};
+
+	const changeMessage = async (id: string, text: string) => {
+		const contentEncrypted = await encryptString(await key, text);
+		await thenRefresh(editMessage({ messageId: id, contentEncrypted }), getTopicMessages({ topicId: params.topicId }));
+		const index = older.findIndex((m) => m.id === id);
+		if (index !== -1) older[index] = { ...older[index], contentEncrypted, edited: true };
 	};
 </script>
 
@@ -106,7 +147,15 @@
 		{/if}
 		{#if mounted}
 			{#each messages as message (message.id)}
-				<Message {message} {key} mine={message.authorId === room.myMembershipId} onDelete={removeMessage} />
+				<Message
+					{message}
+					{key}
+					roomId={params.roomId}
+					topicId={params.topicId}
+					mine={message.authorId === room.myMembershipId}
+					onDelete={removeMessage}
+					onEdit={changeMessage}
+				/>
 			{/each}
 		{/if}
 	</div>

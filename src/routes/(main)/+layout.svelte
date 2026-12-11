@@ -5,10 +5,12 @@
 	import { ensureKeyPair } from '#lib/client/profile.ts';
 	import { toastError } from '#lib/client/toast.svelte.ts';
 	import AccountPanel from '#lib/components/AccountPanel.svelte';
+	import LiveUpdates from '#lib/components/LiveUpdates.svelte';
+	import SearchPalette from '#lib/components/SearchPalette.svelte';
+	import { Search } from '@lucide/svelte';
 	import ModalHost from '#lib/components/ModalHost.svelte';
 	import ReAuth from '#lib/components/modals/ReAuth.svelte';
 	import RoomList from '#lib/components/RoomList.svelte';
-	import Toasts from '#lib/components/Toasts.svelte';
 	import { getAccountData } from '../api/account.remote';
 	import type { LayoutProps } from './$types';
 	import { getMemberships } from './remote';
@@ -17,6 +19,9 @@
 	let { children }: LayoutProps = $props();
 
 	const masterKey = getMasterKey();
+
+	let search = $state<SearchPalette>();
+	const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
 	const memberships = $derived(await getMemberships());
 	const account = $derived(await getAccountData());
@@ -56,6 +61,15 @@
 			<span class="size-2.5 rounded-full bg-accent"></span>
 			<a href={resolve('/(main)')} class="text-lg font-bold tracking-tight">mårtenchat</a>
 		</div>
+		<button
+			class="mx-3 mt-3 flex items-center gap-2 rounded border border-line px-3 py-1.5 text-sm text-muted transition-colors hover:border-neutral-500 hover:text-white"
+			onclick={() => search?.show()}
+			aria-label="Search"
+		>
+			<Search class="size-4 text-accent" />
+			<span class="flex-1 text-left">Search</span>
+			<kbd class="rounded border border-line px-1 text-xs">{isMac ? '⌘' : 'Ctrl'} K</kbd>
+		</button>
 		<RoomList {memberships} />
 		<AccountPanel {account} />
 	</aside>
@@ -63,5 +77,6 @@
 		{@render children()}
 	</main>
 </div>
+<LiveUpdates {memberships} userId={account.id} />
+<SearchPalette {memberships} bind:this={search} />
 <ModalHost />
-<Toasts />

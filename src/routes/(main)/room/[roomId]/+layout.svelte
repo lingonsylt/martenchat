@@ -8,9 +8,11 @@
 	import TopicList from '#lib/components/TopicList.svelte';
 	import EditRoomProfile from '#lib/components/modals/EditRoomProfile.svelte';
 	import RoomSettings from '#lib/components/modals/RoomSettings.svelte';
-	import { Crown, Settings, UserPen, Users } from '@lucide/svelte';
+	import { thenRefresh } from '#lib/client/refresh.ts';
+	import { attempt } from '#lib/client/toast.svelte.ts';
+	import { Crown, Flag, Settings, UserMinus, UserPen, Users } from '@lucide/svelte';
 	import type { LayoutProps } from './$types';
-	import { getRoom } from '../../../api/rooms.remote';
+	import { getRoom, removeMember } from '../../../api/rooms.remote';
 
 	const { params, children }: LayoutProps = $props();
 
@@ -33,6 +35,12 @@
 	const openSettings = async () => {
 		const roomName = await decryptString(await key, room.nameEncrypted).catch(() => 'this room');
 		openModal(RoomSettings, { roomId: room.id, roomName });
+	};
+
+	const remove = async (member: (typeof room.memberships)[number]) => {
+		const name = await decryptString(await key, member.nameEncrypted).catch(() => 'this member');
+		if (!confirm(`Remove ${name} from the room?`)) return;
+		await attempt(() => thenRefresh(removeMember(member.id), getRoom(room.id)), 'Member removed');
 	};
 
 	const editProfile = () => {
@@ -76,13 +84,31 @@
 		</h2>
 		<ul class="flex flex-col gap-1 overflow-y-auto p-3">
 			{#each room.memberships as member (member.id)}
-				<li class="flex items-center gap-2 rounded px-2 py-1" data-testid="member">
+				<li class="group flex items-center gap-2 rounded px-2 py-1" data-testid="member">
 					<Avatar avatar={avatarOf(member)} wrappingKey={key} nameEncrypted={member.nameEncrypted} size="sm" />
 					<span class="min-w-0 flex-1 truncate text-sm">
 						<Cryptext encr={member.nameEncrypted} {key} kind="name" />
 					</span>
+					{#if member.reportCount > 0}
+						<span
+							class="flex shrink-0 items-center gap-0.5 text-xs text-danger"
+							title="Reported for breaking the room's rules by {member.reportCount} of the {room.reportsNeeded} members needed to remove them"
+							data-testid="member-reports"
+						>
+							<Flag class="size-3" />{member.reportCount}/{room.reportsNeeded}
+						</span>
+					{/if}
 					{#if member.isOwner}
 						<Crown class="size-3.5 shrink-0 text-warn" aria-label="Owner" />
+					{:else if room.isOwner}
+						<button
+							class="btn-icon -my-1 opacity-0 group-hover:opacity-100 focus:opacity-100"
+							aria-label="Remove member"
+							title="Remove from room"
+							onclick={() => remove(member)}
+						>
+							<UserMinus class="size-3.5 text-danger" />
+						</button>
 					{/if}
 				</li>
 			{/each}

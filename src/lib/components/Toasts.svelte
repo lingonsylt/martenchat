@@ -24,7 +24,14 @@
 			{:else}
 				<Info class="mt-0.5 size-4 shrink-0 text-accent" />
 			{/if}
-			<p class="flex-1 break-words">{toast.message}</p>
+			{#if toast.href}
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- already resolved by the caller -->
+				<a class="flex-1 break-words underline-offset-2 hover:underline" href={toast.href} onclick={() => dismissToast(toast.id)}>
+					{toast.message}
+				</a>
+			{:else}
+				<p class="flex-1 break-words">{toast.message}</p>
+			{/if}
 			<button class="btn-icon -m-1" aria-label="Dismiss" onclick={() => dismissToast(toast.id)}>
 				<X class="size-4" />
 			</button>
