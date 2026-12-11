@@ -2,7 +2,7 @@
 	import { thenRefresh } from '#lib/client/refresh.ts';
 	import { encryptString } from '#lib/client/crypto.ts';
 	import { uploadAttachment } from '#lib/client/files.ts';
-	import { attempt } from '#lib/client/toast.svelte.ts';
+	import { attempt, toast } from '#lib/client/toast.svelte.ts';
 	import { MAX_ATTACHMENTS, MAX_FILE_BYTES, trimToLimit } from '#lib/limits.ts';
 	import type { MaybePendingKey } from '#lib/types.ts';
 	import { Paperclip, SendHorizontal, X } from '@lucide/svelte';
@@ -10,7 +10,6 @@
 	import ReplyPreview from './ReplyPreview.svelte';
 	import type { UUID } from 'crypto';
 	import { getTopicMessages, sendMessage, sendTyping } from '../../routes/api/messages.remote';
-	import LimitedInput from './LimitedInput.svelte';
 
 	interface Props {
 		key: MaybePendingKey;
@@ -35,15 +34,52 @@
 		sendTyping(topicId).catch(() => {});
 	});
 
-	const addFiles = (e: Event & { currentTarget: HTMLInputElement }) => {
-		const picked = [...(e.currentTarget.files ?? [])];
-		e.currentTarget.value = '';
+	// Keep within the character limit while typing
+	$effect(() => {
+		if (input.length > 0) input = trimToLimit('message', input);
+	});
+
+	const addFiles = (picked: File[]) => {
 		const tooLarge = picked.find((file) => file.size > MAX_FILE_BYTES);
 		if (tooLarge) {
-			attempt(() => Promise.reject(new Error(`${tooLarge.name} is too large (max 10 MB)`)));
+			toast(`${tooLarge.name} is too large (max 10 MB)`, 'error');
 			return;
 		}
+		if (files.length + picked.length > MAX_ATTACHMENTS) toast(`At most ${MAX_ATTACHMENTS} attachments per message`, 'error');
 		files = [...files, ...picked].slice(0, MAX_ATTACHMENTS);
+	};
+
+	const pickFiles = (e: Event & { currentTarget: HTMLInputElement }) => {
+		addFiles([...(e.currentTarget.files ?? [])]);
+		e.currentTarget.value = '';
+	};
+
+	// Pasted images and files become attachments
+	const onPaste = (e: ClipboardEvent) => {
+		const pasted = [...(e.clipboardData?.files ?? [])];
+		if (pasted.length === 0) return;
+		e.preventDefault();
+		addFiles(pasted);
+	};
+
+	let form = $state<HTMLFormElement>();
+
+	// Enter sends, Shift+Enter starts a new line
+	const onKeydown = (e: KeyboardEvent) => {
+		if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+			e.preventDefault();
+			form?.requestSubmit();
+		} else if (e.key === 'Escape' && replyTo) {
+			onCancelReply?.();
+		}
+	};
+
+	// Files dropped anywhere on the form become attachments
+	let dragging = $state(false);
+	const onDrop = (e: DragEvent) => {
+		e.preventDefault();
+		dragging = false;
+		addFiles([...(e.dataTransfer?.files ?? [])]);
 	};
 
 	const handleSubmit = async (e: SubmitEvent) => {
@@ -69,7 +105,19 @@
 	};
 </script>
 
-<form class="flex flex-col gap-2 border-t border-line p-3" onsubmit={handleSubmit}>
+<form
+	bind:this={form}
+	class={['flex flex-col gap-2 border-t p-3', dragging ? 'border-accent bg-neutral-950' : 'border-line']}
+	onsubmit={handleSubmit}
+	ondragover={(e) => {
+		if (e.dataTransfer?.types.includes('Files')) {
+			e.preventDefault();
+			dragging = true;
+		}
+	}}
+	ondragleave={() => (dragging = false)}
+	ondrop={onDrop}
+>
 	{#if replyTo}
 		<div class="flex items-center gap-2 rounded border border-line px-2 py-1" data-testid="replying-to">
 			<span class="shrink-0 text-xs text-muted">Replying to</span>
@@ -100,9 +148,17 @@
 	<div class="flex gap-2">
 		<label class="btn cursor-pointer" title="Attach files" aria-label="Attach files">
 			<Paperclip class="size-4 text-accent" />
-			<input type="file" multiple class="sr-only" onchange={addFiles} data-testid="attachment-input" />
+			<input type="file" multiple class="sr-only" onchange={pickFiles} data-testid="attachment-input" />
 		</label>
-		<LimitedInput class="min-w-0 flex-1" placeholder="Send an encrypted message" bind:input kind="message" />
+		<textarea
+			class="field-sizing-content max-h-48 min-h-0 min-w-0 flex-1 resize-none"
+			rows="1"
+			placeholder="Send an encrypted message"
+			aria-label="Message"
+			bind:value={input}
+			onkeydown={onKeydown}
+			onpaste={onPaste}
+		></textarea>
 		<button class="btn btn-accent" disabled={sending} aria-label="Send">
 			<SendHorizontal class="size-4" />
 		</button>

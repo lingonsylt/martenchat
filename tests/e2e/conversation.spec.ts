@@ -127,3 +127,28 @@ test('owners can rename rooms and topics, members see it live', async ({ page, b
 	await expect(guest.page.getByRole('navigation', { name: 'Topics' })).toContainText('new-topic');
 	await guest.close();
 });
+
+test('multi-line messages, and pasted files become attachments', async ({ page, cdn }) => {
+	await register(page);
+	await createRoom(page);
+	await createTopic(page);
+
+	const box = page.getByPlaceholder('Send an encrypted message');
+	await box.pressSequentially('first line');
+	await box.press('Shift+Enter');
+	await box.pressSequentially('second line');
+	await box.press('Enter');
+	const content = page.getByTestId('message-content').first();
+	await expect(content).toHaveText('first line\nsecond line');
+	await expect(box).toHaveValue('');
+
+	await box.evaluate((element) => {
+		const data = new DataTransfer();
+		data.items.add(new File(['pasted'], 'pasted.txt', { type: 'text/plain' }));
+		element.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+	});
+	await expect(page.getByRole('button', { name: 'Remove pasted.txt' })).toBeVisible();
+	await page.getByRole('button', { name: 'Send' }).click();
+	await expect(page.getByTestId('message').getByText('pasted.txt')).toBeVisible();
+	expect(cdn.files.size).toBe(1);
+});
