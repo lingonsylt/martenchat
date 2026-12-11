@@ -14,7 +14,9 @@
 	import { attempt } from '#lib/client/toast.svelte.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { Cable, Crown, Plus, Trash2, UserPlus } from '@lucide/svelte';
+	import { Cable, Crown, Pencil, Plus, Trash2, UserPlus } from '@lucide/svelte';
+	import { trimToLimit } from '#lib/limits.ts';
+	import LimitedInput from '../LimitedInput.svelte';
 	import { inviteWithConnector, resolveUserConnector } from '../../../routes/api/account.remote';
 	import {
 		createRoomConnector,
@@ -22,6 +24,7 @@
 		deleteRoomConnector,
 		getRoom,
 		getRoomConnectors,
+		renameRoom,
 		transferOwnership
 	} from '../../../routes/api/rooms.remote';
 	import { getMemberships } from '../../../routes/(main)/remote';
@@ -50,6 +53,21 @@
 		)
 	);
 	let newOwnerId = $state('');
+
+	// svelte-ignore state_referenced_locally -- the initial value of the field
+	let newName = $state(roomName);
+
+	const rename = async (e: SubmitEvent) => {
+		e.preventDefault();
+		busy = true;
+		await attempt(async () => {
+			const name = trimToLimit('name', newName.trim());
+			if (!name) throw new Error('Please enter a name');
+			const nameEncrypted = await encryptString(await roomKey, name);
+			await thenRefresh(renameRoom({ roomId, nameEncrypted }), getRoom(roomId), getMemberships());
+		}, 'Room renamed');
+		busy = false;
+	};
 
 	const transfer = async (e: SubmitEvent) => {
 		e.preventDefault();
@@ -114,6 +132,14 @@
 	<h2 class="text-lg">Settings for <span class="text-accent">{roomName}</span></h2>
 
 	<section class="flex flex-col gap-2">
+		<h3 class="section-title"><Pencil class="size-4 text-accent" /> Room name</h3>
+		<form class="flex gap-2" onsubmit={rename}>
+			<LimitedInput bind:input={newName} kind="name" required class="min-w-0 flex-1" aria-label="Room name" />
+			<button class="btn" disabled={busy}>Rename</button>
+		</form>
+	</section>
+
+	<section class="flex flex-col gap-2 border-t border-line pt-4">
 		<h3 class="section-title"><UserPlus class="size-4 text-accent" /> Invite a user</h3>
 		<p class="text-sm text-muted">Ask them for a user connector code (on their account page).</p>
 		<form class="flex gap-2" onsubmit={invite}>

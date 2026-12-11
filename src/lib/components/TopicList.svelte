@@ -8,9 +8,11 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { MessageSquare, Plus, Trash2 } from '@lucide/svelte';
+	import { MessageSquare, Pencil, Plus, Trash2 } from '@lucide/svelte';
+	import { decryptString, encryptString } from '#lib/client/crypto.ts';
+	import Rename from './modals/Rename.svelte';
 	import { getRoom } from '../../routes/api/rooms.remote';
-	import { deleteTopic } from '../../routes/api/topics.remote';
+	import { deleteTopic, renameTopic } from '../../routes/api/topics.remote';
 	import Cryptext from './Cryptext.svelte';
 	import CreateTopic from './modals/CreateTopic.svelte';
 
@@ -23,6 +25,19 @@
 	const { roomId, topics, isOwner }: Props = $props();
 
 	const key = $derived(getRoomKey(roomId));
+
+	const rename = async (topic: Topics[number]) => {
+		const roomKey = await key;
+		const currentName = await decryptString(roomKey, topic.nameEncrypted).catch(() => '');
+		const room = roomId;
+		openModal(Rename, {
+			title: 'Rename topic',
+			label: 'Name',
+			currentName,
+			onSave: async (name: string) =>
+				thenRefresh(renameTopic({ topicId: topic.id, nameEncrypted: await encryptString(roomKey, name) }), getRoom(room))
+		});
+	};
 
 	const remove = async (topicId: string) => {
 		if (!confirm('Delete this topic and all its messages?')) return;
@@ -51,6 +66,13 @@
 				{/if}
 			</a>
 			{#if isOwner}
+				<button
+					class="btn-icon opacity-0 group-hover:opacity-100 focus:opacity-100"
+					aria-label="Rename topic"
+					onclick={() => rename(topic)}
+				>
+					<Pencil class="size-3.5 text-accent" />
+				</button>
 				<button
 					class="btn-icon opacity-0 group-hover:opacity-100 focus:opacity-100"
 					aria-label="Delete topic"

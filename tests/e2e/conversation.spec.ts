@@ -96,3 +96,34 @@ test('transfer room ownership, then delete the account', async ({ page, browser,
 	await expect(guest.page.getByTestId('member')).toHaveCount(1);
 	await guest.close();
 });
+
+test('owners can rename rooms and topics, members see it live', async ({ page, browser, cdn }) => {
+	await register(page);
+	await createRoom(page, 'Old room');
+	await createTopic(page, 'old-topic');
+	const code = await createRoomConnector(page, 'Single use');
+
+	const guest = await newUserPage(browser, cdn);
+	await joinRoomWithCode(guest.page, code);
+
+	await page.getByRole('button', { name: 'Room settings' }).click();
+	const settings = page.getByRole('dialog');
+	await settings.getByLabel('Room name').fill('New room');
+	await settings.getByRole('button', { name: 'Rename' }).click();
+	await expect(page.getByTestId('toast-success').filter({ hasText: 'Room renamed' })).toBeVisible();
+	await page.keyboard.press('Escape');
+
+	const topic = page.getByRole('navigation', { name: 'Topics' }).locator('.nav-link').first();
+	await topic.hover();
+	await topic.getByRole('button', { name: 'Rename topic' }).click();
+	const rename = page.getByRole('dialog');
+	await rename.getByLabel('Name').fill('new-topic');
+	await rename.getByRole('button', { name: 'Save' }).click();
+	await expect(rename).toBeHidden();
+
+	await expect(page.getByTestId('room-name')).toHaveText('New room');
+	await expect(guest.page.getByTestId('room-name')).toHaveText('New room');
+	await expect(guest.page.getByRole('navigation', { name: 'Rooms' })).toContainText('New room');
+	await expect(guest.page.getByRole('navigation', { name: 'Topics' })).toContainText('new-topic');
+	await guest.close();
+});

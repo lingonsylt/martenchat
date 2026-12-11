@@ -165,6 +165,18 @@ export const removeMember = command(uuidSchema(), async (membershipId) => {
 	destroyLater(() => destroyAvatarsIfUnreferenced([membership.avatarFileId]))
 })
 
+export const renameRoom = command(
+	v.object({ roomId: uuidSchema(), nameEncrypted: encryptedSchema('name') }),
+	async ({ roomId, nameEncrypted }) => {
+		const { userId } = getLocals()
+		await requireRoomOwner(userId, roomId)
+
+		await db.orm.public.Room.where({ id: roomId }).update({ nameEncrypted })
+		// The name is shown in everyone's room list too
+		publish({ type: 'room', roomId }, ...(await roomMemberEvents(roomId)))
+	}
+)
+
 // Makes another member the owner. The room key stays the same, and the new owner can read the
 // room connector secrets as they are encrypted with it
 export const transferOwnership = command(

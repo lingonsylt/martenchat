@@ -3,6 +3,7 @@ import { getLocals } from '#lib/server/sessions.ts'
 import { command } from '$app/server'
 import { destroyFile, destroyLater } from '#lib/server/cdn.ts'
 import { publish } from '#lib/server/events.ts'
+import { requireRoomOwner } from '#lib/server/utils.ts'
 import * as v from 'valibot'
 import { db } from '../../prisma/db'
 import { error } from '@sveltejs/kit'
@@ -21,6 +22,20 @@ export const createTopic = command(
 		const topic = await db.orm.public.Topic.create({ nameEncrypted, roomId })
 		publish({ type: 'topics', roomId })
 		return { topicId: topic.id }
+	}
+)
+
+export const renameTopic = command(
+	v.object({ topicId: uuidSchema(), nameEncrypted: encryptedSchema('name') }),
+	async ({ topicId, nameEncrypted }) => {
+		const { userId } = getLocals()
+
+		const topic = await db.orm.public.Topic.select('roomId').where({ id: topicId }).first()
+		if (!topic) error(404, 'Topic not found')
+		await requireRoomOwner(userId, topic.roomId)
+
+		await db.orm.public.Topic.where({ id: topicId }).update({ nameEncrypted })
+		publish({ type: 'topics', roomId: topic.roomId })
 	}
 )
 
