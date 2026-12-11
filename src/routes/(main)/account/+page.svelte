@@ -1,0 +1,26 @@
+<script lang="ts">
+	import { openModal } from '#lib/client/modal.svelte.ts';
+	import ConnectorsSection from '#lib/components/account/ConnectorsSection.svelte';
+	import InvitesSection from '#lib/components/account/InvitesSection.svelte';
+	import ProfileSection from '#lib/components/account/ProfileSection.svelte';
+	import SessionsSection from '#lib/components/account/SessionsSection.svelte';
+	import DeleteAccount from '#lib/components/modals/DeleteAccount.svelte';
+	import { TriangleAlert } from '@lucide/svelte';
+</script>
+
+<svelte:head><title>Account · mårtenchat</title></svelte:head>
+
+<div class="flex min-w-0 flex-1 flex-col overflow-y-auto">
+	<header class="border-b border-line px-6 py-4">
+		<h1 class="text-xl">Account</h1>
+	</header>
+	<ProfileSection />
+	<InvitesSection />
+	<ConnectorsSection />
+	<SessionsSection />
+	<section class="flex flex-col gap-3 p-6">
+		<h2 class="section-title"><TriangleAlert class="size-4 text-danger" /> Danger zone</h2>
+		<p class="text-sm text-muted">You cannot delete your account while you own rooms.</p>
+		<button class="btn btn-danger w-fit" onclick={() => openModal(DeleteAccount)}>Delete account</button>
+	</section>
+</div>

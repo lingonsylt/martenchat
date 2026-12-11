@@ -2,42 +2,66 @@
 	import { decryptSymmetricKeySymmetrical } from '#lib/client/crypto.ts';
 	import { getMasterKey, rawGetMasterKey, setRoomKey } from '#lib/client/keys.svelte.ts';
 	import { openModal } from '#lib/client/modal.svelte.ts';
+	import { ensureKeyPair } from '#lib/client/profile.ts';
+	import { toastError } from '#lib/client/toast.svelte.ts';
 	import AccountPanel from '#lib/components/AccountPanel.svelte';
 	import ModalHost from '#lib/components/ModalHost.svelte';
 	import ReAuth from '#lib/components/modals/ReAuth.svelte';
 	import RoomList from '#lib/components/RoomList.svelte';
+	import Toasts from '#lib/components/Toasts.svelte';
+	import { getAccountData } from '../api/account.remote';
 	import type { LayoutProps } from './$types';
 	import { getMemberships } from './remote';
+	import { resolve } from '$app/paths';
 
 	let { children }: LayoutProps = $props();
 
-	// This whole thing is janky as hell
 	const masterKey = getMasterKey();
 
-	const memberships = await getMemberships();
+	const memberships = $derived(await getMemberships());
+	const account = $derived(await getAccountData());
+
+	// Decrypt the room keys of all rooms once the master key is available
 	$effect(() => {
-		if (memberships) {
-			for (const membership of memberships) {
-				if (!membership.room) throw new Error('Membership without room');
-				masterKey
-					.then((key) => decryptSymmetricKeySymmetrical(key, membership.roomKeyEncrypted))
-					.then((roomKey) => setRoomKey(membership.room!.id, roomKey));
-			}
+		for (const membership of memberships) {
+			const room = membership.room;
+			if (!room) continue;
+			masterKey
+				.then((key) => decryptSymmetricKeySymmetrical(key, membership.roomKeyEncrypted))
+				.then((roomKey) => setRoomKey(room.id, roomKey))
+				.catch(toastError);
 		}
 	});
+
 	const rawMasterKey = $derived(rawGetMasterKey());
+
+	// The master key only lives in memory, so it has to be re-derived after a reload
 	$effect(() => {
 		if (!rawMasterKey) openModal(ReAuth, {}, false);
 	});
+
+	// Make sure the user can receive invites
+	$effect(() => {
+		if (rawMasterKey && !account.publicKey) {
+			ensureKeyPair(account, rawMasterKey)
+				.then(() => getAccountData().refresh())
+				.catch(toastError);
+		}
+	});
 </script>
 
-<div class="fixed inset-x-0 top-0 flex h-dvh items-stretch justify-stretch">
-	<aside class="flex flex-col border-r">
+<div class="fixed inset-0 flex">
+	<aside class="flex w-64 shrink-0 flex-col border-r border-line">
+		<div class="flex items-center gap-2 border-b border-line px-4 py-3">
+			<span class="size-2.5 rounded-full bg-accent"></span>
+			<a href={resolve('/(main)')} class="text-lg font-bold tracking-tight">mårtenchat</a>
+		</div>
 		<RoomList {memberships} />
-		<AccountPanel />
+		<AccountPanel {account} />
 	</aside>
-	<div class="flex-1">
+	<main class="flex min-w-0 flex-1">
 		{@render children()}
-	</div>
+	</main>
 </div>
 <ModalHost />
+<Toasts />

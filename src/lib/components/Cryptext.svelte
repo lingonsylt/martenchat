@@ -1,5 +1,4 @@
 <script lang="ts">
-	// import { readCryptoCache, writeCryptoCache } from '#lib/client/cache.ts';
 	import { patientDecrypt } from '#lib/client/crypto.ts';
 	import { trimToLimit, type TextKind } from '#lib/limits.ts';
 	import type { MaybePendingKey } from '#lib/types.ts';
@@ -12,10 +11,10 @@
 	const { key, encr, kind }: Props = $props();
 </script>
 
-<span>
-	{#await patientDecrypt(key, encr)}
-		Loading...
-	{:then text}
-		{trimToLimit(kind, text)}
-	{/await}
-</span>
+{#await patientDecrypt(key, encr)}
+	<span class="text-neutral-600">…</span>
+{:then text}
+	<span>{trimToLimit(kind, text)}</span>
+{:catch}
+	<span class="text-danger italic" title="This text could not be decrypted">undecryptable</span>
+{/await}

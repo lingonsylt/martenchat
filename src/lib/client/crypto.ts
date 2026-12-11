@@ -1,5 +1,5 @@
 import type { MaybePendingKey } from "#lib/types.ts";
-import { bitsToHex, bytesToString, stringToBytes } from "#lib/utils.ts";
+import { base64ToBytes, bitsToHex, bytesToBase64, bytesToString, stringToBytes } from "#lib/utils.ts";
 
 const encoder = new TextEncoder()
 
@@ -123,7 +123,98 @@ export const encryptSymmetricKeySymmetrical = async (wrappingKey: CryptoKey, key
 	return encryptSymmetrical(wrappingKey, new Uint8Array(raw))
 }
 
+// Extractable, as room keys have to be re-wrapped to share them (connectors, invites)
 export const decryptSymmetricKeySymmetrical = async (wrappingKey: CryptoKey, combined: Uint8Array) => {
 	const raw = await decryptSymmetrical(wrappingKey, combined)
-	return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt'])
+	return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, true, ['encrypt', 'decrypt'])
 }
+
+// Key pair provisioning
+export const createEncryptedKeyPair = async (masterKey: CryptoKey) => {
+	const { publicKey, privateKey } = await generateAsymmetricKeyPair()
+	return {
+		publicKey: await exportPublicKey(publicKey),
+		privateKeyEncrypted: await encryptPrivateKey(masterKey, privateKey)
+	}
+}
+
+// Files: each file gets its own random key, which is then wrapped with the master key or a room key
+export const encryptFile = async (bytes: Uint8Array) => {
+	const fileKey = await generateSymmetricKey()
+	const encrypted = await encryptSymmetrical(fileKey, bytes)
+	return { fileKey, encrypted }
+}
+
+// Extractable, so the key can be re-wrapped (e.g. when copying a profile avatar to a room)
+export const decryptFileKey = async (wrappingKey: CryptoKey, keyEncrypted: Uint8Array) => {
+	const raw = await decryptSymmetrical(wrappingKey, keyEncrypted)
+	return crypto.subtle.importKey('raw', raw as BufferSource, { name: 'AES-GCM' }, true, ['encrypt', 'decrypt'])
+}
+
+// Room connectors: the shareable code is "<connectorId>.<secret>". The secret never reaches the
+// server; it derives both the key that wraps the room key, and a verifier proving possession
+const CONNECTOR_SECRET_BYTES = 32
+
+const toBase64Url = (bytes: Uint8Array) =>
+	bytesToBase64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+
+const fromBase64Url = (text: string) => {
+	const base64 = text.replace(/-/g, '+').replace(/_/g, '/')
+	return base64ToBytes(base64 + '='.repeat((4 - (base64.length % 4)) % 4))
+}
+
+const deriveConnectorSecrets = async (secret: Uint8Array) => {
+	const baseKey = await crypto.subtle.importKey('raw', secret as BufferSource, 'HKDF', false, [
+		'deriveKey',
+		'deriveBits'
+	])
+	const params = (info: string) => ({
+		name: 'HKDF',
+		hash: 'SHA-256',
+		salt: new Uint8Array(),
+		info: encoder.encode(info)
+	})
+	const key = await crypto.subtle.deriveKey(
+		params('martenchat room connector key'),
+		baseKey,
+		{ name: 'AES-GCM', length: 256 },
+		false,
+		['encrypt', 'decrypt']
+	)
+	const verifier = bitsToHex(
+		await crypto.subtle.deriveBits(params('martenchat room connector verifier'), baseKey, 256)
+	)
+	return { key, verifier }
+}
+
+export const createRoomConnectorSecrets = async (roomKey: CryptoKey) => {
+	const secret = crypto.getRandomValues(new Uint8Array(CONNECTOR_SECRET_BYTES))
+	const { key, verifier } = await deriveConnectorSecrets(secret)
+	return {
+		secret: toBase64Url(secret),
+		verifier,
+		roomKeyEncrypted: await encryptSymmetricKeySymmetrical(key, roomKey)
+	}
+}
+
+export const formatRoomConnectorCode = (connectorId: string, secret: string) => `${connectorId}.${secret}`
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+export const parseRoomConnectorCode = async (code: string) => {
+	const [connectorId, secret, ...rest] = code.trim().split('.')
+	if (!connectorId || !secret || rest.length > 0 || !UUID_PATTERN.test(connectorId)) return null
+
+	let secretBytes: Uint8Array
+	try {
+		secretBytes = fromBase64Url(secret)
+	} catch {
+		return null
+	}
+	if (secretBytes.length !== CONNECTOR_SECRET_BYTES) return null
+
+	const { key, verifier } = await deriveConnectorSecrets(secretBytes)
+	return { connectorId, verifier, key }
+}
+
+export const isUuid = (text: string) => UUID_PATTERN.test(text.trim())

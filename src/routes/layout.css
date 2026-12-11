@@ -1,9 +1,87 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/forms';
 
+/* Black theme: pure black background, white text, grey section borders and colored accents */
+@theme {
+	--color-accent: var(--color-cyan-400);
+	--color-accent-strong: var(--color-cyan-300);
+	--color-success: var(--color-emerald-400);
+	--color-danger: var(--color-rose-400);
+	--color-warn: var(--color-amber-300);
+	--color-muted: var(--color-neutral-400);
+	--color-line: var(--color-neutral-700);
+}
+
 @layer base {
+	html,
+	body {
+		@apply bg-black text-white antialiased;
+		color-scheme: dark;
+	}
+
 	button,
 	a {
 		@apply cursor-pointer;
+	}
+
+	button:disabled {
+		@apply cursor-not-allowed opacity-50;
+	}
+
+	input[type='text'],
+	input[type='password'],
+	input[type='number'],
+	input:not([type]),
+	select,
+	textarea {
+		@apply rounded border-line bg-black text-white placeholder:text-neutral-500 focus:border-accent focus:ring-accent;
+	}
+
+	input[type='checkbox'] {
+		@apply rounded border-line bg-black text-accent focus:ring-accent focus:ring-offset-black;
+	}
+
+	h1,
+	h2,
+	h3 {
+		@apply font-semibold;
+	}
+
+	::selection {
+		@apply bg-accent text-black;
+	}
+}
+
+@layer components {
+	.btn {
+		@apply inline-flex items-center justify-center gap-2 rounded border border-line px-3 py-1.5 text-sm transition-colors hover:border-white;
+	}
+
+	.btn-accent {
+		@apply border-accent text-accent hover:bg-accent hover:text-black;
+	}
+
+	.btn-danger {
+		@apply border-danger text-danger hover:bg-danger hover:text-black;
+	}
+
+	.btn-icon {
+		@apply inline-flex items-center justify-center rounded p-1 text-muted transition-colors hover:text-white;
+	}
+
+	.section-title {
+		@apply flex items-center gap-2 text-xs font-semibold tracking-wider text-muted uppercase;
+	}
+
+	.nav-link {
+		@apply flex items-center gap-2 rounded px-2 py-1 text-neutral-200 transition-colors hover:bg-neutral-900 hover:text-white;
+	}
+
+	.nav-link.active {
+		@apply bg-neutral-900 text-accent;
+	}
+
+	.code {
+		@apply rounded border border-line bg-neutral-950 px-2 py-1 font-mono text-xs break-all text-warn;
 	}
 }

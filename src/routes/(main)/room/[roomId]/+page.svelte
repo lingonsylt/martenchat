@@ -1,3 +1,3 @@
-<div class="flex h-full w-full items-center justify-center">
-	<p>Open a topic</p>
+<div class="flex flex-1 items-center justify-center text-sm text-muted">
+	<p>Open a topic to start chatting</p>
 </div>

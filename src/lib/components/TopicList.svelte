@@ -1,29 +1,65 @@
 <script lang="ts">
+	import { thenRefresh } from '#lib/client/refresh.ts';
 	import { openModal } from '#lib/client/modal.svelte.ts';
 	import { getRoomKey } from '#lib/client/keys.svelte.ts';
+	import { attempt } from '#lib/client/toast.svelte.ts';
 	import type { Topics } from '#lib/types.ts';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
+	import { MessageSquare, Plus, Trash2 } from '@lucide/svelte';
+	import { getRoom } from '../../routes/api/rooms.remote';
+	import { deleteTopic } from '../../routes/api/topics.remote';
 	import Cryptext from './Cryptext.svelte';
 	import CreateTopic from './modals/CreateTopic.svelte';
 
 	interface Props {
 		roomId: string;
 		topics: Topics;
+		isOwner: boolean;
 	}
 
-	const { roomId, topics }: Props = $props();
+	const { roomId, topics, isOwner }: Props = $props();
 
 	const key = $derived(getRoomKey(roomId));
+
+	const remove = async (topicId: string) => {
+		if (!confirm('Delete this topic and all its messages?')) return;
+		await attempt(async () => {
+			await thenRefresh(deleteTopic(topicId), getRoom(roomId));
+			if (page.params.topicId === topicId) await goto(resolve('/(main)/room/[roomId]', { roomId }));
+		}, 'Topic deleted');
+	};
 </script>
 
-{#if topics.length === 0}
-	<p>No topics</p>
-{/if}
-<ul class="flex flex-1 flex-col">
+<nav class="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-3" aria-label="Topics">
+	<h2 class="section-title mb-1 px-2">Topics</h2>
+	{#if topics.length === 0}
+		<p class="px-2 text-sm text-muted">No topics yet.</p>
+	{/if}
 	{#each topics as topic (topic.id)}
-		<a href={resolve('/(main)/room/[roomId]/[topicId]', { roomId, topicId: topic.id })}
-			><Cryptext encr={topic.nameEncrypted} {key} kind="name" /></a
-		>
+		<div class={['nav-link group', page.params.topicId === topic.id && 'active']}>
+			<a
+				href={resolve('/(main)/room/[roomId]/[topicId]', { roomId, topicId: topic.id })}
+				class="flex min-w-0 flex-1 items-center gap-2"
+			>
+				<MessageSquare class="size-4 shrink-0 text-accent" />
+				<span class="truncate"><Cryptext encr={topic.nameEncrypted} {key} kind="name" /></span>
+			</a>
+			{#if isOwner}
+				<button
+					class="btn-icon opacity-0 group-hover:opacity-100 focus:opacity-100"
+					aria-label="Delete topic"
+					onclick={() => remove(topic.id)}
+				>
+					<Trash2 class="size-3.5 text-danger" />
+				</button>
+			{/if}
+		</div>
 	{/each}
-	<button onclick={() => openModal(CreateTopic, { roomId })}> Create topic </button>
-</ul>
+	{#if isOwner}
+		<button class="nav-link mt-2 text-sm text-muted" onclick={() => openModal(CreateTopic, { roomId })}>
+			<Plus class="size-4 text-success" /> Create topic
+		</button>
+	{/if}
+</nav>
