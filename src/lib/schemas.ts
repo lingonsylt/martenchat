@@ -22,7 +22,7 @@ export const encryptedSchema = (kind: EncryptedKind) => {
 
 export const bytesSchema = (kind: EncryptedKind) => encryptedSchema(kind)
 
-export const fileIdSchema = () => v.pipe(v.string(), v.regex(/^martenchat\/[0-9a-f-]{36}\.bin$/, 'Invalid file id'))
+export const fileIdSchema = () => v.pipe(v.string(), v.regex(/^martenchat\/[0-9a-f-]{36}$/, 'Invalid file id'))
 
 export const avatarSchema = () => v.object({
 	fileId: fileIdSchema(),

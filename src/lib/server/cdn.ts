@@ -9,7 +9,7 @@ import { db } from '../../prisma/db';
 // out and to whom, and only accepts those ids when a file is attached to something.
 
 const UPLOAD_TTL_SEC = 60 * 60;
-const FILE_ID_PATTERN = /^martenchat\/[0-9a-f-]{36}\.bin$/;
+const FILE_ID_PATTERN = /^martenchat\/[0-9a-f-]{36}$/;
 
 const env = process.env;
 
@@ -38,7 +38,7 @@ export const isFileId = (fileId: string) => FILE_ID_PATTERN.test(fileId);
 export const createUploadTicket = async (userId: string) => {
 	const { cloudName, apiKey, apiSecret } = getConfig();
 
-	const fileId = `martenchat/${randomUUID()}.bin`;
+	const fileId = `martenchat/${randomUUID()}`;
 	const timestamp = Math.floor(Date.now() / 1000);
 	const signature = sign({ public_id: fileId, timestamp }, apiSecret);
 

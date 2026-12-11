@@ -32,7 +32,7 @@ export const uploadEncryptedFile = async (bytes: Uint8Array) => {
 	const ticket = await requestUpload();
 	const body = new FormData();
 	for (const [key, value] of Object.entries(ticket.fields)) body.set(key, value);
-	body.set('file', new Blob([encrypted as BlobPart], { type: 'application/octet-stream' }), 'file.bin');
+	body.set('file', new Blob([encrypted as BlobPart], { type: 'application/octet-stream' }), 'file');
 
 	const response = await fetch(ticket.uploadUrl, { method: 'POST', body });
 	if (!response.ok) throw new Error(`Upload failed (${response.status})`);
