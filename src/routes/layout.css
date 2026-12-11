@@ -1,9 +1,130 @@
-@import 'tailwindcss';
+﻿@import 'tailwindcss';
 @plugin '@tailwindcss/forms';
 
+/*
+ * Design tokens.
+ * Tweak the `mist` palette or the semantic aliases below to re-theme the app.
+ */
+@theme {
+	/* Core palette: cool blue-gray */
+	--color-mist-50: #f8fafc;
+	--color-mist-100: #f1f5f9;
+	--color-mist-200: #e2e8f0;
+	--color-mist-300: #cbd5e1;
+	--color-mist-400: #94a3b8;
+	--color-mist-500: #64748b;
+	--color-mist-600: #475569;
+	--color-mist-700: #334155;
+	--color-mist-800: #1e293b;
+	--color-mist-900: #0f172a;
+	--color-mist-950: #020617;
+
+	/* Semantic aliases */
+	--color-surface: var(--color-mist-950);
+	--color-surface-raised: var(--color-mist-900);
+	--color-surface-hover: var(--color-mist-800);
+	--color-border: var(--color-mist-800);
+	--color-text: var(--color-mist-100);
+	--color-text-muted: var(--color-mist-400);
+	--color-accent: #6366f1;
+	--color-accent-hover: #818cf8;
+	--color-danger: #e11d48;
+	--color-danger-hover: #f43f5e;
+}
+
 @layer base {
+	html {
+		color-scheme: dark;
+	}
+
+	body {
+		@apply bg-surface text-text antialiased;
+	}
+
 	button,
 	a {
 		@apply cursor-pointer;
+	}
+
+	* {
+		scrollbar-width: thin;
+		scrollbar-color: var(--color-mist-700) transparent;
+	}
+}
+
+@layer components {
+	/* Buttons */
+	.btn {
+		@apply inline-flex items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors select-none disabled:pointer-events-none disabled:opacity-50;
+	}
+
+	.btn-primary {
+		@apply bg-accent text-white hover:bg-accent-hover;
+	}
+
+	.btn-ghost {
+		@apply text-text-muted hover:bg-surface-hover hover:text-text;
+	}
+
+	.btn-danger {
+		@apply bg-danger text-white hover:bg-danger-hover;
+	}
+
+	/* Form elements */
+	.label {
+		@apply flex flex-col gap-1.5 text-xs font-medium tracking-wide text-text-muted;
+	}
+
+	.input {
+		@apply w-full rounded-lg border-mist-700 bg-mist-900 px-3 py-1.5 text-sm text-text shadow-none placeholder:text-mist-500 focus:border-accent focus:ring-2 focus:ring-accent/30;
+	}
+
+	/* Surfaces */
+	.card {
+		@apply rounded-xl border border-border bg-surface-raised;
+	}
+
+	.sidebar-title {
+		@apply px-3 text-xs font-semibold tracking-wider text-mist-500 uppercase;
+	}
+
+	/* Navigation */
+	.nav-item {
+		@apply flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm text-mist-300 transition-colors hover:bg-surface-hover hover:text-text;
+	}
+
+	.nav-item-active {
+		@apply bg-surface-hover text-text;
+	}
+
+	/* Chat bubbles */
+	.bubble {
+		@apply max-w-[80%] rounded-2xl px-3 py-2 text-sm break-words;
+	}
+
+	.bubble-other {
+		@apply rounded-tl-sm bg-mist-800 text-mist-100;
+	}
+
+	.bubble-own {
+		@apply rounded-tr-sm bg-accent text-white;
+	}
+
+	/* Modals */
+	.modal-backdrop {
+		@apply fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm;
+	}
+
+	.modal-panel {
+		@apply max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl border border-mist-700 bg-mist-900 p-6 shadow-2xl;
+	}
+
+	.modal-title {
+		@apply mb-4 text-lg font-semibold text-text;
+	}
+
+	/* Misc */
+	.code-display {
+		@apply font-mono text-lg tracking-[0.3em] text-text;
 	}
 }

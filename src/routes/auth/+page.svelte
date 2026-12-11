@@ -6,11 +6,10 @@
 		passphraseToKey
 	} from '#lib/client/crypto.ts';
 	import { keys } from '#lib/client/keys.svelte.ts';
+	import NumericInput from '#lib/components/NumericInput.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { login, register } from '../api/auth.remote';
-
-	const ZEROS = '0000 0000 0000 0000';
 
 	let registerChecked = $state(false);
 
@@ -53,32 +52,29 @@
 </script>
 
 <div class="absolute top-0 left-0 flex h-dvh w-dvw items-center justify-center">
-	<form onsubmit={registerChecked ? handleRegister : handleLogin} class="flex flex-col">
-		<label>
+	<form
+		onsubmit={registerChecked ? handleRegister : handleLogin}
+		class="card flex w-full max-w-sm flex-col gap-4 p-8"
+	>
+		<label class="flex items-center gap-2 text-sm text-text-muted">
 			new? register →
-			<input type="checkbox" bind:checked={registerChecked} />
+			<input type="checkbox" bind:checked={registerChecked} class="size-4 accent-accent" />
 		</label>
 		{#if registerChecked}
-			<label>
+			<label class="label">
 				Name
-				<input type="text" bind:value={name} />
+				<input type="text" bind:value={name} class="input" />
 			</label>
 		{:else}
-			<label>
+			<label class="label">
 				Account Number
-				<input
-					inputmode="numeric"
-					autocomplete="off"
-					maxlength={19}
-					placeholder={ZEROS}
-					bind:value={accountNumber}
-				/>
+				<NumericInput length={16} segments={4} bind:input={accountNumber} class="input" />
 			</label>
 		{/if}
-		<label>
+		<label class="label">
 			Passhrase
-			<input type="password" bind:value={passphrase} />
+			<input type="password" bind:value={passphrase} class="input" />
 		</label>
-		<button type="submit">enter mårten</button>
+		<button type="submit" class="btn btn-primary mt-2">enter mårten</button>
 	</form>
 </div>

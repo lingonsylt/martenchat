@@ -5,6 +5,7 @@
 	import { resolve } from '$app/paths';
 	import Cryptext from './Cryptext.svelte';
 	import CreateRoom from './modals/CreateRoom.svelte';
+	import JoinRoom from './modals/JoinRoom.svelte';
 
 	interface Props {
 		memberships: Memberships;
@@ -14,14 +15,18 @@
 </script>
 
 {#if memberships.length === 0}
-	<p>No rooms</p>
+	<p class="px-3 py-2 text-sm text-text-muted">No rooms</p>
 {/if}
-<ul class="flex flex-1 flex-col">
+<ul class="flex flex-1 flex-col gap-1 overflow-y-auto p-2">
+	<a href={resolve('/(main)')} class="nav-item">Home</a>
 	{#each memberships as membership (membership.room!.id)}
 		{@const room = membership.room!}
-		<a href={resolve('/(main)/room/[roomId]', { roomId: room.id })}
+		<a href={resolve('/(main)/room/[roomId]', { roomId: room.id })} class="nav-item"
 			><Cryptext encr={room.nameEncrypted} key={keys.getRoom(room.id)} kind="name" /></a
 		>
 	{/each}
-	<button onclick={() => openModal(CreateRoom)}> Create room </button>
 </ul>
+<div class="flex flex-col gap-2 border-t border-border p-2">
+	<button onclick={() => openModal(CreateRoom)} class="btn btn-primary">Create room</button>
+	<button onclick={() => openModal(JoinRoom)} class="btn btn-ghost">Join room</button>
+</div>

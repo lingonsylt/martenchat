@@ -36,15 +36,15 @@
 	};
 </script>
 
-<form class="flex flex-col" onsubmit={handleSubmit}>
-	<h2>Create your own room</h2>
-	<label class="flex flex-col">
+<form class="flex flex-col gap-4" onsubmit={handleSubmit}>
+	<h2 class="modal-title">Create your own room</h2>
+	<label class="label">
 		Name
-		<LimitedInput bind:input={roomName} kind="name" />
+		<LimitedInput bind:input={roomName} kind="name" class="input" />
 	</label>
-	<label class="flex flex-col">
+	<label class="label">
 		What do you want to be called in this room?
-		<LimitedInput bind:input={userAlias} kind="name" />
+		<LimitedInput bind:input={userAlias} kind="name" class="input" />
 	</label>
-	<button>Create</button>
+	<button type="submit" class="btn btn-primary">Create</button>
 </form>

@@ -2,9 +2,14 @@
 	import { deriveAuthKey, deriveMasterKey, passphraseToKey } from '#lib/client/crypto.ts';
 	import { keys } from '#lib/client/keys.svelte.ts';
 	import { closeModal } from '#lib/client/modal.svelte.ts';
+	import { onMount } from 'svelte';
 	import { validateAuthKey } from '../../../routes/api/auth.remote';
 
 	let passphrase = $state('');
+
+	let inputElement: HTMLInputElement;
+
+	onMount(() => inputElement.focus());
 
 	const handleSubmit = async (e: SubmitEvent) => {
 		e.preventDefault();
@@ -26,10 +31,10 @@
 	};
 </script>
 
-<form onsubmit={handleSubmit}>
-	<label>
+<form onsubmit={handleSubmit} class="flex flex-col gap-4">
+	<label class="label">
 		Re-enter your passphrase to decrypt
-		<!-- svelte-ignore a11y_autofocus -->
-		<input type="password" autofocus bind:value={passphrase} />
+		<input type="password" bind:this={inputElement} bind:value={passphrase} class="input" />
 	</label>
+	<button type="submit" class="btn btn-primary">Unlock</button>
 </form>

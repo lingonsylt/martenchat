@@ -76,8 +76,8 @@ model Message {
   topic            Topic                      @relation(fields: [topicId], references: [id], onDelete: Cascade)
   topicId          Uuid
 
-  author           Membership                 @relation(fields: [authorId], references: [id], onDelete: SetNull)
-  authorId         Uuid
+  author           Membership?                 @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorId         Uuid?
 
   replyTo          Message?                   @relation(fields: [replyToId], references: [id], onDelete: SetNull)
   replyToId        Uuid?
@@ -87,4 +87,41 @@ model Message {
   updatedAt        temporal.updatedAtString()
 
   @@index([topicId])
+}
+
+model UserConnector {
+  id                  Uuid   @id @default(uuid())
+
+  code                String @unique
+  publicKey           Bytes
+  privateKeyEncrypted Bytes
+
+  user                User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId              Uuid
+
+  @@check(expression: sql`"code" ~ '^[0-9]{6}$'`, name: "invite_code_format")
+  @@index([code])
+}
+
+model RoomInvite {
+  id                  Uuid   @id @default(uuid())
+
+  codeUsed            String
+  noteEncrypted       Bytes
+  roomKeyEncrypted    Bytes
+  privateKeyEncrypted Bytes
+
+  user                User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId              Uuid
+
+  room                Room   @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  roomId              Uuid
+
+  sentBy              User   @relation(fields: [sentById], references: [id], onDelete: Cascade)
+  sentById            Uuid
+
+  @@check(expression: sql`"codeUsed" ~ '^[0-9]{6}$'`, name: "invite_code_format")
+  @@unique([userId, roomId])
+  @@index([userId])
+  @@index([roomId])
 }

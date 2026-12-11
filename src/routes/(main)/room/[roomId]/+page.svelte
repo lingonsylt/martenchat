@@ -1,3 +1,3 @@
 <div class="flex h-full w-full items-center justify-center">
-	<p>Open a topic</p>
+	<p class="text-sm text-text-muted">Open a topic</p>
 </div>

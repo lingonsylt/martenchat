@@ -2,6 +2,7 @@
 	import { decryptSymmetricKeySymmetrical } from '#lib/client/crypto.ts';
 	import { keys } from '#lib/client/keys.svelte.ts';
 	import { openModal } from '#lib/client/modal.svelte.ts';
+	import { store } from '#lib/client/stores.svelte.ts';
 	import AccountPanel from '#lib/components/AccountPanel.svelte';
 	import ModalHost from '#lib/components/ModalHost.svelte';
 	import ReAuth from '#lib/components/modals/ReAuth.svelte';
@@ -20,21 +21,12 @@
 
 	const memberships = await getMemberships();
 	$effect(() => {
-		if (memberships) {
-			console.log('niche');
-			for (const membership of memberships) {
-				if (!membership.room) throw new Error('Membership without room');
-				keys
-					.awaitMaster()
-					.then((key) => decryptSymmetricKeySymmetrical(key, membership.roomKeyEncrypted))
-					.then((roomKey) => keys.setRoom(membership.room!.id, roomKey));
-			}
-		}
+		store.addMemberships(memberships);
 	});
 </script>
 
 <div class="fixed inset-x-0 top-0 flex h-dvh items-stretch justify-stretch">
-	<aside class="flex flex-col border-r">
+	<aside class="flex w-64 flex-col border-r border-border bg-surface-raised">
 		<RoomList {memberships} />
 		<AccountPanel />
 	</aside>

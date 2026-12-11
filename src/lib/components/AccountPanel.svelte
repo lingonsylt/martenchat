@@ -8,10 +8,12 @@
 	const account = $derived(await getAccountData()); // Does derive do anything here?
 </script>
 
-<div class="flex items-center gap-4 bg-mist-800 text-white">
-	<div class="flex flex-col">
+<div class="flex items-center gap-3 border-t border-border bg-mist-800/60 p-3">
+	<div class="flex min-w-0 flex-1 flex-col">
 		<Cryptext encr={account.nameEncrypted} key={keys.getMaster()} kind="name" />
-		{account.accountNumber}
+		<span class="text-xs text-mist-400">{account.accountNumber}</span>
 	</div>
-	<button onclick={() => openModal(Settings)}>Settings</button>
+	<button onclick={() => openModal(Settings)} class="btn btn-ghost px-2 py-1 text-xs"
+		>Settings</button
+	>
 </div>

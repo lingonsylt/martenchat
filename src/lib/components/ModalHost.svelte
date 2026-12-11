@@ -12,18 +12,13 @@
 
 {#if modal.component}
 	<div
-		class="fixed inset-0 z-40 flex items-center justify-center bg-black/50"
+		class="modal-backdrop"
 		onclick={(e) => {
 			if (modal.closable && e.target === e.currentTarget) closeModal();
 		}}
 		role="presentation"
 	>
-		<div
-			class="max-h-[90dvh] max-w-[90dvw] border bg-white"
-			role="dialog"
-			aria-modal="true"
-			tabindex="-1"
-		>
+		<div class="modal-panel" role="dialog" aria-modal="true" tabindex="-1">
 			<modal.component {...modal.props} />
 		</div>
 	</div>
