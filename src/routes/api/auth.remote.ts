@@ -76,6 +76,8 @@ export const deleteUser = command(
 		const memberships = await db.orm.public.Membership.select('avatarFileId', 'roomId').where({ userId }).all()
 
 		await db.orm.public.User.where({ id: userId }).delete()
+		// Reports reference their target by user id only (see Report in the schema)
+		await db.orm.public.Report.where({ targetUserId: userId }).delete()
 		await deleteAllUserSessions(userId)
 		deleteSessionCookie()
 		publish(...memberships.map(({ roomId }) => ({ type: 'room' as const, roomId })))

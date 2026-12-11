@@ -77,6 +77,6 @@
 		{@render children()}
 	</main>
 </div>
-<LiveUpdates {memberships} userId={account.id} />
+<LiveUpdates {memberships} />
 <SearchPalette {memberships} bind:this={search} />
 <ModalHost />

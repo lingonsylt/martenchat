@@ -16,7 +16,7 @@ const getOwnMessage = async (userId: string, messageId: string) => {
 
 	const author = await db.orm.public.Membership.select('userId', 'roomId').where({ id: message.authorId }).first()
 	if (author?.userId !== userId) error(400, 'Owned message not found')
-	return { topicId: message.topicId, roomId: author.roomId }
+	return { topicId: message.topicId, roomId: author.roomId, authorMembershipId: message.authorId }
 }
 
 export const sendMessage = command(
@@ -55,18 +55,18 @@ export const sendMessage = command(
 		}
 
 		await db.orm.public.Topic.where({ id: topicId }).update({ lastMessageAt: message.createdAt })
-		publish({ type: 'message', action: 'created', roomId: membership.roomId, topicId, messageId: message.id, authorUserId: userId })
+		publish({ type: 'message', action: 'created', roomId: membership.roomId, topicId, messageId: message.id, authorMembershipId: membership.id })
 	}
 )
 
 export const deleteMessage = command(uuidSchema(), async (id) => {
 	const { userId } = getLocals()
 
-	const { topicId, roomId } = await getOwnMessage(userId, id)
+	const { topicId, roomId, authorMembershipId } = await getOwnMessage(userId, id)
 
 	const attachments = await db.orm.public.Attachment.select('fileId').where({ messageId: id }).all()
 	await db.orm.public.Message.where({ id }).delete()
-	publish({ type: 'message', action: 'deleted', roomId, topicId, messageId: id, authorUserId: userId })
+	publish({ type: 'message', action: 'deleted', roomId, topicId, messageId: id, authorMembershipId })
 
 	destroyLater(async () => {
 		for (const { fileId } of attachments) await destroyFile(fileId)
@@ -81,10 +81,10 @@ export const editMessage = command(
 	async ({ messageId, contentEncrypted }) => {
 		const { userId } = getLocals()
 
-		const { topicId, roomId } = await getOwnMessage(userId, messageId)
+		const { topicId, roomId, authorMembershipId } = await getOwnMessage(userId, messageId)
 
 		await db.orm.public.Message.where({ id: messageId }).update({ contentEncrypted, edited: true })
-		publish({ type: 'message', action: 'edited', roomId, topicId, messageId, authorUserId: userId })
+		publish({ type: 'message', action: 'edited', roomId, topicId, messageId, authorMembershipId })
 	}
 )
 

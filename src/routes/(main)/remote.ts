@@ -11,7 +11,7 @@ export const getMemberships = query(async () => {
 	const rooms = await db.orm.public.Membership
 		.where({ userId })
 		.orderBy(m => m.createdAt.desc())
-		.select('nameEncrypted', 'roomKeyEncrypted')
+		.select('id', 'nameEncrypted', 'roomKeyEncrypted')
 		.include('room', r => r
 			.select('id', 'nameEncrypted')
 			.include('topics', t => t.select('id', 'nameEncrypted', 'lastMessageAt').orderBy(t => t.createdAt.asc())))

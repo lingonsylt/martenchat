@@ -17,9 +17,8 @@
 
 	interface Props {
 		memberships: Memberships;
-		userId: string;
 	}
-	const { memberships, userId }: Props = $props();
+	const { memberships }: Props = $props();
 
 	const refreshMemberships = async () => {
 		await getMemberships().refresh();
@@ -68,7 +67,8 @@
 				if (event.action === 'created') {
 					// Updates the unread markers
 					getMemberships().refresh();
-					if (event.authorUserId !== userId && (!viewing || document.hidden)) {
+					const mine = memberships.some((membership) => membership.id === event.authorMembershipId);
+					if (!mine && (!viewing || document.hidden)) {
 						await notifyMessage(event.roomId, event.topicId);
 					}
 				}

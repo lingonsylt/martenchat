@@ -1,7 +1,8 @@
 // Live events pushed from the server to clients. See lib/server/events.ts
 export type LiveEvent =
-	// A message was sent, edited or deleted. Sent to the room's members
-	| { type: 'message'; action: 'created' | 'edited' | 'deleted'; roomId: string; topicId: string; messageId: string; authorUserId: string | null }
+	// A message was sent, edited or deleted. Sent to the room's members. Carries the author's
+	// membership id, not their user id: user ids would link members across rooms
+	| { type: 'message'; action: 'created' | 'edited' | 'deleted'; roomId: string; topicId: string; messageId: string; authorMembershipId: string }
 	// A member is typing in a topic. Not stored anywhere
 	| { type: 'typing'; roomId: string; topicId: string; membershipId: string }
 	// Topics were created or deleted. Sent to the room's members
