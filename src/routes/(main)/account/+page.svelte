@@ -22,7 +22,7 @@
 	<SessionsSection />
 	<section class="flex flex-col gap-3 p-6">
 		<h2 class="section-title"><TriangleAlert class="size-4 text-danger" /> Danger zone</h2>
-		<p class="text-sm text-muted">You cannot delete your account while you own rooms.</p>
+		<p class="text-sm text-muted">You cannot delete your account while you own rooms. Transfer them to another member in the room settings, or delete them.</p>
 		<button class="btn btn-danger w-fit" onclick={() => openModal(DeleteAccount)}>Delete account</button>
 	</section>
 </div>

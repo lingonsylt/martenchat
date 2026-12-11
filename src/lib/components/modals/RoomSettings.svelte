@@ -14,13 +14,15 @@
 	import { attempt } from '#lib/client/toast.svelte.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { Cable, Plus, Trash2, UserPlus } from '@lucide/svelte';
+	import { Cable, Crown, Plus, Trash2, UserPlus } from '@lucide/svelte';
 	import { inviteWithConnector, resolveUserConnector } from '../../../routes/api/account.remote';
 	import {
 		createRoomConnector,
 		deleteRoom,
 		deleteRoomConnector,
-		getRoomConnectors
+		getRoom,
+		getRoomConnectors,
+		transferOwnership
 	} from '../../../routes/api/rooms.remote';
 	import { getMemberships } from '../../../routes/(main)/remote';
 	import ConnectorRow from '../ConnectorRow.svelte';
@@ -34,6 +36,33 @@
 
 	const roomKey = $derived(getRoomKey(roomId));
 	const connectors = $derived(await getRoomConnectors(roomId));
+
+	const room = $derived(await getRoom(roomId));
+	// Everyone but the owner, by decrypted name
+	const otherMembers = $derived(
+		await Promise.all(
+			room.memberships
+				.filter((member) => member.id !== room.myMembershipId)
+				.map(async (member) => ({
+					id: member.id,
+					name: await decryptString(await roomKey, member.nameEncrypted).catch(() => 'Unnamed member')
+				}))
+		)
+	);
+	let newOwnerId = $state('');
+
+	const transfer = async (e: SubmitEvent) => {
+		e.preventDefault();
+		const newOwner = otherMembers.find((member) => member.id === newOwnerId);
+		if (!newOwner || !confirm(`Make ${newOwner.name} the owner? You will no longer be able to manage this room.`)) return;
+		busy = true;
+		const done = await attempt(async () => {
+			await thenRefresh(transferOwnership({ roomId, membershipId: newOwner.id }), getRoom(roomId));
+			return true;
+		}, `${newOwner.name} now owns the room`);
+		busy = false;
+		if (done) closeModal();
+	};
 
 	let usesLeft = $state<number | null>(1);
 	let userConnectorCode = $state('');
@@ -123,6 +152,23 @@
 					{/await}
 				{/each}
 			</ul>
+		{/if}
+	</section>
+
+	<section class="flex flex-col gap-2 border-t border-line pt-4">
+		<h3 class="section-title"><Crown class="size-4 text-warn" /> Transfer ownership</h3>
+		{#if otherMembers.length === 0}
+			<p class="text-sm text-muted">There is nobody to transfer the room to yet.</p>
+		{:else}
+			<form class="flex gap-2" onsubmit={transfer}>
+				<select bind:value={newOwnerId} required class="min-w-0 flex-1" aria-label="New owner">
+					<option value="" disabled>Choose a member</option>
+					{#each otherMembers as member (member.id)}
+						<option value={member.id}>{member.name}</option>
+					{/each}
+				</select>
+				<button class="btn" disabled={busy || !newOwnerId}>Transfer</button>
+			</form>
 		{/if}
 	</section>
 

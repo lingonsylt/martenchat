@@ -7,10 +7,11 @@
 	import { CHAR_LIMITS, trimToLimit } from '#lib/limits.ts';
 	import type { MaybePendingKey, Message } from '#lib/types.ts';
 	import { page } from '$app/state';
-	import { Crown, Flag, Pencil, Trash2 } from '@lucide/svelte';
+	import { Crown, Flag, Pencil, Reply, Trash2 } from '@lucide/svelte';
 	import Attachment from './Attachment.svelte';
 	import Avatar from './Avatar.svelte';
 	import Cryptext from './Cryptext.svelte';
+	import ReplyPreview from './ReplyPreview.svelte';
 
 	interface Props {
 		message: Message;
@@ -18,11 +19,16 @@
 		roomId: string;
 		topicId: string;
 		mine: boolean;
+		// The message this one replies to: undefined when it is no reply, null when not loaded
+		replyTo?: Message | null;
+		// Follows a message by the same author: no avatar and name
+		compact?: boolean;
+		onReply: (message: Message) => void;
 		onDelete: (id: string) => Promise<unknown>;
 		onEdit: (id: string, text: string) => Promise<unknown>;
 	}
 
-	const { message, key, roomId, topicId, mine, onDelete, onEdit }: Props = $props();
+	const { message, key, roomId, topicId, mine, replyTo, compact = false, onReply, onDelete, onEdit }: Props = $props();
 
 	// authorId is null when the author's account has been deleted
 	const author = $derived(message.authorId ? getMember(message.authorId) : undefined);
@@ -84,11 +90,54 @@
 
 <article
 	id="message-{message.id}"
-	class={['group flex scroll-mt-16 gap-3 px-4 py-2 hover:bg-neutral-950', highlighted && 'bg-neutral-900 ring-1 ring-accent ring-inset']}
+	class={[
+		'group relative flex scroll-mt-16 gap-3 px-4 hover:bg-neutral-950',
+		compact ? 'py-0.5' : 'pt-2 pb-0.5',
+		highlighted && 'bg-neutral-900 ring-1 ring-accent ring-inset'
+	]}
 	data-testid="message"
 >
-	<Avatar avatar={author?.avatar ?? null} wrappingKey={key} nameEncrypted={author?.nameEncrypted ?? null} />
+	{#if compact}
+		<time
+			class="w-9 shrink-0 pt-0.5 text-right text-[10px] text-muted opacity-0 group-hover:opacity-100"
+			datetime={time.toISOString()}
+			title={time.toLocaleString()}
+		>
+			{time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+		</time>
+	{:else}
+		<Avatar avatar={author?.avatar ?? null} wrappingKey={key} nameEncrypted={author?.nameEncrypted ?? null} />
+	{/if}
 	<div class="flex min-w-0 flex-1 flex-col gap-1">
+		{#if replyTo !== undefined}
+			{#if replyTo}
+				<a href="#message-{replyTo.id}" class="min-w-0 hover:underline" data-testid="reply-to">
+					<ReplyPreview message={replyTo} {key} />
+				</a>
+			{:else}
+				<span data-testid="reply-to"><ReplyPreview message={null} {key} /></span>
+			{/if}
+		{/if}
+		{#if !editing}
+			<span
+				class="absolute -top-3 right-4 z-10 flex gap-1 rounded border border-line bg-black p-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100"
+			>
+				<button class="btn-icon" aria-label="Reply" onclick={() => onReply(message)}>
+					<Reply class="size-3.5 text-accent" />
+				</button>
+				{#if mine}
+					{#if message.contentEncrypted.length > 28}
+						<button class="btn-icon" aria-label="Edit message" onclick={startEditing}>
+							<Pencil class="size-3.5 text-accent" />
+						</button>
+					{/if}
+					<button class="btn-icon" aria-label="Delete message" onclick={remove}>
+						<Trash2 class="size-3.5 text-danger" />
+					</button>
+				{/if}
+			</span>
+		{/if}
+		{#if !compact}
 		<div class="flex items-baseline gap-2 text-sm">
 			{#if author}
 				<span class={['font-semibold', mine ? 'text-accent' : 'text-white']}>
@@ -102,19 +151,8 @@
 				{time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
 			</time>
 			{#if message.edited}<span class="text-xs text-muted">(edited)</span>{/if}
-			{#if mine && !editing}
-				<span class="ml-auto flex gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100">
-					{#if message.contentEncrypted.length > 28}
-						<button class="btn-icon" aria-label="Edit message" onclick={startEditing}>
-							<Pencil class="size-3.5 text-accent" />
-						</button>
-					{/if}
-					<button class="btn-icon" aria-label="Delete message" onclick={remove}>
-						<Trash2 class="size-3.5 text-danger" />
-					</button>
-				</span>
-			{/if}
 		</div>
+		{/if}
 		{#if editing}
 			<div class="flex flex-col gap-1">
 				<!-- svelte-ignore a11y_autofocus -->
@@ -136,6 +174,7 @@
 				{:then { text }}
 					{#if text !== null}
 						<span>{trimToLimit('message', text)}</span>
+						{#if compact && message.edited}<span class="text-xs text-muted"> (edited)</span>{/if}
 					{:else}
 						<span class="text-danger italic" title="This text could not be decrypted">undecryptable</span>
 					{/if}

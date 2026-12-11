@@ -6,20 +6,34 @@
 	import { MAX_ATTACHMENTS, MAX_FILE_BYTES, trimToLimit } from '#lib/limits.ts';
 	import type { MaybePendingKey } from '#lib/types.ts';
 	import { Paperclip, SendHorizontal, X } from '@lucide/svelte';
+	import type { Message } from '#lib/types.ts';
+	import ReplyPreview from './ReplyPreview.svelte';
 	import type { UUID } from 'crypto';
-	import { getTopicMessages, sendMessage } from '../../routes/api/messages.remote';
+	import { getTopicMessages, sendMessage, sendTyping } from '../../routes/api/messages.remote';
 	import LimitedInput from './LimitedInput.svelte';
 
 	interface Props {
 		key: MaybePendingKey;
 		topicId: UUID;
-		replyToId?: UUID;
+		replyTo?: Message | null;
+		onCancelReply?: () => void;
 	}
-	const { topicId, key, replyToId }: Props = $props();
+	const { topicId, key, replyTo, onCancelReply }: Props = $props();
 
 	let input = $state('');
 	let files = $state<File[]>([]);
 	let sending = $state(false);
+
+	// Typing notices, at most one every few seconds (see TypingIndicator)
+	const TYPING_THROTTLE_MS = 3000;
+	let lastTypingAt = 0;
+	$effect(() => {
+		if (!input) return;
+		const now = Date.now();
+		if (now - lastTypingAt < TYPING_THROTTLE_MS) return;
+		lastTypingAt = now;
+		sendTyping(topicId).catch(() => {});
+	});
 
 	const addFiles = (e: Event & { currentTarget: HTMLInputElement }) => {
 		const picked = [...(e.currentTarget.files ?? [])];
@@ -44,15 +58,27 @@
 			for (const file of files) attachments.push(await uploadAttachment(file, roomKey));
 
 			const contentEncrypted = await encryptString(roomKey, trimmed);
+			const replyToId = replyTo?.id;
 			await thenRefresh(sendMessage({ topicId, contentEncrypted, replyToId, attachments }), getTopicMessages({ topicId }));
 			input = '';
 			files = [];
+			lastTypingAt = 0;
+			onCancelReply?.();
 		});
 		sending = false;
 	};
 </script>
 
 <form class="flex flex-col gap-2 border-t border-line p-3" onsubmit={handleSubmit}>
+	{#if replyTo}
+		<div class="flex items-center gap-2 rounded border border-line px-2 py-1" data-testid="replying-to">
+			<span class="shrink-0 text-xs text-muted">Replying to</span>
+			<span class="min-w-0 flex-1"><ReplyPreview message={replyTo} {key} /></span>
+			<button type="button" class="btn-icon -my-1" aria-label="Cancel reply" onclick={onCancelReply}>
+				<X class="size-3" />
+			</button>
+		</div>
+	{/if}
 	{#if files.length > 0}
 		<ul class="flex flex-wrap gap-2">
 			{#each files as file, index (index)}

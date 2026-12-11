@@ -4,8 +4,9 @@
 	import { attempt } from '#lib/client/toast.svelte.ts';
 	import Message from '#lib/components/Message.svelte';
 	import MessageInput from '#lib/components/MessageInput.svelte';
+	import TypingIndicator from '#lib/components/TypingIndicator.svelte';
 	import Cryptext from '#lib/components/Cryptext.svelte';
-	import type { Messages } from '#lib/types.ts';
+	import type { Message as MessageData, Messages } from '#lib/types.ts';
 	import { MessageSquare } from '@lucide/svelte';
 	import type { UUID } from 'crypto';
 	import { onMount, tick } from 'svelte';
@@ -44,6 +45,32 @@
 	onMount(() => (mounted = true));
 
 	let list = $state<HTMLElement>();
+	let replyingTo = $state<MessageData | null>(null);
+
+	const byId = $derived(new Map(messages.map((m) => [m.id, m])));
+
+	// Consecutive messages by the same author within a few minutes are grouped under one header
+	const GROUP_WINDOW_MS = 5 * 60 * 1000;
+	const timeOf = (message: MessageData) => new Date(String(message.createdAt));
+	const dayOf = (message: MessageData) => timeOf(message).toDateString();
+	const isCompact = (index: number) => {
+		const message = messages[index];
+		const previous = messages[index - 1];
+		if (!previous || message.replyToId || !message.authorId) return false;
+		return (
+			previous.authorId === message.authorId &&
+			dayOf(previous) === dayOf(message) &&
+			timeOf(message).getTime() - timeOf(previous).getTime() < GROUP_WINDOW_MS
+		);
+	};
+	const dayLabel = (message: MessageData) => {
+		const day = timeOf(message);
+		const today = new Date();
+		const yesterday = new Date(today.getTime() - 24 * 60 * 60 * 1000);
+		if (day.toDateString() === today.toDateString()) return 'Today';
+		if (day.toDateString() === yesterday.toDateString()) return 'Yesterday';
+		return day.toLocaleDateString([], { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+	};
 	let stickToBottom = true;
 
 	$effect(() => {
@@ -51,6 +78,7 @@
 		void params.topicId;
 		older = [];
 		hasMoreOlder = true;
+		replyingTo = null;
 		stickToBottom = true;
 	});
 
@@ -146,13 +174,21 @@
 			<p class="px-4 py-8 text-center text-sm text-muted">No messages yet. Say hi!</p>
 		{/if}
 		{#if mounted}
-			{#each messages as message (message.id)}
+			{#each messages as message, index (message.id)}
+				{#if index === 0 || dayOf(messages[index - 1]) !== dayOf(message)}
+					<div class="flex items-center gap-3 px-4 py-2 text-xs text-muted" role="separator">
+						<span class="h-px flex-1 bg-line"></span>{dayLabel(message)}<span class="h-px flex-1 bg-line"></span>
+					</div>
+				{/if}
 				<Message
+					compact={isCompact(index)}
 					{message}
 					{key}
 					roomId={params.roomId}
 					topicId={params.topicId}
 					mine={message.authorId === room.myMembershipId}
+					replyTo={message.replyToId ? (byId.get(message.replyToId) ?? null) : undefined}
+					onReply={(m) => (replyingTo = m)}
 					onDelete={removeMessage}
 					onEdit={changeMessage}
 				/>
@@ -160,5 +196,6 @@
 		{/if}
 	</div>
 
-	<MessageInput topicId={params.topicId as UUID} {key} />
+	<TypingIndicator topicId={params.topicId} myMembershipId={room.myMembershipId} {key} />
+	<MessageInput topicId={params.topicId as UUID} {key} replyTo={replyingTo} onCancelReply={() => (replyingTo = null)} />
 </div>
