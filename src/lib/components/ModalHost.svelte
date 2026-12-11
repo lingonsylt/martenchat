@@ -6,7 +6,7 @@
 </script>
 
 <svelte:window
-	onkeyup={(e: KeyboardEvent) => {
+	onkeydown={(e: KeyboardEvent) => {
 		if (modal.component && modal.closable && e.key === 'Escape') closeModal();
 	}}
 />
