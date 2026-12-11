@@ -161,7 +161,7 @@
           "Message": {
             "fields": {
               "authorId": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
@@ -220,7 +220,7 @@
             "relations": {
               "author": {
                 "cardinality": "N:1",
-                "nullable": false,
+                "nullable": true,
                 "on": {
                   "localFields": [
                     "authorId"
@@ -746,7 +746,7 @@
                 "authorId": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
-                  "nullable": false
+                  "nullable": true
                 },
                 "contentEncrypted": {
                   "codecId": "pg/bytea@1",
@@ -797,6 +797,7 @@
                   "index": {
                     "name": "Message_topicId_idx_6f05808f"
                   },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "topicId"
@@ -816,6 +817,7 @@
                   "index": {
                     "name": "Message_authorId_idx_e47547ed"
                   },
+                  "onDelete": "setNull",
                   "source": {
                     "columns": [
                       "authorId"
@@ -835,6 +837,7 @@
                   "index": {
                     "name": "Message_replyToId_idx_f2e7fcdc"
                   },
+                  "onDelete": "setNull",
                   "source": {
                     "columns": [
                       "replyToId"
@@ -991,6 +994,7 @@
                   "index": {
                     "name": "Topic_roomId_idx_fe51d647"
                   },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "roomId"
@@ -1089,7 +1093,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "4eaf9317fcdcef9054ee407029077328dd75fb64f38c49f0d3ae297b140aa2b0"
+    "storageHash": "a6fc3afcafabaaca0b7477911b0f95dce6bb8193347f9f012a174aaaec218175"
   },
   "execution": {
     "executionHash": "945bed37fd15f4e4f97c7b9545aaf454d31eb98f3b79fbe7206936bc91beb6f0",

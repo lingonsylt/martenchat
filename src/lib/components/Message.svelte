@@ -10,12 +10,15 @@
 
 	const { message, key }: Props = $props();
 
-	const nameEncrypted = $derived(getMemberName(message.authorId));
+	// authorId is null when the author's account has been deleted
+	const nameEncrypted = $derived(message.authorId ? getMemberName(message.authorId) : null);
 </script>
 
 <article>
 	{#if nameEncrypted}
 		<Cryptext encr={nameEncrypted} {key} kind="name" />
+	{:else if !message.authorId}
+		deleted user
 	{:else}
 		no name
 	{/if}

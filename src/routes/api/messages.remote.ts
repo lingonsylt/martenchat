@@ -7,6 +7,15 @@ import { error } from "@sveltejs/kit";
 import { db } from "../../prisma/db";
 
 
+// Message.authorId references a Membership, not a User
+const isMessageAuthor = async (userId: string, messageId: string) => {
+	const message = await db.orm.public.Message.select('authorId').where({ id: messageId }).first()
+	if (!message?.authorId) return false
+
+	const author = await db.orm.public.Membership.select('userId').where({ id: message.authorId }).first()
+	return author?.userId === userId
+}
+
 export const sendMessage = command(
 	v.object({
 		contentEncrypted: encryptedSchema('message'),
@@ -35,8 +44,7 @@ export const deleteMessage = form(
 	async ({ id }) => {
 		const { userId } = getLocals()
 
-		const message = await db.orm.public.Message.first({ id })
-		if (!message || message.authorId !== userId) error(400, 'Owned message not found')
+		if (!(await isMessageAuthor(userId, id))) error(400, 'Owned message not found')
 
 		await db.orm.public.Message.where({ id }).delete()
 	}
@@ -50,8 +58,7 @@ export const editMessage = command(
 	async ({ messageId, contentEncrypted }) => {
 		const { userId } = getLocals()
 
-		const message = await db.orm.public.Message.first({ id: messageId })
-		if (!message || message.authorId !== userId) error(400, 'Owned message not found')
+		if (!(await isMessageAuthor(userId, messageId))) error(400, 'Owned message not found')
 
 		await db.orm.public.Message.where({ id: messageId }).update({ contentEncrypted, edited: true })
 	}
@@ -60,7 +67,7 @@ export const editMessage = command(
 export const getTopicMessages = query(
 	v.object({
 		topicId: uuidSchema(),
-		offset: v.optional(v.pipe(v.number(), v.safeInteger()), 0)
+		offset: v.optional(v.pipe(v.number(), v.safeInteger(), v.minValue(0)), 0)
 	}),
 	async ({ topicId, offset }) => {
 		const { userId } = getLocals()

@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'4eaf9317fcdcef9054ee407029077328dd75fb64f38c49f0d3ae297b140aa2b0'>;
+  StorageHashBase<'a6fc3afcafabaaca0b7477911b0f95dce6bb8193347f9f012a174aaaec218175'>;
 export type ExecutionHash =
   ExecutionHashBase<'945bed37fd15f4e4f97c7b9545aaf454d31eb98f3b79fbe7206936bc91beb6f0'>;
 export type ProfileHash =
@@ -244,7 +244,7 @@ export type FieldOutputTypes = {
       readonly userId: CodecTypes['pg/uuid@1']['output'];
     };
     readonly Message: {
-      readonly authorId: CodecTypes['pg/uuid@1']['output'];
+      readonly authorId: CodecTypes['pg/uuid@1']['output'] | null;
       readonly contentEncrypted: CodecTypes['pg/bytea@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly edited: CodecTypes['pg/bool@1']['output'];
@@ -289,7 +289,7 @@ export type FieldInputTypes = {
       readonly userId: CodecTypes['pg/uuid@1']['input'];
     };
     readonly Message: {
-      readonly authorId: CodecTypes['pg/uuid@1']['input'];
+      readonly authorId: CodecTypes['pg/uuid@1']['input'] | null;
       readonly contentEncrypted: CodecTypes['pg/bytea@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly edited: CodecTypes['pg/bool@1']['input'];
@@ -334,7 +334,7 @@ export type StorageColumnTypes = {
       readonly userId: CodecTypes['pg/uuid@1']['output'];
     };
     readonly Message: {
-      readonly authorId: CodecTypes['pg/uuid@1']['output'];
+      readonly authorId: CodecTypes['pg/uuid@1']['output'] | null;
       readonly contentEncrypted: CodecTypes['pg/bytea@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly edited: CodecTypes['pg/bool@1']['output'];
@@ -379,7 +379,7 @@ export type StorageColumnInputTypes = {
       readonly userId: CodecTypes['pg/uuid@1']['input'];
     };
     readonly Message: {
-      readonly authorId: CodecTypes['pg/uuid@1']['input'];
+      readonly authorId: CodecTypes['pg/uuid@1']['input'] | null;
       readonly contentEncrypted: CodecTypes['pg/bytea@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly edited: CodecTypes['pg/bool@1']['input'];
@@ -428,7 +428,7 @@ export namespace Models {
     readonly [RelationKeys]?: 'messages' | 'room' | 'user';
   };
   export type public_Message = {
-    authorId: CodecTypes['pg/uuid@1']['output'];
+    authorId: CodecTypes['pg/uuid@1']['output'] | null;
     contentEncrypted: CodecTypes['pg/bytea@1']['output'];
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     edited: CodecTypes['pg/bool@1']['output'];
@@ -436,7 +436,7 @@ export namespace Models {
     replyToId: CodecTypes['pg/uuid@1']['output'] | null;
     topicId: CodecTypes['pg/uuid@1']['output'];
     updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
-    author: public_Membership;
+    author: public_Membership | null;
     replies: public_Message[];
     replyTo: public_Message | null;
     topic: public_Topic;
@@ -598,7 +598,7 @@ type ContractBase = Omit<
                 readonly authorId: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly contentEncrypted: {
@@ -982,7 +982,7 @@ type ContractBase = Omit<
           readonly Message: {
             readonly fields: {
               readonly authorId: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
               readonly contentEncrypted: {
@@ -1027,7 +1027,7 @@ type ContractBase = Omit<
                   readonly model: 'Membership';
                 };
                 readonly cardinality: 'N:1';
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly on: {
                   readonly localFields: readonly ['authorId'];
                   readonly targetFields: readonly ['id'];
