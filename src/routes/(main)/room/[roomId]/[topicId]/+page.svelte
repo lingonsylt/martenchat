@@ -7,7 +7,8 @@
 	import TypingIndicator from '#lib/components/TypingIndicator.svelte';
 	import Cryptext from '#lib/components/Cryptext.svelte';
 	import type { Message as MessageData, Messages } from '#lib/types.ts';
-	import { MessageSquare } from '@lucide/svelte';
+	import { ChevronLeft, MessageSquare } from '@lucide/svelte';
+	import { resolve } from '$app/paths';
 	import type { UUID } from 'crypto';
 	import { onMount, tick } from 'svelte';
 	import type { PageProps } from './$types';
@@ -158,6 +159,13 @@
 
 <div class="flex min-w-0 flex-1 flex-col">
 	<header class="flex items-center gap-2 border-b border-line px-4 py-3">
+		<a
+			href={resolve('/(main)/room/[roomId]', { roomId: params.roomId })}
+			class="btn-icon -ml-2 md:hidden"
+			aria-label="Back to topics"
+		>
+			<ChevronLeft class="size-5" />
+		</a>
 		<MessageSquare class="size-4 text-accent" />
 		<h2 class="truncate font-semibold" data-testid="topic-name">
 			{#if topic}<Cryptext encr={topic.nameEncrypted} {key} kind="name" />{/if}

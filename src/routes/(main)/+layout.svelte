@@ -7,7 +7,8 @@
 	import AccountPanel from '#lib/components/AccountPanel.svelte';
 	import LiveUpdates from '#lib/components/LiveUpdates.svelte';
 	import SearchPalette from '#lib/components/SearchPalette.svelte';
-	import { Search } from '@lucide/svelte';
+	import { Menu, Search } from '@lucide/svelte';
+	import { page } from '$app/state';
 	import ModalHost from '#lib/components/ModalHost.svelte';
 	import ReAuth from '#lib/components/modals/ReAuth.svelte';
 	import RoomList from '#lib/components/RoomList.svelte';
@@ -21,6 +22,13 @@
 	const masterKey = getMasterKey();
 
 	let search = $state<SearchPalette>();
+
+	// On small screens the sidebar is a drawer, closed again after navigating
+	let menuOpen = $state(false);
+	$effect(() => {
+		void page.url.pathname;
+		menuOpen = false;
+	});
 	const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
 	const memberships = $derived(await getMemberships());
@@ -56,7 +64,15 @@
 </script>
 
 <div class="fixed inset-0 flex">
-	<aside class="flex w-64 shrink-0 flex-col border-r border-line">
+	{#if menuOpen}
+		<button class="fixed inset-0 z-20 bg-black/70 md:hidden" aria-label="Close menu" onclick={() => (menuOpen = false)}></button>
+	{/if}
+	<aside
+		class={[
+			'fixed inset-y-0 left-0 z-30 flex w-64 shrink-0 flex-col border-r border-line bg-black transition-transform md:static md:translate-x-0',
+			menuOpen ? 'translate-x-0' : '-translate-x-full'
+		]}
+	>
 		<div class="flex items-center gap-2 border-b border-line px-4 py-3">
 			<span class="size-2.5 rounded-full bg-accent"></span>
 			<a href={resolve('/(main)')} class="text-lg font-bold tracking-tight">mårtenchat</a>
@@ -73,8 +89,20 @@
 		<RoomList {memberships} />
 		<AccountPanel {account} />
 	</aside>
-	<main class="flex min-w-0 flex-1">
-		{@render children()}
+	<main class="flex min-w-0 flex-1 flex-col">
+		<div class="flex items-center gap-2 border-b border-line px-3 py-2 md:hidden">
+			<button class="btn-icon" aria-label="Open menu" onclick={() => (menuOpen = true)}>
+				<Menu class="size-5" />
+			</button>
+			<span class="size-2 rounded-full bg-accent"></span>
+			<span class="font-bold tracking-tight">mårtenchat</span>
+			<button class="btn-icon ml-auto" aria-label="Search" onclick={() => search?.show()}>
+				<Search class="size-5 text-accent" />
+			</button>
+		</div>
+		<div class="flex min-h-0 min-w-0 flex-1">
+			{@render children()}
+		</div>
 	</main>
 </div>
 <LiveUpdates {memberships} />

@@ -12,6 +12,7 @@
 	import { attempt } from '#lib/client/toast.svelte.ts';
 	import { Crown, Flag, Settings, UserMinus, UserPen, Users } from '@lucide/svelte';
 	import type { LayoutProps } from './$types';
+	import { page } from '$app/state';
 	import { getRoom, removeMember } from '../../../api/rooms.remote';
 
 	const { params, children }: LayoutProps = $props();
@@ -57,7 +58,8 @@
 <svelte:head><title>Room · mårtenchat</title></svelte:head>
 
 <div class="flex min-w-0 flex-1">
-	<aside class="flex w-56 shrink-0 flex-col border-r border-line">
+	<!-- On small screens, either the topic list or the open topic is shown -->
+	<aside class={['w-full shrink-0 flex-col border-r border-line md:flex md:w-56', page.params.topicId ? 'hidden' : 'flex']}>
 		<header class="flex items-center gap-1 border-b border-line px-4 py-3">
 			<h1 class="flex-1 truncate text-lg" data-testid="room-name">
 				<Cryptext encr={room.nameEncrypted} {key} kind="name" />
@@ -74,7 +76,7 @@
 		<TopicList topics={room.topics} roomId={room.id} isOwner={room.isOwner} />
 	</aside>
 
-	<div class="flex min-w-0 flex-1">
+	<div class={['min-w-0 flex-1 md:flex', page.params.topicId ? 'flex' : 'hidden']}>
 		{@render children()}
 	</div>
 

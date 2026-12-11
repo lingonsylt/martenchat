@@ -99,7 +99,7 @@
 >
 	{#if compact}
 		<time
-			class="w-9 shrink-0 pt-0.5 text-right text-[10px] text-muted opacity-0 group-hover:opacity-100"
+			class="flex w-9 shrink-0 justify-end pt-1 text-[10px] whitespace-nowrap text-muted opacity-0 group-hover:opacity-100"
 			datetime={time.toISOString()}
 			title={time.toLocaleString()}
 		>
