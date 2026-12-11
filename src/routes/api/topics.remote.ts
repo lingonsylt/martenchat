@@ -2,6 +2,7 @@ import { encryptedSchema, uuidSchema } from '#lib/schemas.ts'
 import { getLocals } from '#lib/server/sessions.ts'
 import { command } from '$app/server'
 import { destroyFile, destroyLater } from '#lib/server/cdn.ts'
+import { publish } from '#lib/server/events.ts'
 import * as v from 'valibot'
 import { db } from '../../prisma/db'
 import { error } from '@sveltejs/kit'
@@ -18,6 +19,7 @@ export const createTopic = command(
 		if (!room || room.ownerId !== userId) error(400, 'Room is not owned or existent')
 
 		const topic = await db.orm.public.Topic.create({ nameEncrypted, roomId })
+		publish({ type: 'topics', roomId })
 		return { topicId: topic.id }
 	}
 )
@@ -39,6 +41,7 @@ export const deleteTopic = command(uuidSchema(), async (id) => {
 	const fileIds = messages.flatMap(m => m.attachments.map(a => a.fileId))
 
 	await db.orm.public.Topic.where({ id }).delete()
+	publish({ type: 'topics', roomId: topic.roomId })
 
 	destroyLater(async () => {
 		for (const fileId of fileIds) await destroyFile(fileId)

@@ -26,6 +26,12 @@ export const requireRoomOwner = async (userId: string, roomId: string) => {
 	return room
 }
 
+// Users removed from a room by votes cannot join it again
+export const requireNotBanned = async (userId: string, roomId: string) => {
+	const ban = await db.orm.public.RoomBan.first({ roomId, userId })
+	if (ban) error(403, 'You were removed from this room and cannot join it again')
+}
+
 export const requireRoomMembership = async (userId: string, roomId: string) => {
 	const membership = await db.orm.public.Membership.first({ roomId, userId })
 	if (!membership) error(404, 'Room not found')

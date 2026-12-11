@@ -6,6 +6,7 @@ import { error, redirect } from "@sveltejs/kit";
 import { destroyAvatarsIfUnreferenced, destroyLater } from "#lib/server/cdn.ts";
 import { encryptedSchema, nonEmptyString, sessionTokenSchema } from "#lib/schemas.ts";
 import { generateAccountNumber } from "#lib/random.ts";
+import { publish } from "#lib/server/events.ts";
 
 export const login = command(
 	v.object({
@@ -14,13 +15,14 @@ export const login = command(
 	}),
 	async ({ accountNumber, authKey }) => {
 		const user = await db.orm.public.User
-			.select('id', 'authKeyHash')
+			.select('id', 'authKeyHash', 'bannedAt')
 			.where({ accountNumber })
 			.first()
 		if (!user) error(401, 'Invalid credentials');
 
 		const isValid = await Bun.password.verify(authKey, user.authKeyHash)
 		if (!isValid) error(401, 'Invalid credentials')
+		if (user.bannedAt) error(403, 'This account has been banned for breaking the rules of too many rooms')
 
 		const token = await createSession(user.id);
 		setSessionCookie(token)
@@ -71,11 +73,12 @@ export const deleteUser = command(
 		const ownedRoom = await db.orm.public.Room.first({ ownerId: userId })
 		if (ownedRoom) error(400, 'You own rooms. Delete them before deleting your account')
 
-		const memberships = await db.orm.public.Membership.select('avatarFileId').where({ userId }).all()
+		const memberships = await db.orm.public.Membership.select('avatarFileId', 'roomId').where({ userId }).all()
 
 		await db.orm.public.User.where({ id: userId }).delete()
 		await deleteAllUserSessions(userId)
 		deleteSessionCookie()
+		publish(...memberships.map(({ roomId }) => ({ type: 'room' as const, roomId })))
 
 		destroyLater(() => destroyAvatarsIfUnreferenced([user.avatarFileId, ...memberships.map(m => m.avatarFileId)]))
 	}

@@ -6,15 +6,17 @@ import { getMembership, verifyTopicAccess } from "#lib/server/utils.ts";
 import { claimUpload, destroyFile, destroyLater } from "#lib/server/cdn.ts";
 import { MAX_ATTACHMENTS, MESSAGE_PAGE_SIZE } from "#lib/limits.ts";
 import { error } from "@sveltejs/kit";
+import { publish } from "#lib/server/events.ts";
 import { db } from "../../prisma/db";
 
-// Message.authorId references a Membership, not a User
-const isMessageAuthor = async (userId: string, messageId: string) => {
-	const message = await db.orm.public.Message.select('authorId').where({ id: messageId }).first()
-	if (!message?.authorId) return false
+// Returns the message if the user wrote it. Message.authorId references a Membership, not a User
+const getOwnMessage = async (userId: string, messageId: string) => {
+	const message = await db.orm.public.Message.select('authorId', 'topicId').where({ id: messageId }).first()
+	if (!message?.authorId) error(400, 'Owned message not found')
 
-	const author = await db.orm.public.Membership.select('userId').where({ id: message.authorId }).first()
-	return author?.userId === userId
+	const author = await db.orm.public.Membership.select('userId', 'roomId').where({ id: message.authorId }).first()
+	if (author?.userId !== userId) error(400, 'Owned message not found')
+	return { topicId: message.topicId, roomId: author.roomId }
 }
 
 export const sendMessage = command(
@@ -51,16 +53,20 @@ export const sendMessage = command(
 		for (const attachment of attachments) {
 			await db.orm.public.Attachment.create({ ...attachment, messageId: message.id })
 		}
+
+		await db.orm.public.Topic.where({ id: topicId }).update({ lastMessageAt: message.createdAt })
+		publish({ type: 'message', action: 'created', roomId: membership.roomId, topicId, messageId: message.id, authorUserId: userId })
 	}
 )
 
 export const deleteMessage = command(uuidSchema(), async (id) => {
 	const { userId } = getLocals()
 
-	if (!(await isMessageAuthor(userId, id))) error(400, 'Owned message not found')
+	const { topicId, roomId } = await getOwnMessage(userId, id)
 
 	const attachments = await db.orm.public.Attachment.select('fileId').where({ messageId: id }).all()
 	await db.orm.public.Message.where({ id }).delete()
+	publish({ type: 'message', action: 'deleted', roomId, topicId, messageId: id, authorUserId: userId })
 
 	destroyLater(async () => {
 		for (const { fileId } of attachments) await destroyFile(fileId)
@@ -75,9 +81,10 @@ export const editMessage = command(
 	async ({ messageId, contentEncrypted }) => {
 		const { userId } = getLocals()
 
-		if (!(await isMessageAuthor(userId, messageId))) error(400, 'Owned message not found')
+		const { topicId, roomId } = await getOwnMessage(userId, messageId)
 
 		await db.orm.public.Message.where({ id: messageId }).update({ contentEncrypted, edited: true })
+		publish({ type: 'message', action: 'edited', roomId, topicId, messageId, authorUserId: userId })
 	}
 )
 

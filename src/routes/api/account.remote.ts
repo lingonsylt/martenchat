@@ -4,7 +4,8 @@ import { error } from "@sveltejs/kit";
 import * as v from "valibot";
 import { db } from "../../prisma/db";
 import { createUploadTicket, destroyAvatarsIfUnreferenced, destroyLater, getFileBaseUrl } from "#lib/server/cdn.ts";
-import { consumeConnectorUse, validateAvatar } from "#lib/server/utils.ts";
+import { consumeConnectorUse, requireNotBanned, validateAvatar } from "#lib/server/utils.ts";
+import { publish } from "#lib/server/events.ts";
 import { encryptedSchema, optionalAvatarSchema, usesLeftSchema, uuidSchema } from "#lib/schemas.ts";
 
 export const getAccountData = query(async () => {
@@ -47,6 +48,7 @@ export const updateProfile = command(
 				? { avatarFileId: avatar?.fileId ?? null, avatarKeyEncrypted: avatar?.keyEncrypted ?? null }
 				: {})
 		})
+		publish({ type: 'account', userId })
 
 		if (avatar !== undefined && user.avatarFileId && user.avatarFileId !== avatar?.fileId) {
 			const oldFileId = user.avatarFileId
@@ -103,6 +105,7 @@ export const createUserConnector = command(
 		if (!user?.publicKey) error(409, 'Your encryption keys are not set up yet, try again in a moment')
 
 		const connector = await db.orm.public.UserConnector.create({ userId, usesLeft })
+		publish({ type: 'account', userId })
 		return { id: connector.id }
 	}
 )
@@ -114,6 +117,7 @@ export const deleteUserConnector = command(uuidSchema(), async (id) => {
 	if (!connector) error(404, 'Connector not found')
 
 	await db.orm.public.UserConnector.where({ id }).delete()
+	publish({ type: 'account', userId })
 })
 
 // Used by a room owner to look up the public key behind a UserConnector
@@ -156,6 +160,7 @@ export const acceptInvite = command(
 
 		const existing = await db.orm.public.Membership.first({ roomId: invite.roomId, userId })
 		if (!existing) {
+			await requireNotBanned(userId, invite.roomId)
 			if (avatar) await validateAvatar(userId, avatar)
 
 			await db.orm.public.Membership.create({
@@ -169,6 +174,11 @@ export const acceptInvite = command(
 		}
 
 		await db.orm.public.RoomInvite.where({ id: inviteId }).delete()
+		publish(
+			{ type: 'room', roomId: invite.roomId },
+			{ type: 'memberships', userId },
+			{ type: 'invites', userId }
+		)
 		return { roomId: invite.roomId }
 	}
 )
@@ -180,6 +190,7 @@ export const declineInvite = command(uuidSchema(), async (inviteId) => {
 	if (!invite) error(404, 'Invite not found')
 
 	await db.orm.public.RoomInvite.where({ id: inviteId }).delete()
+	publish({ type: 'invites', userId })
 })
 
 // Used by room owners: invite the user behind a UserConnector
@@ -204,7 +215,11 @@ export const inviteWithConnector = command(
 		const invite = await db.orm.public.RoomInvite.first({ roomId, userId: connector.userId })
 		if (invite) error(409, 'This user has already been invited')
 
+		const ban = await db.orm.public.RoomBan.first({ roomId, userId: connector.userId })
+		if (ban) error(403, 'This user was removed from the room by votes and cannot be invited')
+
 		await db.orm.public.RoomInvite.create({ roomId, userId: connector.userId, roomKeyEncrypted })
 		await consumeConnectorUse('UserConnector', connector)
+		publish({ type: 'invites', userId: connector.userId }, { type: 'account', userId: connector.userId })
 	}
 )

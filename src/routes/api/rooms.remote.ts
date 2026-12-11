@@ -1,12 +1,14 @@
 import { encryptedSchema, optionalAvatarSchema, usesLeftSchema, uuidSchema, verifierSchema } from '#lib/schemas.ts'
 import { getLocals } from '#lib/server/sessions.ts'
-import { consumeConnectorUse, requireRoomMembership, requireRoomOwner, validateAvatar } from '#lib/server/utils.ts'
+import { consumeConnectorUse, requireNotBanned, requireRoomMembership, requireRoomOwner, validateAvatar } from '#lib/server/utils.ts'
 import { destroyAvatarsIfUnreferenced, destroyFile, destroyLater } from '#lib/server/cdn.ts'
+import { publish, roomMemberEvents } from '#lib/server/events.ts'
 import { command, query } from '$app/server'
 import { SHA256 } from 'bun'
 import * as v from 'valibot'
 import { db } from '../../prisma/db'
 import { error } from '@sveltejs/kit'
+import { requiredReporters } from '#lib/contract.ts'
 
 const hashVerifier = (verifier: string) => SHA256.hash(verifier.toLowerCase(), 'hex')
 
@@ -36,6 +38,7 @@ export const createRoom = command(
 			avatarKeyEncrypted: ownerAvatar?.keyEncrypted ?? null
 		})
 
+		publish({ type: 'memberships', userId })
 		return { roomId: room.id }
 	}
 )
@@ -56,7 +59,9 @@ export const deleteRoom = command(uuidSchema(), async (id) => {
 	}
 	const memberships = await db.orm.public.Membership.select('avatarFileId').where({ roomId: id }).all()
 
+	const events = await roomMemberEvents(id)
 	await db.orm.public.Room.where({ id }).delete()
+	publish(...events)
 
 	destroyLater(async () => {
 		for (const fileId of attachmentFileIds) await destroyFile(fileId)
@@ -73,7 +78,7 @@ export const getRoom = query(uuidSchema(), async (roomId) => {
 	const room = await db.orm.public.Room
 		.select('id', 'nameEncrypted', 'ownerId')
 		.where({ id: roomId })
-		.include('topics', t => t.select('id', 'nameEncrypted', 'createdAt').orderBy(t => t.createdAt.asc()))
+		.include('topics', t => t.select('id', 'nameEncrypted', 'lastMessageAt', 'createdAt').orderBy(t => t.createdAt.asc()))
 		.include('memberships', m => m
 			.select('id', 'nameEncrypted', 'userId', 'avatarFileId', 'avatarKeyEncrypted', 'createdAt')
 			.orderBy(m => m.createdAt.asc()))
@@ -81,14 +86,21 @@ export const getRoom = query(uuidSchema(), async (roomId) => {
 
 	if (!room) error(404, 'Room not found')
 
+	// Contract violation reports per member, shown to everyone in the room
+	const reports = await db.orm.public.Report.select('targetUserId').where({ roomId }).all()
+	const reportCounts = new Map<string, number>()
+	for (const { targetUserId } of reports) reportCounts.set(targetUserId, (reportCounts.get(targetUserId) ?? 0) + 1)
+
 	const { ownerId, memberships, ...rest } = room
 	return {
 		...rest,
 		isOwner: ownerId === userId,
 		myMembershipId: membership.id,
+		reportsNeeded: requiredReporters(memberships.length),
 		memberships: memberships.map(({ userId: memberUserId, ...member }) => ({
 			...member,
-			isOwner: memberUserId === ownerId
+			isOwner: memberUserId === ownerId,
+			reportCount: reportCounts.get(memberUserId) ?? 0
 		}))
 	}
 })
@@ -112,6 +124,8 @@ export const updateMembershipProfile = command(
 				: {})
 		})
 
+		publish({ type: 'room', roomId })
+
 		if (avatar !== undefined && membership.avatarFileId && membership.avatarFileId !== avatar?.fileId) {
 			const oldFileId = membership.avatarFileId
 			destroyLater(() => destroyAvatarsIfUnreferenced([oldFileId]))
@@ -127,6 +141,27 @@ export const leaveRoom = command(uuidSchema(), async (roomId) => {
 	if (room?.ownerId === userId) error(400, 'The owner cannot leave the room, delete it instead')
 
 	await db.orm.public.Membership.where({ id: membership.id }).delete()
+	publish({ type: 'room', roomId }, { type: 'memberships', userId })
+	destroyLater(() => destroyAvatarsIfUnreferenced([membership.avatarFileId]))
+})
+
+// Removes another member from the room. Unlike removal by votes, this does not ban the user
+// from the room or count towards a platform ban
+export const removeMember = command(uuidSchema(), async (membershipId) => {
+	const { userId } = getLocals()
+
+	const membership = await db.orm.public.Membership.first({ id: membershipId })
+	if (!membership) error(404, 'Member not found')
+	await requireRoomOwner(userId, membership.roomId)
+	if (membership.userId === userId) error(400, 'The owner cannot leave the room, delete it instead')
+
+	await db.orm.public.Membership.where({ id: membershipId }).delete()
+	await db.orm.public.Report.where({ roomId: membership.roomId, targetUserId: membership.userId }).delete()
+	// 'removed' first, so the removed user leaves the room before anything refreshes it
+	publish(
+		{ type: 'removed', userId: membership.userId, roomId: membership.roomId, reason: 'owner' },
+		{ type: 'room', roomId: membership.roomId }
+	)
 	destroyLater(() => destroyAvatarsIfUnreferenced([membership.avatarFileId]))
 })
 
@@ -195,6 +230,7 @@ export const previewRoomConnector = command(
 		if (!room) error(404, 'Connector not found or used up')
 
 		const membership = await db.orm.public.Membership.first({ roomId: room.id, userId })
+		if (!membership) await requireNotBanned(userId, room.id)
 
 		return {
 			roomId: room.id,
@@ -219,6 +255,7 @@ export const joinRoom = command(
 
 		const existing = await db.orm.public.Membership.first({ roomId: connector.roomId, userId })
 		if (existing) error(409, 'You are already a member of this room')
+		await requireNotBanned(userId, connector.roomId)
 
 		if (avatar) await validateAvatar(userId, avatar)
 
@@ -234,6 +271,12 @@ export const joinRoom = command(
 
 		// A pending invite to the same room is no longer needed
 		await db.orm.public.RoomInvite.where({ roomId: connector.roomId, userId }).delete()
+
+		publish(
+			{ type: 'room', roomId: connector.roomId },
+			{ type: 'memberships', userId },
+			{ type: 'invites', userId }
+		)
 
 		return { roomId: connector.roomId }
 	}
