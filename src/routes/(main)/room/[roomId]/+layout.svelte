@@ -3,17 +3,16 @@
 	import { openModal } from '#lib/client/modal.svelte.ts';
 	import { setMember } from '#lib/client/state.svelte.ts';
 	import { decryptString } from '#lib/client/crypto.ts';
-	import Avatar from '#lib/components/Avatar.svelte';
 	import Cryptext from '#lib/components/Cryptext.svelte';
 	import TopicList from '#lib/components/TopicList.svelte';
 	import EditRoomProfile from '#lib/components/modals/EditRoomProfile.svelte';
 	import RoomSettings from '#lib/components/modals/RoomSettings.svelte';
-	import { thenRefresh } from '#lib/client/refresh.ts';
-	import { attempt } from '#lib/client/toast.svelte.ts';
-	import { Crown, Flag, Settings, UserMinus, UserPen, Users } from '@lucide/svelte';
+	import MemberList from '#lib/components/MemberList.svelte';
+	import Members from '#lib/components/modals/Members.svelte';
+	import { Settings, UserPen, Users } from '@lucide/svelte';
 	import type { LayoutProps } from './$types';
 	import { page } from '$app/state';
-	import { getRoom, removeMember } from '../../../api/rooms.remote';
+	import { getRoom } from '../../../api/rooms.remote';
 
 	const { params, children }: LayoutProps = $props();
 
@@ -38,12 +37,6 @@
 		openModal(RoomSettings, { roomId: room.id, roomName });
 	};
 
-	const remove = async (member: (typeof room.memberships)[number]) => {
-		const name = await decryptString(await key, member.nameEncrypted).catch(() => 'this member');
-		if (!confirm(`Remove ${name} from the room?`)) return;
-		await attempt(() => thenRefresh(removeMember(member.id), getRoom(room.id)), 'Member removed');
-	};
-
 	const editProfile = () => {
 		if (!me) return;
 		openModal(EditRoomProfile, {
@@ -64,6 +57,14 @@
 			<h1 class="flex-1 truncate text-lg" data-testid="room-name">
 				<Cryptext encr={room.nameEncrypted} {key} kind="name" />
 			</h1>
+			<button
+				class="btn-icon lg:hidden"
+				aria-label="Show members"
+				title="Members"
+				onclick={() => openModal(Members, { roomId: room.id })}
+			>
+				<Users class="size-4" />
+			</button>
 			<button class="btn-icon" aria-label="Edit my room profile" title="Edit my room profile" onclick={editProfile}>
 				<UserPen class="size-4" />
 			</button>
@@ -91,36 +92,6 @@
 		<h2 class="section-title border-b border-line px-4 py-4">
 			<Users class="size-4 text-accent" /> Members · {room.memberships.length}
 		</h2>
-		<ul class="flex flex-col gap-1 overflow-y-auto p-3">
-			{#each room.memberships as member (member.id)}
-				<li class="group flex items-center gap-2 rounded px-2 py-1" data-testid="member">
-					<Avatar avatar={avatarOf(member)} wrappingKey={key} nameEncrypted={member.nameEncrypted} size="sm" />
-					<span class="min-w-0 flex-1 truncate text-sm">
-						<Cryptext encr={member.nameEncrypted} {key} kind="name" />
-					</span>
-					{#if member.reportCount > 0}
-						<span
-							class="flex shrink-0 items-center gap-0.5 text-xs text-danger"
-							title="Reported for breaking the room's rules by {member.reportCount} of the {room.reportsNeeded} members needed to remove them"
-							data-testid="member-reports"
-						>
-							<Flag class="size-3" />{member.reportCount}/{room.reportsNeeded}
-						</span>
-					{/if}
-					{#if member.isOwner}
-						<Crown class="size-3.5 shrink-0 text-warn" aria-label="Owner" />
-					{:else if room.isOwner}
-						<button
-							class="btn-icon -my-1 opacity-0 group-hover:opacity-100 focus:opacity-100"
-							aria-label="Remove member"
-							title="Remove from room"
-							onclick={() => remove(member)}
-						>
-							<UserMinus class="size-3.5 text-danger" />
-						</button>
-					{/if}
-				</li>
-			{/each}
-		</ul>
+		<MemberList roomId={room.id} />
 	</aside>
 </div>

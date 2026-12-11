@@ -2,7 +2,7 @@
 	// Listens for live events from the server and refreshes whatever they affect. Also shows
 	// notifications for new messages outside the open topic. Renders nothing
 	import { decryptString } from '#lib/client/crypto.ts';
-	import { clearKeys, getRoomKey } from '#lib/client/keys.svelte.ts';
+	import { clearKeys, rawGetRoomKey } from '#lib/client/keys.svelte.ts';
 	import { desktopNotificationsEnabled, emitLiveEvent, type ClientLiveEvent } from '#lib/client/live.ts';
 	import { toast } from '#lib/client/toast.svelte.ts';
 	import type { Memberships } from '#lib/types.ts';
@@ -37,7 +37,9 @@
 		const room = memberships.find((m) => m.room?.id === roomId)?.room;
 		const topic = room?.topics.find((t) => t.id === topicId);
 		if (!room || !topic) return null;
-		const key = await getRoomKey(roomId);
+		// Not waiting for the key: events are handled in order, and keys are missing while locked
+		const key = rawGetRoomKey(roomId);
+		if (!key) return null;
 		return { room: await decryptString(key, room.nameEncrypted), topic: await decryptString(key, topic.nameEncrypted) };
 	};
 
@@ -96,7 +98,8 @@
 			case 'removed': {
 				const name = await (async () => {
 					const room = memberships.find((m) => m.room?.id === event.roomId)?.room;
-					return room ? decryptString(await getRoomKey(event.roomId), room.nameEncrypted) : 'a room';
+					const key = rawGetRoomKey(event.roomId);
+					return room && key ? decryptString(key, room.nameEncrypted) : 'a room';
 				})().catch(() => 'a room');
 				if (page.params.roomId === event.roomId) await goto(resolve('/(main)'));
 				toast(

@@ -7,7 +7,9 @@
 	import TypingIndicator from '#lib/components/TypingIndicator.svelte';
 	import Cryptext from '#lib/components/Cryptext.svelte';
 	import type { Message as MessageData, Messages } from '#lib/types.ts';
-	import { ChevronLeft, MessageSquare } from '@lucide/svelte';
+	import { ChevronLeft, MessageSquare, Users } from '@lucide/svelte';
+	import { openModal } from '#lib/client/modal.svelte.ts';
+	import Members from '#lib/components/modals/Members.svelte';
 	import { resolve } from '$app/paths';
 	import type { UUID } from 'crypto';
 	import { onMount, tick } from 'svelte';
@@ -99,6 +101,8 @@
 	$effect(() => {
 		const newest = latest[0];
 		if (newest) markSeen(params.topicId, newest.createdAt);
+		// lastMessageAt stays put when the newest message is deleted, so mark it too
+		if (topic) markSeen(params.topicId, topic.lastMessageAt);
 	});
 
 	// New and edited messages arrive through the refreshed query (see LiveUpdates), but deleted
@@ -170,6 +174,14 @@
 		<h2 class="truncate font-semibold" data-testid="topic-name">
 			{#if topic}<Cryptext encr={topic.nameEncrypted} {key} kind="name" />{/if}
 		</h2>
+		<button
+			class="btn-icon ml-auto lg:hidden"
+			aria-label="Show members"
+			title="Members"
+			onclick={() => openModal(Members, { roomId: params.roomId })}
+		>
+			<Users class="size-4" />
+		</button>
 	</header>
 
 	<div class="min-h-0 flex-1 overflow-y-auto py-2" bind:this={list} onscroll={onScroll} data-testid="message-list">

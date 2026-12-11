@@ -19,6 +19,11 @@ test('works on a phone sized screen', async ({ page }) => {
 	// An open topic takes the whole screen
 	await expect(page.getByRole('navigation', { name: 'Topics' })).toBeHidden();
 	await sendMessage(page, 'Sent from my phone');
+
+	// The members sidebar does not fit, so members open in a dialog
+	await page.getByRole('button', { name: 'Show members' }).click();
+	await expect(page.getByRole('dialog').getByTestId('member')).toHaveCount(1);
+	await page.keyboard.press('Escape');
 	if (process.env.SCREENSHOTS) await page.screenshot({ path: 'test-results/mobile-topic.png' });
 
 	await page.getByRole('link', { name: 'Back to topics' }).click();
