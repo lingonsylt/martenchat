@@ -1,18 +1,26 @@
-import { encryptedSchema, uuidSchema } from '#lib/schemas.ts'
+import { encryptedSchema, optionalAvatarSchema, usesLeftSchema, uuidSchema, verifierSchema } from '#lib/schemas.ts'
 import { getLocals } from '#lib/server/sessions.ts'
-import { command, form, query } from '$app/server'
+import { consumeConnectorUse, requireRoomMembership, requireRoomOwner, validateAvatar } from '#lib/server/utils.ts'
+import { destroyAvatarsIfUnreferenced, destroyFile, destroyLater } from '#lib/server/cdn.ts'
+import { command, query } from '$app/server'
+import { SHA256 } from 'bun'
 import * as v from 'valibot'
 import { db } from '../../prisma/db'
 import { error } from '@sveltejs/kit'
+
+const hashVerifier = (verifier: string) => SHA256.hash(verifier.toLowerCase(), 'hex')
 
 export const createRoom = command(
 	v.object({
 		roomNameEncrypted: encryptedSchema('name'),
 		ownerNameEncrypted: encryptedSchema('name'),
 		roomKeyForOwner: encryptedSchema('symmetricKey'),
+		ownerAvatar: optionalAvatarSchema()
 	}),
-	async ({ roomNameEncrypted, ownerNameEncrypted, roomKeyForOwner }) => {
+	async ({ roomNameEncrypted, ownerNameEncrypted, roomKeyForOwner, ownerAvatar }) => {
 		const { userId } = getLocals()
+
+		if (ownerAvatar) await validateAvatar(userId, ownerAvatar)
 
 		const room = await db.orm.public.Room.create({
 			nameEncrypted: roomNameEncrypted,
@@ -23,24 +31,38 @@ export const createRoom = command(
 			roomId: room.id,
 			userId,
 			nameEncrypted: ownerNameEncrypted,
-			roomKeyEncrypted: roomKeyForOwner
+			roomKeyEncrypted: roomKeyForOwner,
+			avatarFileId: ownerAvatar?.fileId ?? null,
+			avatarKeyEncrypted: ownerAvatar?.keyEncrypted ?? null
 		})
+
+		return { roomId: room.id }
 	}
 )
 
-export const deleteRoom = form(
-	v.object({
-		id: uuidSchema()
-	}),
-	async ({ id }) => {
-		const { userId } = getLocals()
+export const deleteRoom = command(uuidSchema(), async (id) => {
+	const { userId } = getLocals()
+	await requireRoomOwner(userId, id)
 
-		const room = await db.orm.public.Room.first({ id })
-		if (!room || room.ownerId !== userId) error(400, 'Room is not owned or existent')
-
-		await db.orm.public.Room.where({ id }).delete()
+	// Collect CDN files before the cascade removes their references
+	const topics = await db.orm.public.Topic.select('id').where({ roomId: id }).all()
+	const attachmentFileIds: string[] = []
+	for (const topic of topics) {
+		const messages = await db.orm.public.Message.select('id')
+			.where({ topicId: topic.id })
+			.include('attachments', a => a.select('fileId'))
+			.all()
+		for (const message of messages) attachmentFileIds.push(...message.attachments.map(a => a.fileId))
 	}
-)
+	const memberships = await db.orm.public.Membership.select('avatarFileId').where({ roomId: id }).all()
+
+	await db.orm.public.Room.where({ id }).delete()
+
+	destroyLater(async () => {
+		for (const fileId of attachmentFileIds) await destroyFile(fileId)
+		await destroyAvatarsIfUnreferenced(memberships.map(m => m.avatarFileId))
+	})
+})
 
 export const getRoom = query(uuidSchema(), async (roomId) => {
 	const { userId } = getLocals()
@@ -49,11 +71,170 @@ export const getRoom = query(uuidSchema(), async (roomId) => {
 	if (!membership) error(404, 'Room not found')
 
 	const room = await db.orm.public.Room
+		.select('id', 'nameEncrypted', 'ownerId')
 		.where({ id: roomId })
-		.include('topics', t => t.select('id', 'nameEncrypted'))
-		.include('memberships', m => m.select('id', 'nameEncrypted'))
+		.include('topics', t => t.select('id', 'nameEncrypted', 'createdAt').orderBy(t => t.createdAt.asc()))
+		.include('memberships', m => m
+			.select('id', 'nameEncrypted', 'userId', 'avatarFileId', 'avatarKeyEncrypted', 'createdAt')
+			.orderBy(m => m.createdAt.asc()))
 		.first()
 
 	if (!room) error(404, 'Room not found')
-	return room
+
+	const { ownerId, memberships, ...rest } = room
+	return {
+		...rest,
+		isOwner: ownerId === userId,
+		myMembershipId: membership.id,
+		memberships: memberships.map(({ userId: memberUserId, ...member }) => ({
+			...member,
+			isOwner: memberUserId === ownerId
+		}))
+	}
 })
+
+export const updateMembershipProfile = command(
+	v.object({
+		roomId: uuidSchema(),
+		nameEncrypted: v.optional(encryptedSchema('name')),
+		avatar: optionalAvatarSchema()
+	}),
+	async ({ roomId, nameEncrypted, avatar }) => {
+		const { userId } = getLocals()
+		const membership = await requireRoomMembership(userId, roomId)
+
+		if (avatar) await validateAvatar(userId, avatar)
+
+		await db.orm.public.Membership.where({ id: membership.id }).update({
+			...(nameEncrypted ? { nameEncrypted } : {}),
+			...(avatar !== undefined
+				? { avatarFileId: avatar?.fileId ?? null, avatarKeyEncrypted: avatar?.keyEncrypted ?? null }
+				: {})
+		})
+
+		if (avatar !== undefined && membership.avatarFileId && membership.avatarFileId !== avatar?.fileId) {
+			const oldFileId = membership.avatarFileId
+			destroyLater(() => destroyAvatarsIfUnreferenced([oldFileId]))
+		}
+	}
+)
+
+export const leaveRoom = command(uuidSchema(), async (roomId) => {
+	const { userId } = getLocals()
+	const membership = await requireRoomMembership(userId, roomId)
+
+	const room = await db.orm.public.Room.first({ id: roomId })
+	if (room?.ownerId === userId) error(400, 'The owner cannot leave the room, delete it instead')
+
+	await db.orm.public.Membership.where({ id: membership.id }).delete()
+	destroyLater(() => destroyAvatarsIfUnreferenced([membership.avatarFileId]))
+})
+
+// Room connectors
+
+export const getRoomConnectors = query(uuidSchema(), async (roomId) => {
+	const { userId } = getLocals()
+	await requireRoomOwner(userId, roomId)
+
+	return db.orm.public.RoomConnector
+		.select('id', 'usesLeft', 'secretEncrypted', 'createdAt')
+		.where({ roomId })
+		.orderBy(c => c.createdAt.desc())
+		.all()
+})
+
+export const createRoomConnector = command(
+	v.object({
+		roomId: uuidSchema(),
+		roomKeyEncrypted: encryptedSchema('symmetricKey'),
+		verifier: verifierSchema(),
+		secretEncrypted: encryptedSchema('connectorSecret'),
+		usesLeft: usesLeftSchema()
+	}),
+	async ({ roomId, roomKeyEncrypted, verifier, secretEncrypted, usesLeft }) => {
+		const { userId } = getLocals()
+		await requireRoomOwner(userId, roomId)
+
+		const connector = await db.orm.public.RoomConnector.create({
+			roomId,
+			roomKeyEncrypted,
+			verifierHash: hashVerifier(verifier),
+			secretEncrypted,
+			usesLeft
+		})
+		return { id: connector.id }
+	}
+)
+
+export const deleteRoomConnector = command(uuidSchema(), async (id) => {
+	const { userId } = getLocals()
+
+	const connector = await db.orm.public.RoomConnector.first({ id })
+	if (!connector) error(404, 'Connector not found')
+	await requireRoomOwner(userId, connector.roomId)
+
+	await db.orm.public.RoomConnector.where({ id }).delete()
+})
+
+const requireRoomConnector = async (connectorId: string, verifier: string) => {
+	const connector = await db.orm.public.RoomConnector.first({ id: connectorId })
+	if (!connector || connector.verifierHash !== hashVerifier(verifier)) {
+		error(404, 'Connector not found or used up')
+	}
+	return connector
+}
+
+// Returns what a user needs to decrypt the room key and room name before joining
+export const previewRoomConnector = command(
+	v.object({ connectorId: uuidSchema('Invalid connector code'), verifier: verifierSchema() }),
+	async ({ connectorId, verifier }) => {
+		const { userId } = getLocals()
+		const connector = await requireRoomConnector(connectorId, verifier)
+
+		const room = await db.orm.public.Room.select('id', 'nameEncrypted').where({ id: connector.roomId }).first()
+		if (!room) error(404, 'Connector not found or used up')
+
+		const membership = await db.orm.public.Membership.first({ roomId: room.id, userId })
+
+		return {
+			roomId: room.id,
+			roomNameEncrypted: room.nameEncrypted,
+			roomKeyEncrypted: connector.roomKeyEncrypted,
+			alreadyMember: !!membership
+		}
+	}
+)
+
+export const joinRoom = command(
+	v.object({
+		connectorId: uuidSchema('Invalid connector code'),
+		verifier: verifierSchema(),
+		nameEncrypted: encryptedSchema('name'),
+		roomKeyEncrypted: encryptedSchema('symmetricKey'),
+		avatar: optionalAvatarSchema()
+	}),
+	async ({ connectorId, verifier, nameEncrypted, roomKeyEncrypted, avatar }) => {
+		const { userId } = getLocals()
+		const connector = await requireRoomConnector(connectorId, verifier)
+
+		const existing = await db.orm.public.Membership.first({ roomId: connector.roomId, userId })
+		if (existing) error(409, 'You are already a member of this room')
+
+		if (avatar) await validateAvatar(userId, avatar)
+
+		await db.orm.public.Membership.create({
+			roomId: connector.roomId,
+			userId,
+			nameEncrypted,
+			roomKeyEncrypted,
+			avatarFileId: avatar?.fileId ?? null,
+			avatarKeyEncrypted: avatar?.keyEncrypted ?? null
+		})
+		await consumeConnectorUse('RoomConnector', connector)
+
+		// A pending invite to the same room is no longer needed
+		await db.orm.public.RoomInvite.where({ roomId: connector.roomId, userId }).delete()
+
+		return { roomId: connector.roomId }
+	}
+)

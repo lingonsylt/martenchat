@@ -2,7 +2,8 @@ import { command, form } from "$app/server";
 import * as v from "valibot";
 import { db } from "../../prisma/db";
 import { createSession, deleteAllUserSessions, deleteSession, deleteSessionByHash, deleteSessionCookie, getLocals, getSessionUserByHash, setSessionCookie } from "#lib/server/sessions.ts";
-import { error, invalid, redirect } from "@sveltejs/kit";
+import { error, redirect } from "@sveltejs/kit";
+import { destroyAvatarsIfUnreferenced, destroyLater } from "#lib/server/cdn.ts";
 import { encryptedSchema, nonEmptyString, sessionTokenSchema } from "#lib/schemas.ts";
 import { generateAccountNumber } from "#lib/random.ts";
 
@@ -57,16 +58,26 @@ export const register = command(
 );
 
 
-export const deleteUser = form(
-	async () => {
+// Requires the auth key (derived from the passphrase) as confirmation
+export const deleteUser = command(
+	nonEmptyString(),
+	async (authKey) => {
 		const { userId } = getLocals()
 
-		const ownedRooms = await db.orm.public.Room.first({ ownerId: userId })
-		if (ownedRooms) error(400, 'User with owned rooms cannot be deleted')
+		const user = await db.orm.public.User.select('authKeyHash', 'avatarFileId').where({ id: userId }).first()
+		if (!user) error(404, 'User not found')
+		if (!(await Bun.password.verify(authKey, user.authKeyHash))) error(401, 'Wrong passphrase')
+
+		const ownedRoom = await db.orm.public.Room.first({ ownerId: userId })
+		if (ownedRoom) error(400, 'You own rooms. Delete them before deleting your account')
+
+		const memberships = await db.orm.public.Membership.select('avatarFileId').where({ userId }).all()
 
 		await db.orm.public.User.where({ id: userId }).delete()
 		await deleteAllUserSessions(userId)
 		deleteSessionCookie()
+
+		destroyLater(() => destroyAvatarsIfUnreferenced([user.avatarFileId, ...memberships.map(m => m.avatarFileId)]))
 	}
 )
 
@@ -91,22 +102,20 @@ export const deleteThisSession = form(async () => {
 	redirect(303, '/auth')
 });
 
-export const deleteOtherSession = form(
-	v.object({
-		// SHA-256 hex hash of the session token, as listed by getAllUserSessions
-		id: sessionTokenSchema()
-	}),
-	async ({ id }) => {
+// Takes the SHA-256 hex hash of the session token, as listed by getAllUserSessions
+export const deleteOtherSession = command(
+	sessionTokenSchema(),
+	async (id) => {
 		const { userId } = getLocals()
 		const tokenHash = id
 
 		const sessionUserId = await getSessionUserByHash(tokenHash)
-		if (!sessionUserId || sessionUserId !== userId) invalid('Session does not exist')
+		if (!sessionUserId || sessionUserId !== userId) error(404, 'Session does not exist')
 
 		await deleteSessionByHash(tokenHash)
 	})
 
-export const deleteAllSessions = form(
+export const deleteAllSessions = command(
 	async () => {
 		const { userId } = getLocals()
 		await deleteAllUserSessions(userId)

@@ -1,6 +1,7 @@
 import { encryptedSchema, uuidSchema } from '#lib/schemas.ts'
 import { getLocals } from '#lib/server/sessions.ts'
-import { command, form } from '$app/server'
+import { command } from '$app/server'
+import { destroyFile, destroyLater } from '#lib/server/cdn.ts'
 import * as v from 'valibot'
 import { db } from '../../prisma/db'
 import { error } from '@sveltejs/kit'
@@ -16,23 +17,30 @@ export const createTopic = command(
 		const room = await db.orm.public.Room.first({ id: roomId })
 		if (!room || room.ownerId !== userId) error(400, 'Room is not owned or existent')
 
-		await db.orm.public.Topic.create({ nameEncrypted, roomId })
+		const topic = await db.orm.public.Topic.create({ nameEncrypted, roomId })
+		return { topicId: topic.id }
 	}
 )
 
-export const deleteTopic = form(
-	v.object({
-		id: uuidSchema()
-	}),
-	async ({ id }) => {
-		const { userId } = getLocals()
+export const deleteTopic = command(uuidSchema(), async (id) => {
+	const { userId } = getLocals()
 
-		const topic = await db.orm.public.Topic.select('roomId').where({ id }).first()
-		if (!topic) error(400, 'Topic is not owned or existent')
+	const topic = await db.orm.public.Topic.select('roomId').where({ id }).first()
+	if (!topic) error(400, 'Topic is not owned or existent')
 
-		const room = await db.orm.public.Room.first({ id: topic.roomId })
-		if (!room || room.ownerId !== userId) error(400, 'Topic is not owned or existent')
+	const room = await db.orm.public.Room.first({ id: topic.roomId })
+	if (!room || room.ownerId !== userId) error(400, 'Topic is not owned or existent')
 
-		await db.orm.public.Topic.where({ id }).delete()
-	}
-)
+	// Collect CDN files before the cascade removes their references
+	const messages = await db.orm.public.Message.select('id')
+		.where({ topicId: id })
+		.include('attachments', a => a.select('fileId'))
+		.all()
+	const fileIds = messages.flatMap(m => m.attachments.map(a => a.fileId))
+
+	await db.orm.public.Topic.where({ id }).delete()
+
+	destroyLater(async () => {
+		for (const fileId of fileIds) await destroyFile(fileId)
+	})
+})

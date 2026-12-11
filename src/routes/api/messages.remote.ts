@@ -1,11 +1,12 @@
 import * as v from "valibot";
-import { command, form, query } from "$app/server"
-import { encryptedSchema, uuidSchema } from "#lib/schemas.ts";
+import { command, query } from "$app/server"
+import { encryptedSchema, fileIdSchema, uuidSchema } from "#lib/schemas.ts";
 import { getLocals } from "#lib/server/sessions.ts";
 import { getMembership, verifyTopicAccess } from "#lib/server/utils.ts";
+import { claimUpload, destroyFile, destroyLater } from "#lib/server/cdn.ts";
+import { MAX_ATTACHMENTS, MESSAGE_PAGE_SIZE } from "#lib/limits.ts";
 import { error } from "@sveltejs/kit";
 import { db } from "../../prisma/db";
-
 
 // Message.authorId references a Membership, not a User
 const isMessageAuthor = async (userId: string, messageId: string) => {
@@ -20,9 +21,17 @@ export const sendMessage = command(
 	v.object({
 		contentEncrypted: encryptedSchema('message'),
 		topicId: uuidSchema(),
-		replyToId: v.optional(uuidSchema())
+		replyToId: v.optional(uuidSchema()),
+		attachments: v.optional(v.pipe(
+			v.array(v.object({
+				fileId: fileIdSchema(),
+				keyEncrypted: encryptedSchema('symmetricKey'),
+				metaEncrypted: encryptedSchema('fileMeta')
+			})),
+			v.maxLength(MAX_ATTACHMENTS, `At most ${MAX_ATTACHMENTS} attachments per message`)
+		), [])
 	}),
-	async ({ contentEncrypted, topicId, replyToId }) => {
+	async ({ contentEncrypted, topicId, replyToId, attachments }) => {
 		const { userId } = getLocals()
 
 		const membership = await getMembership(userId, topicId)
@@ -33,22 +42,30 @@ export const sendMessage = command(
 			if (!replyTo) error(400, 'Replying to nonexistent message')
 		}
 
-		await db.orm.public.Message.create({ contentEncrypted, authorId: membership.id, topicId, replyToId })
+		for (const attachment of attachments) {
+			if (!(await claimUpload(userId, attachment.fileId))) error(400, 'Invalid attachment')
+		}
+
+		const message = await db.orm.public.Message.create({ contentEncrypted, authorId: membership.id, topicId, replyToId })
+
+		for (const attachment of attachments) {
+			await db.orm.public.Attachment.create({ ...attachment, messageId: message.id })
+		}
 	}
 )
 
-export const deleteMessage = form(
-	v.object({
-		id: uuidSchema()
-	}),
-	async ({ id }) => {
-		const { userId } = getLocals()
+export const deleteMessage = command(uuidSchema(), async (id) => {
+	const { userId } = getLocals()
 
-		if (!(await isMessageAuthor(userId, id))) error(400, 'Owned message not found')
+	if (!(await isMessageAuthor(userId, id))) error(400, 'Owned message not found')
 
-		await db.orm.public.Message.where({ id }).delete()
-	}
-)
+	const attachments = await db.orm.public.Attachment.select('fileId').where({ messageId: id }).all()
+	await db.orm.public.Message.where({ id }).delete()
+
+	destroyLater(async () => {
+		for (const { fileId } of attachments) await destroyFile(fileId)
+	})
+})
 
 export const editMessage = command(
 	v.object({
@@ -64,6 +81,7 @@ export const editMessage = command(
 	}
 )
 
+// Returns a page of messages, newest first
 export const getTopicMessages = query(
 	v.object({
 		topicId: uuidSchema(),
@@ -78,9 +96,10 @@ export const getTopicMessages = query(
 		const messages = await db.orm.public.Message
 			.where({ topicId }).
 			select('id', 'contentEncrypted', 'edited', 'authorId', 'replyToId', 'createdAt', 'updatedAt')
+			.include('attachments', a => a.select('id', 'fileId', 'keyEncrypted', 'metaEncrypted'))
 			.orderBy(m => m.createdAt.desc())
 			.offset(offset)
-			.limit(20)
+			.limit(MESSAGE_PAGE_SIZE)
 			.all()
 
 		return messages
