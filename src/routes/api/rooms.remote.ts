@@ -58,6 +58,7 @@ export const deleteRoom = command(uuidSchema(), async (id) => {
 		for (const message of messages) attachmentFileIds.push(...message.attachments.map(a => a.fileId))
 	}
 	const memberships = await db.orm.public.Membership.select('avatarFileId').where({ roomId: id }).all()
+	const joinRequests = await db.orm.public.JoinRequest.select('avatarFileId').where({ roomId: id }).all()
 
 	const events = await roomMemberEvents(id)
 	await db.orm.public.Room.where({ id }).delete()
@@ -65,7 +66,7 @@ export const deleteRoom = command(uuidSchema(), async (id) => {
 
 	destroyLater(async () => {
 		for (const fileId of attachmentFileIds) await destroyFile(fileId)
-		await destroyAvatarsIfUnreferenced(memberships.map(m => m.avatarFileId))
+		await destroyAvatarsIfUnreferenced([...memberships, ...joinRequests].map(m => m.avatarFileId))
 	})
 })
 

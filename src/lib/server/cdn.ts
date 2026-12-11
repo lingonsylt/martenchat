@@ -97,6 +97,8 @@ export const destroyAvatarsIfUnreferenced = async (fileIds: (string | null | und
 			.where({ avatarFileId: fileId })
 			.first();
 		if (membership) continue;
+		const request = await db.orm.public.JoinRequest.select('id').where({ avatarFileId: fileId }).first();
+		if (request) continue;
 		await destroyFile(fileId);
 	}
 };

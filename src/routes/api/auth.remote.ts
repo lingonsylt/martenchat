@@ -74,6 +74,7 @@ export const deleteUser = command(
 		if (ownedRoom) error(400, 'You own rooms. Transfer their ownership or delete them first')
 
 		const memberships = await db.orm.public.Membership.select('avatarFileId', 'roomId').where({ userId }).all()
+		const joinRequests = await db.orm.public.JoinRequest.select('avatarFileId').where({ userId }).all()
 
 		await db.orm.public.User.where({ id: userId }).delete()
 		// Reports reference their target by user id only (see Report in the schema)
@@ -82,7 +83,7 @@ export const deleteUser = command(
 		deleteSessionCookie()
 		publish(...memberships.map(({ roomId }) => ({ type: 'room' as const, roomId })))
 
-		destroyLater(() => destroyAvatarsIfUnreferenced([user.avatarFileId, ...memberships.map(m => m.avatarFileId)]))
+		destroyLater(() => destroyAvatarsIfUnreferenced([user.avatarFileId, ...[...memberships, ...joinRequests].map(m => m.avatarFileId)]))
 	}
 )
 
