@@ -16,8 +16,16 @@
       "model": "Message",
       "namespace": "public"
     },
+    "Report": {
+      "model": "Report",
+      "namespace": "public"
+    },
     "Room": {
       "model": "Room",
+      "namespace": "public"
+    },
+    "RoomBan": {
+      "model": "RoomBan",
       "namespace": "public"
     },
     "RoomConnector": {
@@ -212,6 +220,21 @@
                 },
                 "to": {
                   "model": "Message",
+                  "namespace": "public"
+                }
+              },
+              "reports": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "reporterId"
+                  ]
+                },
+                "to": {
+                  "model": "Report",
                   "namespace": "public"
                 }
               },
@@ -452,6 +475,120 @@
               "table": "Message"
             }
           },
+          "Report": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "messageId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "reason": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "reporterId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "roomId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "targetUserId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "reporter": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "reporterId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Membership",
+                  "namespace": "public"
+                }
+              },
+              "room": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "roomId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Room",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "messageId": {
+                  "column": "messageId"
+                },
+                "reason": {
+                  "column": "reason"
+                },
+                "reporterId": {
+                  "column": "reporterId"
+                },
+                "roomId": {
+                  "column": "roomId"
+                },
+                "targetUserId": {
+                  "column": "targetUserId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Report"
+            }
+          },
           "Room": {
             "fields": {
               "createdAt": {
@@ -491,6 +628,21 @@
               }
             },
             "relations": {
+              "bans": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "roomId"
+                  ]
+                },
+                "to": {
+                  "model": "RoomBan",
+                  "namespace": "public"
+                }
+              },
               "connectors": {
                 "cardinality": "1:N",
                 "on": {
@@ -552,6 +704,21 @@
                   "namespace": "public"
                 }
               },
+              "reports": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "roomId"
+                  ]
+                },
+                "to": {
+                  "model": "Report",
+                  "namespace": "public"
+                }
+              },
               "topics": {
                 "cardinality": "1:N",
                 "on": {
@@ -588,6 +755,90 @@
               },
               "namespaceId": "public",
               "table": "Room"
+            }
+          },
+          "RoomBan": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "roomId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "room": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "roomId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Room",
+                  "namespace": "public"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "roomId": {
+                  "column": "roomId"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "RoomBan"
             }
           },
           "RoomConnector": {
@@ -798,6 +1049,13 @@
                   "kind": "scalar"
                 }
               },
+              "lastMessageAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
               "nameEncrypted": {
                 "nullable": false,
                 "type": {
@@ -861,6 +1119,9 @@
                 "id": {
                   "column": "id"
                 },
+                "lastMessageAt": {
+                  "column": "lastMessageAt"
+                },
                 "nameEncrypted": {
                   "column": "nameEncrypted"
                 },
@@ -902,6 +1163,13 @@
                 "nullable": true,
                 "type": {
                   "codecId": "pg/bytea@1",
+                  "kind": "scalar"
+                }
+              },
+              "bannedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -1008,6 +1276,21 @@
                   "model": "Room",
                   "namespace": "public"
                 }
+              },
+              "roomBans": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "RoomBan",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -1023,6 +1306,9 @@
                 },
                 "avatarKeyEncrypted": {
                   "column": "avatarKeyEncrypted"
+                },
+                "bannedAt": {
+                  "column": "bannedAt"
                 },
                 "createdAt": {
                   "column": "createdAt"
@@ -1472,6 +1758,132 @@
               },
               "uniques": []
             },
+            "Report": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "messageId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "reason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "reporterId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "roomId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "targetUserId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Report_roomId_idx_fe51d647"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "roomId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Report"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Room"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Report_reporterId_idx_aa245831"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "reporterId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Report"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Membership"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "reporterId"
+                  ],
+                  "name": "Report_reporterId_idx_aa245831",
+                  "prefix": "Report_reporterId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "roomId"
+                  ],
+                  "name": "Report_roomId_idx_fe51d647",
+                  "prefix": "Report_roomId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "roomId",
+                    "targetUserId"
+                  ],
+                  "name": "Report_roomId_targetUserId_idx_5d4b2051",
+                  "prefix": "Report_roomId_targetUserId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "roomId",
+                    "reporterId",
+                    "targetUserId"
+                  ]
+                }
+              ]
+            },
             "Room": {
               "columns": {
                 "createdAt": {
@@ -1541,6 +1953,107 @@
                 ]
               },
               "uniques": []
+            },
+            "RoomBan": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "roomId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "userId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "RoomBan_roomId_idx_fe51d647"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "roomId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "RoomBan"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Room"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "RoomBan_userId_idx_a489d58a"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "RoomBan"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "roomId"
+                  ],
+                  "name": "RoomBan_roomId_idx_fe51d647",
+                  "prefix": "RoomBan_roomId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId"
+                  ],
+                  "name": "RoomBan_userId_idx_a489d58a",
+                  "prefix": "RoomBan_userId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "roomId",
+                    "userId"
+                  ]
+                }
+              ]
             },
             "RoomConnector": {
               "columns": {
@@ -1745,6 +2258,11 @@
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
+                "lastMessageAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true
+                },
                 "nameEncrypted": {
                   "codecId": "pg/bytea@1",
                   "dataType": "pg/bytea",
@@ -1827,6 +2345,11 @@
                 "avatarKeyEncrypted": {
                   "codecId": "pg/bytea@1",
                   "dataType": "pg/bytea",
+                  "nullable": true
+                },
+                "bannedAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "dataType": "pg/timestamptz",
                   "nullable": true
                 },
                 "createdAt": {
@@ -1951,10 +2474,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "975aa081dcc7145924765452fb6e7eb7d8a5e756dc6b8559c4cecfb85887cf8d"
+    "storageHash": "ed93d3277925462daf0087f7cc0b8163eb69bdf80b9a13d72d8a72975054fa10"
   },
   "execution": {
-    "executionHash": "8b00e63c1cd1d7a4a766b5df9a38363d5fbb26174703d51356b7b3087919ae79",
+    "executionHash": "f0221843e8b8d4a6e6828bbcb40903de68b8a536e281223842eec12b312a4308",
     "mutations": {
       "defaults": [
         {
@@ -2026,6 +2549,17 @@
             "kind": "generator"
           },
           "ref": {
+            "entry": "Report",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
             "entry": "Room",
             "field": "id",
             "namespace": "public"
@@ -2043,6 +2577,17 @@
           "ref": {
             "entry": "Room",
             "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "RoomBan",
+            "field": "id",
             "namespace": "public"
           }
         },

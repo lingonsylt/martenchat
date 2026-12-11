@@ -19,6 +19,10 @@ model User {
   ownedRooms          Room[]
   connectors          UserConnector[]
   invites             RoomInvite[]
+  roomBans            RoomBan[]
+
+  // Set when the user was removed from too many rooms by contract violation votes
+  bannedAt            Timestamptz?
 
   createdAt           Timestamptz                @default(now())
   updatedAt           temporal.updatedAtString()
@@ -39,6 +43,8 @@ model Room {
   topics        Topic[]
   connectors    RoomConnector[]
   invites       RoomInvite[]
+  reports       Report[]
+  bans          RoomBan[]
 
   createdAt     Timestamptz                @default(now())
   updatedAt     temporal.updatedAtString()
@@ -53,6 +59,9 @@ model Topic {
   roomId        Uuid
 
   messages      Message[]
+
+  // Used by clients to find unread topics
+  lastMessageAt Timestamptz?
 
   createdAt     Timestamptz                @default(now())
   updatedAt     temporal.updatedAtString()
@@ -75,6 +84,7 @@ model Membership {
   userId             Uuid
 
   messages           Message[]
+  reports            Report[]
 
   createdAt          Timestamptz                @default(now())
   updatedAt          temporal.updatedAtString()
@@ -180,6 +190,46 @@ model RoomInvite {
   roomKeyEncrypted Bytes
 
   createdAt        Timestamptz                @default(now())
+
+  @@unique([roomId, userId])
+  @@index([userId])
+}
+
+// A contract violation reported by a member's client about another member's data, which the
+// server cannot check itself because it is end-to-end encrypted. Each member reports a user at
+// most once per room; enough distinct reporters remove the user from the room
+model Report {
+  id           Uuid        @id @default(uuid())
+
+  room         Room        @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  roomId       Uuid
+
+  reporter     Membership  @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  reporterId   Uuid
+
+  // Not a relation: reports outlive the reported membership until they are tallied
+  targetUserId Uuid
+  // The offending message, if any (it may be deleted later)
+  messageId    Uuid?
+  reason       String
+
+  createdAt    Timestamptz @default(now())
+
+  @@unique([roomId, reporterId, targetUserId])
+  @@index([roomId, targetUserId])
+}
+
+// A user removed from a room by votes, who cannot rejoin it
+model RoomBan {
+  id        Uuid        @id @default(uuid())
+
+  room      Room        @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  roomId    Uuid
+
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    Uuid
+
+  createdAt Timestamptz @default(now())
 
   @@unique([roomId, userId])
   @@index([userId])

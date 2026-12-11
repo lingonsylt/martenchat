@@ -1,0 +1,611 @@
+[
+  {
+    "id": "table.Report",
+    "label": "Create table \"Report\"",
+    "summary": "Creates table \"Report\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Report"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Report\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Report\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Report\"",
+        "sql": "CREATE TABLE \"public\".\"Report\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"messageId\" uuid,\n  \"reason\" text NOT NULL,\n  \"reporterId\" uuid NOT NULL,\n  \"roomId\" uuid NOT NULL,\n  \"targetUserId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Report\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Report\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.RoomBan",
+    "label": "Create table \"RoomBan\"",
+    "summary": "Creates table \"RoomBan\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "RoomBan"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"RoomBan\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RoomBan\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"RoomBan\"",
+        "sql": "CREATE TABLE \"public\".\"RoomBan\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"roomId\" uuid NOT NULL,\n  \"userId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"RoomBan\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RoomBan\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Topic.lastMessageAt",
+    "label": "Add column \"lastMessageAt\" to \"Topic\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "lastMessageAt",
+        "table": "Topic"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"lastMessageAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Topic",
+          "lastMessageAt"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"lastMessageAt\"",
+        "sql": "ALTER TABLE \"public\".\"Topic\" ADD COLUMN \"lastMessageAt\" timestamptz"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"lastMessageAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Topic",
+          "lastMessageAt"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.User.bannedAt",
+    "label": "Add column \"bannedAt\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "bannedAt",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"bannedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "bannedAt"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"bannedAt\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"bannedAt\" timestamptz"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"bannedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "bannedAt"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Report.Report_roomId_reporterId_targetUserId_key",
+    "label": "Add unique constraint on \"Report\" (roomId, reporterId, targetUserId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Report_roomId_reporterId_targetUserId_key",
+        "table": "Report"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Report_roomId_reporterId_targetUserId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Report_roomId_reporterId_targetUserId_key",
+          "public",
+          "\"public\".\"Report\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Report_roomId_reporterId_targetUserId_key\"",
+        "sql": "ALTER TABLE \"public\".\"Report\" ADD CONSTRAINT \"Report_roomId_reporterId_targetUserId_key\" UNIQUE (\"roomId\", \"reporterId\", \"targetUserId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Report_roomId_reporterId_targetUserId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Report_roomId_reporterId_targetUserId_key",
+          "public",
+          "\"public\".\"Report\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.RoomBan.RoomBan_roomId_userId_key",
+    "label": "Add unique constraint on \"RoomBan\" (roomId, userId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "RoomBan_roomId_userId_key",
+        "table": "RoomBan"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"RoomBan_roomId_userId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RoomBan_roomId_userId_key",
+          "public",
+          "\"public\".\"RoomBan\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"RoomBan_roomId_userId_key\"",
+        "sql": "ALTER TABLE \"public\".\"RoomBan\" ADD CONSTRAINT \"RoomBan_roomId_userId_key\" UNIQUE (\"roomId\", \"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"RoomBan_roomId_userId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RoomBan_roomId_userId_key",
+          "public",
+          "\"public\".\"RoomBan\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Report.Report_reporterId_idx_aa245831",
+    "label": "Create index \"Report_reporterId_idx_aa245831\" on \"Report\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Report_reporterId_idx_aa245831",
+        "table": "Report"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Report_reporterId_idx_aa245831\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Report_reporterId_idx_aa245831\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Report_reporterId_idx_aa245831\"",
+        "sql": "CREATE INDEX \"Report_reporterId_idx_aa245831\" ON \"public\".\"Report\" (\"reporterId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Report_reporterId_idx_aa245831\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Report_reporterId_idx_aa245831\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Report.Report_roomId_idx_fe51d647",
+    "label": "Create index \"Report_roomId_idx_fe51d647\" on \"Report\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Report_roomId_idx_fe51d647",
+        "table": "Report"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Report_roomId_idx_fe51d647\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Report_roomId_idx_fe51d647\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Report_roomId_idx_fe51d647\"",
+        "sql": "CREATE INDEX \"Report_roomId_idx_fe51d647\" ON \"public\".\"Report\" (\"roomId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Report_roomId_idx_fe51d647\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Report_roomId_idx_fe51d647\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Report.Report_roomId_targetUserId_idx_5d4b2051",
+    "label": "Create index \"Report_roomId_targetUserId_idx_5d4b2051\" on \"Report\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Report_roomId_targetUserId_idx_5d4b2051",
+        "table": "Report"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Report_roomId_targetUserId_idx_5d4b2051\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Report_roomId_targetUserId_idx_5d4b2051\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Report_roomId_targetUserId_idx_5d4b2051\"",
+        "sql": "CREATE INDEX \"Report_roomId_targetUserId_idx_5d4b2051\" ON \"public\".\"Report\" (\"roomId\", \"targetUserId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Report_roomId_targetUserId_idx_5d4b2051\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Report_roomId_targetUserId_idx_5d4b2051\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RoomBan.RoomBan_roomId_idx_fe51d647",
+    "label": "Create index \"RoomBan_roomId_idx_fe51d647\" on \"RoomBan\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RoomBan_roomId_idx_fe51d647",
+        "table": "RoomBan"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RoomBan_roomId_idx_fe51d647\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RoomBan_roomId_idx_fe51d647\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RoomBan_roomId_idx_fe51d647\"",
+        "sql": "CREATE INDEX \"RoomBan_roomId_idx_fe51d647\" ON \"public\".\"RoomBan\" (\"roomId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RoomBan_roomId_idx_fe51d647\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RoomBan_roomId_idx_fe51d647\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RoomBan.RoomBan_userId_idx_a489d58a",
+    "label": "Create index \"RoomBan_userId_idx_a489d58a\" on \"RoomBan\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RoomBan_userId_idx_a489d58a",
+        "table": "RoomBan"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RoomBan_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RoomBan_userId_idx_a489d58a\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RoomBan_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"RoomBan_userId_idx_a489d58a\" ON \"public\".\"RoomBan\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RoomBan_userId_idx_a489d58a\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RoomBan_userId_idx_a489d58a\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Report.Report_roomId_fkey",
+    "label": "Add foreign key \"Report_roomId_fkey\" on \"Report\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Report_roomId_fkey",
+        "table": "Report"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Report_roomId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Report_roomId_fkey",
+          "public",
+          "\"public\".\"Report\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Report_roomId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Report\"\nADD CONSTRAINT \"Report_roomId_fkey\"\nFOREIGN KEY (\"roomId\")\nREFERENCES \"public\".\"Room\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Report_roomId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Report_roomId_fkey",
+          "public",
+          "\"public\".\"Report\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Report.Report_reporterId_fkey",
+    "label": "Add foreign key \"Report_reporterId_fkey\" on \"Report\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Report_reporterId_fkey",
+        "table": "Report"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Report_reporterId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Report_reporterId_fkey",
+          "public",
+          "\"public\".\"Report\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Report_reporterId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Report\"\nADD CONSTRAINT \"Report_reporterId_fkey\"\nFOREIGN KEY (\"reporterId\")\nREFERENCES \"public\".\"Membership\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Report_reporterId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Report_reporterId_fkey",
+          "public",
+          "\"public\".\"Report\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.RoomBan.RoomBan_roomId_fkey",
+    "label": "Add foreign key \"RoomBan_roomId_fkey\" on \"RoomBan\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "RoomBan_roomId_fkey",
+        "table": "RoomBan"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"RoomBan_roomId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RoomBan_roomId_fkey",
+          "public",
+          "\"public\".\"RoomBan\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"RoomBan_roomId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"RoomBan\"\nADD CONSTRAINT \"RoomBan_roomId_fkey\"\nFOREIGN KEY (\"roomId\")\nREFERENCES \"public\".\"Room\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"RoomBan_roomId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RoomBan_roomId_fkey",
+          "public",
+          "\"public\".\"RoomBan\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.RoomBan.RoomBan_userId_fkey",
+    "label": "Add foreign key \"RoomBan_userId_fkey\" on \"RoomBan\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "RoomBan_userId_fkey",
+        "table": "RoomBan"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"RoomBan_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RoomBan_userId_fkey",
+          "public",
+          "\"public\".\"RoomBan\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"RoomBan_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"RoomBan\"\nADD CONSTRAINT \"RoomBan_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"RoomBan_userId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RoomBan_userId_fkey",
+          "public",
+          "\"public\".\"RoomBan\""
+        ]
+      }
+    ]
+  }
+]
