@@ -9,3 +9,9 @@ export const thenRefresh = async <T>(
 	await Promise.all(queries.map((query) => query.refresh()));
 	return result;
 };
+
+// Before opening a room the user just (re)joined: a failed lookup from when they were not a
+// member may still be cached
+export const refreshRoomBeforeOpening = async (query: { refresh(): Promise<unknown> }) => {
+	await query.refresh().catch(() => {});
+};

@@ -19,7 +19,7 @@ export const tallyReports = async (roomId: string, targetUserId: string) => {
 
 	await db.orm.public.Membership.where({ id: target.id }).delete()
 	await db.orm.public.Report.where({ roomId, targetUserId }).delete()
-	await db.orm.public.RoomBan.create({ roomId, userId: targetUserId })
+	await db.orm.public.RoomBan.create({ roomId, userId: targetUserId, nameEncrypted: target.nameEncrypted })
 	await db.orm.public.RoomInvite.where({ roomId, userId: targetUserId }).delete()
 	// 'removed' first, so the removed user leaves the room before anything refreshes it
 	publish(

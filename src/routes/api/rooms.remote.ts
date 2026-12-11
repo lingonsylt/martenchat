@@ -100,10 +100,20 @@ export const getRoom = query(uuidSchema(), async (roomId) => {
 			.all()
 		: []
 
+	// Members removed by votes, for the owner to allow back
+	const bans = room.ownerId === userId
+		? await db.orm.public.RoomBan
+			.select('id', 'nameEncrypted', 'createdAt')
+			.where({ roomId })
+			.orderBy(b => b.createdAt.desc())
+			.all()
+		: []
+
 	const { ownerId, memberships, ...rest } = room
 	return {
 		...rest,
 		joinRequests,
+		bans,
 		isOwner: ownerId === userId,
 		myMembershipId: membership.id,
 		reportsNeeded: requiredReporters(memberships.length),
@@ -300,6 +310,18 @@ export const declineJoinRequest = command(uuidSchema(), async (requestId) => {
 		{ type: 'joinRequest', userId: request.userId, roomId: request.roomId, approved: false }
 	)
 	destroyLater(() => destroyAvatarsIfUnreferenced([request.avatarFileId]))
+})
+
+// Lets a user removed by votes join again. The removal no longer counts towards a platform ban
+export const liftRoomBan = command(uuidSchema(), async (banId) => {
+	const { userId } = getLocals()
+
+	const ban = await db.orm.public.RoomBan.first({ id: banId })
+	if (!ban) error(404, 'Ban not found')
+	await requireRoomOwner(userId, ban.roomId)
+
+	await db.orm.public.RoomBan.where({ id: banId }).delete()
+	publish({ type: 'room', roomId: ban.roomId })
 })
 
 // Checked when approving: the user may have been voted out after asking

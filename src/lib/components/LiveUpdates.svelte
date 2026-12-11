@@ -4,6 +4,7 @@
 	import { decryptString } from '#lib/client/crypto.ts';
 	import { clearKeys, rawGetRoomKey } from '#lib/client/keys.svelte.ts';
 	import { desktopNotificationsEnabled, emitLiveEvent, type ClientLiveEvent } from '#lib/client/live.ts';
+	import { refreshRoomBeforeOpening } from '#lib/client/refresh.ts';
 	import { toast } from '#lib/client/toast.svelte.ts';
 	import type { Memberships } from '#lib/types.ts';
 	import { goto } from '$app/navigation';
@@ -114,6 +115,7 @@
 			case 'joinRequest':
 				if (event.approved) {
 					await refreshMemberships();
+					await refreshRoomBeforeOpening(getRoom(event.roomId));
 					toast('Your request to join a room was approved', 'success', resolve('/(main)/room/[roomId]', { roomId: event.roomId }));
 				} else {
 					toast('Your request to join a room was declined', 'error');

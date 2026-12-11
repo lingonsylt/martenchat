@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { thenRefresh } from '#lib/client/refresh.ts';
+	import { refreshRoomBeforeOpening, thenRefresh } from '#lib/client/refresh.ts';
 	import {
 		decryptString,
 		decryptSymmetricKeySymmetrical,
@@ -14,7 +14,7 @@
 	import { resolve } from '$app/paths';
 	import { untrack } from 'svelte';
 	import { getAccountData } from '../../../routes/api/account.remote';
-	import { joinRoom, previewRoomConnector } from '../../../routes/api/rooms.remote';
+	import { getRoom, joinRoom, previewRoomConnector } from '../../../routes/api/rooms.remote';
 	import { getMemberships } from '../../../routes/(main)/remote';
 	import ProfileFields from '../ProfileFields.svelte';
 
@@ -97,6 +97,7 @@
 				return;
 			}
 			setRoomKey(roomId, roomKey);
+			await refreshRoomBeforeOpening(getRoom(roomId));
 			await goto(resolve('/(main)/room/[roomId]', { roomId }));
 		});
 		submitting = false;

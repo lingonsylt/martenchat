@@ -14,7 +14,7 @@
 	import { attempt } from '#lib/client/toast.svelte.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { Cable, Check, Crown, DoorOpen, Pencil, Plus, Trash2, UserPlus, X } from '@lucide/svelte';
+	import { Ban, Cable, Check, Crown, DoorOpen, Pencil, Plus, Trash2, Undo2, UserPlus, X } from '@lucide/svelte';
 	import Avatar from '../Avatar.svelte';
 	import { trimToLimit } from '#lib/limits.ts';
 	import LimitedInput from '../LimitedInput.svelte';
@@ -27,6 +27,7 @@
 		deleteRoomConnector,
 		getRoom,
 		getRoomConnectors,
+		liftRoomBan,
 		renameRoom,
 		transferOwnership
 	} from '../../../routes/api/rooms.remote';
@@ -96,6 +97,16 @@
 		);
 		busy = false;
 	};
+
+	const liftBan = async (banId: string, name: string) => {
+		if (!confirm(`Allow ${name} to join again? They also need a connector or an invite.`)) return;
+		busy = true;
+		await attempt(() => thenRefresh(liftRoomBan(banId), getRoom(roomId)), `${name} can join again`);
+		busy = false;
+	};
+
+	const decryptBanName = async (nameEncrypted: Uint8Array | null) =>
+		nameEncrypted ? decryptString(await roomKey, nameEncrypted).catch(() => 'Unknown member') : 'Unknown member';
 
 	const requestAvatar = (request: (typeof room.joinRequests)[number]) =>
 		request.avatarFileId && request.avatarKeyEncrypted
@@ -224,6 +235,26 @@
 			</ul>
 		{/if}
 	</section>
+
+	{#if room.bans.length > 0}
+		<section class="flex flex-col gap-2 border-t border-line pt-4">
+			<h3 class="section-title"><Ban class="size-4 text-danger" /> Removed by votes</h3>
+			<p class="text-sm text-muted">Members reported for breaking the room's rules. They cannot join again unless you allow it.</p>
+			<ul class="flex flex-col divide-y divide-line rounded border border-line">
+				{#each room.bans as ban (ban.id)}
+					{#await decryptBanName(ban.nameEncrypted) then name}
+						<li class="flex items-center gap-2 px-3 py-2" data-testid="room-ban">
+							<span class="min-w-0 flex-1 truncate text-sm">{name}</span>
+							<span class="text-xs text-muted">{new Date(String(ban.createdAt)).toLocaleDateString()}</span>
+							<button class="btn" disabled={busy} onclick={() => liftBan(ban.id, name)}>
+								<Undo2 class="size-4 text-accent" /> Allow back
+							</button>
+						</li>
+					{/await}
+				{/each}
+			</ul>
+		</section>
+	{/if}
 
 	<section class="flex flex-col gap-2 border-t border-line pt-4">
 		<h3 class="section-title"><Crown class="size-4 text-warn" /> Transfer ownership</h3>

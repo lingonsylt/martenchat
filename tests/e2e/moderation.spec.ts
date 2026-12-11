@@ -74,6 +74,18 @@ test('members whose messages break the contract are voted out of the room', asyn
 	// ...and they cannot rejoin
 	await joinWithCode(bad.page, code);
 	await expectErrorToast(bad.page, 'You were removed from this room and cannot join it again');
+	await bad.page.keyboard.press('Escape');
+
+	// The owner can allow them back
+	await page.getByRole('button', { name: 'Room settings' }).click();
+	const ban = page.getByRole('dialog').getByTestId('room-ban');
+	await expect(ban).toContainText(bad.user.name);
+	page.once('dialog', (confirm) => confirm.accept());
+	await ban.getByRole('button', { name: 'Allow back' }).click();
+	await expect(ban).toHaveCount(0);
+	await page.keyboard.press('Escape');
+	await joinRoomWithCode(bad.page, code);
+	await expect(page.getByTestId('member')).toHaveCount(3);
 
 	await bad.close();
 	await witness.close();
