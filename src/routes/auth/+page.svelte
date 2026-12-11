@@ -23,7 +23,7 @@
 		const baseKey = await passphraseToKey(passphrase);
 		const authKey = await deriveAuthKey(baseKey);
 		try {
-			const { ok } = await login({ accountNumber, authKey });
+			const { ok } = await login({ accountNumber: accountNumber.replace(/\D/g, ''), authKey });
 			if (!ok) throw new Error('Auth failed');
 
 			console.log('auth success');
@@ -76,7 +76,7 @@
 			</label>
 		{/if}
 		<label>
-			Passhrase
+			Passphrase
 			<input type="password" bind:value={passphrase} />
 		</label>
 		<button type="submit">enter mårten</button>

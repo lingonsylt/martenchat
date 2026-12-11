@@ -4,8 +4,9 @@
 	import MessageInput from '#lib/components/MessageInput.svelte';
 	import type { UUID } from 'crypto';
 	import { getTopicMessages } from '../../../../api/messages.remote';
+	import type { PageProps } from './$types';
 
-	const { params } = $props();
+	const { params }: PageProps = $props();
 
 	// TODO make messages better (update live etc)
 	const messages = $derived(await getTopicMessages({ topicId: params.topicId }));
