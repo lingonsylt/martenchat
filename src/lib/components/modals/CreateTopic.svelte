@@ -3,6 +3,8 @@
 	import { getRoomKey } from '#lib/client/keys.svelte.ts';
 	import { trimToLimit } from '#lib/limits.ts';
 	import { createTopic } from '../../../routes/api/topics.remote';
+	import { getRoom } from '../../../routes/api/rooms.remote';
+	import { closeModal } from '#lib/client/modal.svelte.ts';
 	import LimitedInput from '../LimitedInput.svelte';
 
 	interface Props {
@@ -14,20 +16,17 @@
 
 	const handleSubmit = async (e: SubmitEvent) => {
 		e.preventDefault();
-		console.log('create topic submit');
-		const trimmedName = trimToLimit('message', name); // Redundant or good practice?
+		const trimmedName = trimToLimit('name', name);
 
 		const nameEncrypted = await encryptString(await getRoomKey(roomId), trimmedName);
 
-		console.log('topic name encrypted', nameEncrypted);
-
-		await createTopic({ roomId, nameEncrypted });
-		console.log('done');
+		await createTopic({ roomId, nameEncrypted }).updates(getRoom(roomId));
+		closeModal();
 	};
 </script>
 
 <form class="flex flex-col" onsubmit={handleSubmit}>
-	<h2>Create your own room</h2>
+	<h2>Create a topic</h2>
 	<label class="flex flex-col">
 		Name
 		<!-- Autofocus is not working here for some reason -->

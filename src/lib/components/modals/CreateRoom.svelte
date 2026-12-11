@@ -7,6 +7,8 @@
 	import { getMasterKey } from '#lib/client/keys.svelte.ts';
 	import { trimToLimit } from '#lib/limits.ts';
 	import { createRoom } from '../../../routes/api/rooms.remote';
+	import { getMemberships } from '../../../routes/(main)/remote';
+	import { closeModal } from '#lib/client/modal.svelte.ts';
 	import LimitedInput from '../LimitedInput.svelte';
 
 	let roomName = $state('');
@@ -14,24 +16,20 @@
 
 	const handleSubmit = async (e: SubmitEvent) => {
 		e.preventDefault();
-		console.log('create room submit');
-		const trimmedName = trimToLimit('message', roomName); // Redundant or good practice?
-		const trimmedAlias = trimToLimit('message', userAlias); // Redundant or good practice?
+		const trimmedName = trimToLimit('name', roomName);
+		const trimmedAlias = trimToLimit('name', userAlias);
 
 		const roomKey = await generateSymmetricKey();
-
-		console.log('room key generated');
 
 		const roomNameEncrypted = await encryptString(roomKey, trimmedName);
 		const ownerNameEncrypted = await encryptString(roomKey, trimmedAlias);
 
-		console.log('names encrypted', roomNameEncrypted, ownerNameEncrypted);
-
 		const roomKeyForOwner = await encryptSymmetricKeySymmetrical(await getMasterKey(), roomKey);
-		console.log('room key encrypted for owner');
 
-		await createRoom({ roomNameEncrypted, ownerNameEncrypted, roomKeyForOwner });
-		console.log('done');
+		await createRoom({ roomNameEncrypted, ownerNameEncrypted, roomKeyForOwner }).updates(
+			getMemberships()
+		);
+		closeModal();
 	};
 </script>
 

@@ -2,7 +2,7 @@
 	import { encryptString } from '#lib/client/crypto.ts';
 	import { trimToLimit } from '#lib/limits.ts';
 	import type { UUID } from 'crypto';
-	import { sendMessage } from '../../routes/api/messages.remote';
+	import { sendMessage, getTopicMessages } from '../../routes/api/messages.remote';
 	import LimitedInput from './LimitedInput.svelte';
 	import type { MaybePendingKey } from '#lib/types.ts';
 
@@ -17,9 +17,13 @@
 
 	const handleSubmit = async (e: SubmitEvent) => {
 		e.preventDefault();
-		const trimmed = trimToLimit('message', input); // Redundant or good practice?
+		const trimmed = trimToLimit('message', input);
+		if (!trimmed.trim()) return;
 		const contentEncrypted = await encryptString(await key, trimmed);
-		await sendMessage({ topicId, contentEncrypted, replyToId });
+		await sendMessage({ topicId, contentEncrypted, replyToId }).updates(
+			getTopicMessages({ topicId })
+		);
+		input = '';
 	};
 </script>
 

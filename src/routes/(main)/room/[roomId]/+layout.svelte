@@ -2,7 +2,8 @@
 	import { getRoomKey } from '#lib/client/keys.svelte.ts';
 	import Cryptext from '#lib/components/Cryptext.svelte';
 	import TopicList from '#lib/components/TopicList.svelte';
-	import type { LayoutProps } from '../../../$types';
+	import type { LayoutProps } from './$types';
+	import { setMemberName } from '#lib/client/state.svelte.ts';
 	import { getRoom } from '../../../api/rooms.remote';
 
 	const { params, children }: LayoutProps = $props();
@@ -10,6 +11,11 @@
 	const room = $derived(params.roomId ? await getRoom(params.roomId) : null);
 
 	const key = $derived(room ? getRoomKey(room.id) : null);
+
+	$effect(() => {
+		if (!room) return;
+		for (const member of room.memberships) setMemberName(member.id, member.nameEncrypted);
+	});
 </script>
 
 {#if room && key}
