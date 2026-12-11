@@ -54,7 +54,8 @@ metadata. Violations are reported automatically, at most once per member, room a
 at least 2 members, and at least half of the other members, have reported someone, the server
 removes them from the room and bans them from rejoining. Owners are never removed (rooms need an
 owner). A user removed from 3 rooms this way is banned from the platform: their sessions end and
-they cannot sign in again.
+they cannot sign in again. Owners see who was removed in the room settings and can allow them back,
+which also stops that removal counting towards a platform ban.
 
 Reports are only sent once the room key is known to be right (the room name decrypted with it), so
 a broken local key does not report everyone.
