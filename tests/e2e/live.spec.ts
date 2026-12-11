@@ -85,7 +85,7 @@ test('invites arrive live', async ({ page, browser, cdn }) => {
 
 	await page.getByRole('button', { name: 'Room settings' }).click();
 	const dialog = page.getByRole('dialog');
-	await dialog.getByPlaceholder('User connector code').fill(userCode);
+	await dialog.getByLabel('User connector code').fill(userCode);
 	await dialog.getByRole('button', { name: 'Invite' }).click();
 	await expect(page.getByTestId('toast-success').filter({ hasText: 'Invite sent' })).toBeVisible();
 

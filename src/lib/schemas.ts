@@ -37,3 +37,11 @@ export const usesLeftSchema = () => v.nullable(v.pipe(v.number(), v.safeInteger(
 
 // Hex-encoded 256-bit verifier
 export const verifierSchema = () => v.pipe(v.string(), v.length(64), v.hexadecimal())
+
+// 6-digit connector code, spaces and dashes are ignored
+export const connectorCodeSchema = () =>
+	v.pipe(
+		v.string(),
+		v.transform((code) => code.replace(/[\s-]/g, '')),
+		v.regex(/^[0-9]{6}$/, 'Connector codes have 6 digits')
+	)

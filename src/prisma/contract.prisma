@@ -140,9 +140,11 @@ model Attachment {
 }
 
 // Created by a user and shared with a room owner, who uses it to invite the user.
-// The id is the shareable code
+// The 6-digit code is the shareable code
 model UserConnector {
   id        Uuid                       @id @default(uuid())
+
+  code      String                     @unique
 
   user      User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId    Uuid
@@ -152,13 +154,16 @@ model UserConnector {
 
   createdAt Timestamptz                @default(now())
 
+  @@check(expression: sql`"code" ~ '^[0-9]{6}$'`, name: "user_connector_code_format")
   @@index([userId])
 }
 
 // Created by a room owner and shared with users, who use it to join the room.
-// The shareable code is "<id>.<secret>"; the secret never reaches the server
+// The shareable code is "<code>.<secret>"; the secret never reaches the server
 model RoomConnector {
   id               Uuid                       @id @default(uuid())
+
+  code             String                     @unique
 
   room             Room                       @relation(fields: [roomId], references: [id], onDelete: Cascade)
   roomId           Uuid
@@ -177,6 +182,7 @@ model RoomConnector {
 
   createdAt        Timestamptz                @default(now())
 
+  @@check(expression: sql`"code" ~ '^[0-9]{6}$'`, name: "room_connector_code_format")
   @@index([roomId])
 }
 

@@ -996,6 +996,13 @@
           },
           "RoomConnector": {
             "fields": {
+              "code": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -1073,6 +1080,9 @@
             },
             "storage": {
               "fields": {
+                "code": {
+                  "column": "code"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -1513,6 +1523,13 @@
           },
           "UserConnector": {
             "fields": {
+              "code": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -1562,6 +1579,9 @@
             },
             "storage": {
               "fields": {
+                "code": {
+                  "column": "code"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -2360,7 +2380,19 @@
               ]
             },
             "RoomConnector": {
+              "checks": [
+                {
+                  "expression": "\"code\" ~ '^[0-9]{6}$'",
+                  "name": "room_connector_code_format_f25508ce",
+                  "prefix": "room_connector_code_format"
+                }
+              ],
               "columns": {
+                "code": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-temporal@1",
                   "dataType": "pg/timestamptz",
@@ -2447,7 +2479,13 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "code"
+                  ]
+                }
+              ]
             },
             "RoomInvite": {
               "columns": {
@@ -2716,7 +2754,19 @@
               ]
             },
             "UserConnector": {
+              "checks": [
+                {
+                  "expression": "\"code\" ~ '^[0-9]{6}$'",
+                  "name": "user_connector_code_format_f25508ce",
+                  "prefix": "user_connector_code_format"
+                }
+              ],
               "columns": {
+                "code": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-temporal@1",
                   "dataType": "pg/timestamptz",
@@ -2779,7 +2829,13 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "code"
+                  ]
+                }
+              ]
             }
           }
         },
@@ -2787,7 +2843,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "dafd528f074b7c299903a74a77c602a4940e193239d840fe92b8200d13296e18"
+    "storageHash": "c046ee8b6d5e80796b6b22b6c1195cf217fd93390060f4386b31b5e8c6c1df5f"
   },
   "execution": {
     "executionHash": "561fad11eb6585635e0ab1e77d181b99d7b7d823d246ae498075c683337a2f55",

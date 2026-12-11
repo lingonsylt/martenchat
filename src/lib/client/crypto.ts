@@ -151,9 +151,11 @@ export const decryptFileKey = async (wrappingKey: CryptoKey, keyEncrypted: Uint8
 	return crypto.subtle.importKey('raw', raw as BufferSource, { name: 'AES-GCM' }, true, ['encrypt', 'decrypt'])
 }
 
-// Room connectors: the shareable code is "<connectorId>.<secret>". The secret never reaches the
-// server; it derives both the key that wraps the room key, and a verifier proving possession
-const CONNECTOR_SECRET_BYTES = 32
+// Room connectors: the shareable code is "<6-digit code>.<secret>". The 6 digits find the connector,
+// the secret never reaches the server; it derives both the key that wraps the room key, and a
+// verifier proving possession. 128 bits, older connectors used 256
+const CONNECTOR_SECRET_BYTES = 16
+const LEGACY_CONNECTOR_SECRET_BYTES = 32
 
 const toBase64Url = (bytes: Uint8Array) =>
 	bytesToBase64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
@@ -197,13 +199,19 @@ export const createRoomConnectorSecrets = async (roomKey: CryptoKey) => {
 	}
 }
 
-export const formatRoomConnectorCode = (connectorId: string, secret: string) => `${connectorId}.${secret}`
+export const formatRoomConnectorCode = (code: string, secret: string) => `${code}.${secret}`
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const CONNECTOR_CODE_PATTERN = /^[0-9]{6}$/
 
-export const parseRoomConnectorCode = async (code: string) => {
-	const [connectorId, secret, ...rest] = code.trim().split('.')
-	if (!connectorId || !secret || rest.length > 0 || !UUID_PATTERN.test(connectorId)) return null
+// Accepts "123 456" and "123-456" too
+export const normalizeConnectorCode = (text: string) => text.replace(/[\s-]/g, '')
+
+export const isConnectorCode = (text: string) => CONNECTOR_CODE_PATTERN.test(normalizeConnectorCode(text))
+
+export const parseRoomConnectorCode = async (text: string) => {
+	const [rawCode, secret, ...rest] = text.trim().split('.')
+	const code = normalizeConnectorCode(rawCode ?? '')
+	if (!secret || rest.length > 0 || !CONNECTOR_CODE_PATTERN.test(code)) return null
 
 	let secretBytes: Uint8Array
 	try {
@@ -211,10 +219,10 @@ export const parseRoomConnectorCode = async (code: string) => {
 	} catch {
 		return null
 	}
-	if (secretBytes.length !== CONNECTOR_SECRET_BYTES) return null
+	if (secretBytes.length !== CONNECTOR_SECRET_BYTES && secretBytes.length !== LEGACY_CONNECTOR_SECRET_BYTES) {
+		return null
+	}
 
 	const { key, verifier } = await deriveConnectorSecrets(secretBytes)
-	return { connectorId, verifier, key }
+	return { code, verifier, key }
 }
-
-export const isUuid = (text: string) => UUID_PATTERN.test(text.trim())

@@ -17,7 +17,7 @@ test('join a room with a single use room connector', async ({ page, browser, cdn
 	await createTopic(page);
 	await sendMessage(page, 'Welcome!');
 	const code = await createRoomConnector(page, 'Single use');
-	expect(code).toMatch(/^[0-9a-f-]{36}\.[A-Za-z0-9_-]{43}$/);
+	expect(code).toMatch(/^[0-9]{6}\.[A-Za-z0-9_-]{22}$/);
 
 	const guest = await newUserPage(browser, cdn);
 	const dialog = await joinWithCode(guest.page, code);
@@ -92,16 +92,17 @@ test('invite a user with a user connector', async ({ page, browser, cdn }) => {
 	await expect(connector).toHaveCount(1);
 	await expect(connector.getByTestId('connector-uses')).toHaveText('1 use left');
 	const code = (await connector.getByTestId('connector-code').textContent())!.trim();
+	expect(code).toMatch(/^[0-9]{6}$/);
 
 	// The owner invites them
 	await page.getByRole('button', { name: 'Room settings' }).click();
 	const settings = page.getByRole('dialog');
-	await settings.getByPlaceholder('User connector code').fill(code);
+	await settings.getByLabel('User connector code').fill(code);
 	await settings.getByRole('button', { name: 'Invite' }).click();
 	await expect(page.getByTestId('toast-success').filter({ hasText: 'Invite sent' })).toBeVisible();
 
 	// Inviting again fails: the connector was single use
-	await settings.getByPlaceholder('User connector code').fill(code);
+	await settings.getByLabel('User connector code').fill(code);
 	await settings.getByRole('button', { name: 'Invite' }).click();
 	await expectErrorToast(page, 'Connector not found or used up');
 

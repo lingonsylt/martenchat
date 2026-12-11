@@ -38,7 +38,7 @@
 		<ul class="flex flex-col divide-y divide-line rounded border border-line">
 			{#each connectors as connector (connector.id)}
 				<ConnectorRow
-					code={connector.id}
+					code={connector.code}
 					label="User connector"
 					usesLeft={connector.usesLeft}
 					createdAt={connector.createdAt}

@@ -26,7 +26,7 @@
 
 	// Set once the code has been checked
 	let preview = $state<{
-		connectorId: string;
+		code: string;
 		verifier: string;
 		roomId: string;
 		roomName: string;
@@ -48,7 +48,7 @@
 			const parsed = await parseRoomConnectorCode(code);
 			if (!parsed) throw new Error('This is not a valid room connector code');
 
-			const result = await previewRoomConnector({ connectorId: parsed.connectorId, verifier: parsed.verifier });
+			const result = await previewRoomConnector({ code: parsed.code, verifier: parsed.verifier });
 			if (result.alreadyMember) {
 				closeModal();
 				await goto(resolve('/(main)/room/[roomId]', { roomId: result.roomId }));
@@ -62,7 +62,7 @@
 			}
 			const roomKey = await decryptSymmetricKeySymmetrical(parsed.key, result.roomKeyEncrypted);
 			preview = {
-				connectorId: parsed.connectorId,
+				code: parsed.code,
 				verifier: parsed.verifier,
 				roomId: result.roomId,
 				roomName: await decryptString(roomKey, result.roomNameEncrypted),
@@ -76,7 +76,7 @@
 	const join = async (e: SubmitEvent) => {
 		e.preventDefault();
 		if (!preview) return;
-		const { connectorId, verifier, roomId, roomKey } = preview;
+		const { code: connectorCode, verifier, roomId, roomKey } = preview;
 		submitting = true;
 		await attempt(async () => {
 			const masterKey = await getMasterKey();
@@ -84,7 +84,7 @@
 			const roomKeyEncrypted = await encryptSymmetricKeySymmetrical(masterKey, roomKey);
 
 			const result = await thenRefresh(joinRoom({
-				connectorId,
+				code: connectorCode,
 				verifier,
 				nameEncrypted: profile.nameEncrypted,
 				roomKeyEncrypted,

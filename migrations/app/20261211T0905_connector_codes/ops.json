@@ -1,0 +1,300 @@
+[
+  {
+    "id": "column.RoomConnector.code",
+    "label": "Add column code to RoomConnector",
+    "summary": "Adds column code to table RoomConnector",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "RoomConnector"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"code\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "RoomConnector",
+          "code"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"code\"",
+        "sql": "ALTER TABLE \"public\".\"RoomConnector\" ADD COLUMN \"code\" text DEFAULT (lpad(floor(random() * 1000000)::int::text, 6, '0')) NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"code\"",
+        "sql": "ALTER TABLE \"public\".\"RoomConnector\" ALTER COLUMN \"code\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"code\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "RoomConnector",
+          "code"
+        ]
+      },
+      {
+        "description": "verify column \"code\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "RoomConnector",
+          "code",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"code\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "RoomConnector",
+          "code"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.UserConnector.code",
+    "label": "Add column code to UserConnector",
+    "summary": "Adds column code to table UserConnector",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "UserConnector"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"code\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserConnector",
+          "code"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"code\"",
+        "sql": "ALTER TABLE \"public\".\"UserConnector\" ADD COLUMN \"code\" text DEFAULT (lpad(floor(random() * 1000000)::int::text, 6, '0')) NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"code\"",
+        "sql": "ALTER TABLE \"public\".\"UserConnector\" ALTER COLUMN \"code\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"code\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserConnector",
+          "code"
+        ]
+      },
+      {
+        "description": "verify column \"code\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "UserConnector",
+          "code",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"code\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "UserConnector",
+          "code"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.RoomConnector.room_connector_code_format_f25508ce",
+    "label": "Add check constraint \"room_connector_code_format_f25508ce\" on \"RoomConnector\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "room_connector_code_format_f25508ce",
+        "table": "RoomConnector"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"room_connector_code_format_f25508ce\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "room_connector_code_format_f25508ce",
+          "public",
+          "\"public\".\"RoomConnector\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"room_connector_code_format_f25508ce\"",
+        "sql": "ALTER TABLE \"public\".\"RoomConnector\" ADD CONSTRAINT \"room_connector_code_format_f25508ce\" CHECK (\"code\" ~ '^[0-9]{6}$')"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"room_connector_code_format_f25508ce\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "room_connector_code_format_f25508ce",
+          "public",
+          "\"public\".\"RoomConnector\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.RoomConnector.RoomConnector_code_key",
+    "label": "Add unique constraint on \"RoomConnector\" (code)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "RoomConnector_code_key",
+        "table": "RoomConnector"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"RoomConnector_code_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RoomConnector_code_key",
+          "public",
+          "\"public\".\"RoomConnector\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"RoomConnector_code_key\"",
+        "sql": "ALTER TABLE \"public\".\"RoomConnector\" ADD CONSTRAINT \"RoomConnector_code_key\" UNIQUE (\"code\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"RoomConnector_code_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RoomConnector_code_key",
+          "public",
+          "\"public\".\"RoomConnector\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.UserConnector.user_connector_code_format_f25508ce",
+    "label": "Add check constraint \"user_connector_code_format_f25508ce\" on \"UserConnector\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "user_connector_code_format_f25508ce",
+        "table": "UserConnector"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"user_connector_code_format_f25508ce\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "user_connector_code_format_f25508ce",
+          "public",
+          "\"public\".\"UserConnector\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"user_connector_code_format_f25508ce\"",
+        "sql": "ALTER TABLE \"public\".\"UserConnector\" ADD CONSTRAINT \"user_connector_code_format_f25508ce\" CHECK (\"code\" ~ '^[0-9]{6}$')"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"user_connector_code_format_f25508ce\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "user_connector_code_format_f25508ce",
+          "public",
+          "\"public\".\"UserConnector\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.UserConnector.UserConnector_code_key",
+    "label": "Add unique constraint on \"UserConnector\" (code)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "UserConnector_code_key",
+        "table": "UserConnector"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"UserConnector_code_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserConnector_code_key",
+          "public",
+          "\"public\".\"UserConnector\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"UserConnector_code_key\"",
+        "sql": "ALTER TABLE \"public\".\"UserConnector\" ADD CONSTRAINT \"UserConnector_code_key\" UNIQUE (\"code\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"UserConnector_code_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserConnector_code_key",
+          "public",
+          "\"public\".\"UserConnector\""
+        ]
+      }
+    ]
+  }
+]

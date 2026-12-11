@@ -32,10 +32,11 @@ stores ciphertext.
 - The passphrase derives (PBKDF2) an **auth key**, sent to the server to sign in, and a **master key**,
   which never leaves the browser and is only kept in memory (a reload asks for the passphrase again).
 - Each room has a random AES-GCM **room key**, stored per member wrapped with their master key.
-- Each user has an RSA key pair; the private key is wrapped with the master key. Invites through user
-  connectors carry the room key encrypted with the invitee's public key.
-- Room connector codes are `<id>.<secret>`. The secret never reaches the server: it derives a key that
-  wraps the room key, and a verifier whose hash the server checks.
+- Each user has an RSA key pair; the private key is wrapped with the master key. User connector codes
+  are 6 digits; invites through them carry the room key encrypted with the invitee's public key.
+- Room connector codes are `<6 digits>.<secret>`. The digits find the connector. The secret never
+  reaches the server: it derives a key that wraps the room key, and a verifier whose hash the server
+  checks. A 6-digit code alone could be guessed, so it cannot protect the room key by itself.
 - Files (attachments, pictures) are encrypted with a random key per file before they are uploaded to
   Cloudinary. The file key is wrapped with the room key (attachments, room pictures) or master key
   (profile pictures).

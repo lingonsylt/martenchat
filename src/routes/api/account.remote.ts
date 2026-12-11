@@ -6,7 +6,8 @@ import { db } from "../../prisma/db";
 import { createUploadTicket, destroyAvatarsIfUnreferenced, destroyLater, getFileBaseUrl } from "#lib/server/cdn.ts";
 import { consumeConnectorUse, requireNotBanned, validateAvatar } from "#lib/server/utils.ts";
 import { publish } from "#lib/server/events.ts";
-import { encryptedSchema, optionalAvatarSchema, usesLeftSchema, uuidSchema } from "#lib/schemas.ts";
+import { encryptedSchema, optionalAvatarSchema, usesLeftSchema, uuidSchema, connectorCodeSchema } from "#lib/schemas.ts";
+import { createWithConnectorCode } from "#lib/server/random.ts";
 
 export const getAccountData = query(async () => {
 	const { userId } = getLocals()
@@ -90,7 +91,7 @@ export const getSessions = query(async () => {
 export const getUserConnectors = query(async () => {
 	const { userId } = getLocals()
 	return db.orm.public.UserConnector
-		.select('id', 'usesLeft', 'createdAt')
+		.select('id', 'code', 'usesLeft', 'createdAt')
 		.where({ userId })
 		.orderBy(c => c.createdAt.desc())
 		.all()
@@ -104,9 +105,11 @@ export const createUserConnector = command(
 		const user = await db.orm.public.User.select('publicKey').where({ id: userId }).first()
 		if (!user?.publicKey) error(409, 'Your encryption keys are not set up yet, try again in a moment')
 
-		const connector = await db.orm.public.UserConnector.create({ userId, usesLeft })
+		const connector = await createWithConnectorCode((code) =>
+			db.orm.public.UserConnector.create({ code, userId, usesLeft })
+		)
 		publish({ type: 'account', userId })
-		return { id: connector.id }
+		return { id: connector.id, code: connector.code }
 	}
 )
 
@@ -121,10 +124,10 @@ export const deleteUserConnector = command(uuidSchema(), async (id) => {
 })
 
 // Used by a room owner to look up the public key behind a UserConnector
-export const resolveUserConnector = command(uuidSchema('Invalid connector code'), async (id) => {
+export const resolveUserConnector = command(connectorCodeSchema(), async (code) => {
 	getLocals()
 
-	const connector = await db.orm.public.UserConnector.select('userId').where({ id }).first()
+	const connector = await db.orm.public.UserConnector.select('userId').where({ code }).first()
 	if (!connector) error(404, 'Connector not found or used up')
 
 	const user = await db.orm.public.User.select('publicKey').where({ id: connector.userId }).first()
@@ -219,16 +222,16 @@ export const cancelJoinRequest = command(uuidSchema(), async (requestId) => {
 export const inviteWithConnector = command(
 	v.object({
 		roomId: uuidSchema(),
-		connectorId: uuidSchema('Invalid connector code'),
+		code: connectorCodeSchema(),
 		roomKeyEncrypted: encryptedSchema('symmetricKeyRsa')
 	}),
-	async ({ roomId, connectorId, roomKeyEncrypted }) => {
+	async ({ roomId, code, roomKeyEncrypted }) => {
 		const { userId } = getLocals()
 
 		const room = await db.orm.public.Room.first({ id: roomId })
 		if (!room || room.ownerId !== userId) error(403, 'Only the room owner can invite users')
 
-		const connector = await db.orm.public.UserConnector.first({ id: connectorId })
+		const connector = await db.orm.public.UserConnector.first({ code })
 		if (!connector) error(404, 'Connector not found or used up')
 
 		const membership = await db.orm.public.Membership.first({ roomId, userId: connector.userId })

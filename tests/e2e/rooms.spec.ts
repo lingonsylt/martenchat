@@ -63,7 +63,7 @@ test('shows errors from failing commands as toasts', async ({ page }) => {
 	await expectErrorToast(page, 'This is not a valid room connector code');
 
 	// Server-side error: well-formed code for a connector that does not exist
-	const fakeCode = `${crypto.randomUUID()}.${Buffer.alloc(32, 1).toString('base64url')}`;
+	const fakeCode = `000000.${Buffer.alloc(16, 1).toString('base64url')}`;
 	await page.getByRole('dialog').getByLabel('Room connector code').fill(fakeCode);
 	await page.getByRole('dialog').getByRole('button', { name: 'Continue' }).click();
 	await expectErrorToast(page, 'Connector not found or used up');

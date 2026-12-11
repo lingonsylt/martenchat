@@ -1,4 +1,5 @@
-import { encryptedSchema, optionalAvatarSchema, usesLeftSchema, uuidSchema, verifierSchema } from '#lib/schemas.ts'
+import { encryptedSchema, optionalAvatarSchema, usesLeftSchema, uuidSchema, verifierSchema, connectorCodeSchema } from '#lib/schemas.ts'
+import { createWithConnectorCode } from '#lib/server/random.ts'
 import { getLocals } from '#lib/server/sessions.ts'
 import { consumeConnectorUse, requireNotBanned, requireRoomMembership, requireRoomOwner, validateAvatar } from '#lib/server/utils.ts'
 import { destroyAvatarsIfUnreferenced, destroyFile, destroyLater } from '#lib/server/cdn.ts'
@@ -224,7 +225,7 @@ export const getRoomConnectors = query(uuidSchema(), async (roomId) => {
 	await requireRoomOwner(userId, roomId)
 
 	return db.orm.public.RoomConnector
-		.select('id', 'usesLeft', 'requiresApproval', 'secretEncrypted', 'createdAt')
+		.select('id', 'code', 'usesLeft', 'requiresApproval', 'secretEncrypted', 'createdAt')
 		.where({ roomId })
 		.orderBy(c => c.createdAt.desc())
 		.all()
@@ -243,15 +244,18 @@ export const createRoomConnector = command(
 		const { userId } = getLocals()
 		await requireRoomOwner(userId, roomId)
 
-		const connector = await db.orm.public.RoomConnector.create({
-			roomId,
-			roomKeyEncrypted,
-			verifierHash: hashVerifier(verifier),
-			secretEncrypted,
-			usesLeft,
-			requiresApproval
-		})
-		return { id: connector.id }
+		const connector = await createWithConnectorCode((code) =>
+			db.orm.public.RoomConnector.create({
+				code,
+				roomId,
+				roomKeyEncrypted,
+				verifierHash: hashVerifier(verifier),
+				secretEncrypted,
+				usesLeft,
+				requiresApproval
+			})
+		)
+		return { id: connector.id, code: connector.code }
 	}
 )
 
@@ -331,8 +335,8 @@ const requireNotBannedUser = async (userId: string, roomId: string) => {
 	if (ban) error(403, 'This user was removed from the room by votes and cannot join it again')
 }
 
-const requireRoomConnector = async (connectorId: string, verifier: string) => {
-	const connector = await db.orm.public.RoomConnector.first({ id: connectorId })
+const requireRoomConnector = async (code: string, verifier: string) => {
+	const connector = await db.orm.public.RoomConnector.first({ code })
 	if (!connector || connector.verifierHash !== hashVerifier(verifier)) {
 		error(404, 'Connector not found or used up')
 	}
@@ -341,10 +345,10 @@ const requireRoomConnector = async (connectorId: string, verifier: string) => {
 
 // Returns what a user needs to decrypt the room key and room name before joining
 export const previewRoomConnector = command(
-	v.object({ connectorId: uuidSchema('Invalid connector code'), verifier: verifierSchema() }),
-	async ({ connectorId, verifier }) => {
+	v.object({ code: connectorCodeSchema(), verifier: verifierSchema() }),
+	async ({ code, verifier }) => {
 		const { userId } = getLocals()
-		const connector = await requireRoomConnector(connectorId, verifier)
+		const connector = await requireRoomConnector(code, verifier)
 
 		const room = await db.orm.public.Room.select('id', 'nameEncrypted').where({ id: connector.roomId }).first()
 		if (!room) error(404, 'Connector not found or used up')
@@ -366,15 +370,15 @@ export const previewRoomConnector = command(
 
 export const joinRoom = command(
 	v.object({
-		connectorId: uuidSchema('Invalid connector code'),
+		code: connectorCodeSchema(),
 		verifier: verifierSchema(),
 		nameEncrypted: encryptedSchema('name'),
 		roomKeyEncrypted: encryptedSchema('symmetricKey'),
 		avatar: optionalAvatarSchema()
 	}),
-	async ({ connectorId, verifier, nameEncrypted, roomKeyEncrypted, avatar }) => {
+	async ({ code, verifier, nameEncrypted, roomKeyEncrypted, avatar }) => {
 		const { userId } = getLocals()
-		const connector = await requireRoomConnector(connectorId, verifier)
+		const connector = await requireRoomConnector(code, verifier)
 
 		const existing = await db.orm.public.Membership.first({ roomId: connector.roomId, userId })
 		if (existing) error(409, 'You are already a member of this room')

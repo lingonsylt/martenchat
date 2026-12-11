@@ -5,7 +5,7 @@ import { createSession, deleteAllUserSessions, deleteSession, deleteSessionByHas
 import { error, redirect } from "@sveltejs/kit";
 import { destroyAvatarsIfUnreferenced, destroyLater } from "#lib/server/cdn.ts";
 import { encryptedSchema, nonEmptyString, sessionTokenSchema } from "#lib/schemas.ts";
-import { generateAccountNumber } from "#lib/random.ts";
+import { generateAccountNumber } from "#lib/server/random.ts";
 import { publish } from "#lib/server/events.ts";
 
 export const login = command(

@@ -7,7 +7,7 @@
 		encryptSymmetricKeyAsymmetrical,
 		formatRoomConnectorCode,
 		importPublicKey,
-		isUuid
+		isConnectorCode
 	} from '#lib/client/crypto.ts';
 	import { getRoomKey } from '#lib/client/keys.svelte.ts';
 	import { closeModal } from '#lib/client/modal.svelte.ts';
@@ -18,6 +18,7 @@
 	import Avatar from '../Avatar.svelte';
 	import { trimToLimit } from '#lib/limits.ts';
 	import LimitedInput from '../LimitedInput.svelte';
+	import NumericInput from '../NumericInput.svelte';
 	import { inviteWithConnector, resolveUserConnector } from '../../../routes/api/account.remote';
 	import {
 		approveJoinRequest,
@@ -116,7 +117,7 @@
 	let busy = $state(false);
 
 	const connectorCode = async (connector: (typeof connectors)[number]) =>
-		formatRoomConnectorCode(connector.id, await decryptString(await roomKey, connector.secretEncrypted));
+		formatRoomConnectorCode(connector.code, await decryptString(await roomKey, connector.secretEncrypted));
 
 	const createConnector = async () => {
 		busy = true;
@@ -133,12 +134,12 @@
 		e.preventDefault();
 		busy = true;
 		await attempt(async () => {
-			const connectorId = userConnectorCode.trim();
-			if (!isUuid(connectorId)) throw new Error('This is not a valid user connector code');
+			const code = userConnectorCode;
+			if (!isConnectorCode(code)) throw new Error('User connector codes have 6 digits');
 
-			const { publicKey } = await resolveUserConnector(connectorId);
+			const { publicKey } = await resolveUserConnector(code);
 			const roomKeyEncrypted = await encryptSymmetricKeyAsymmetrical(await importPublicKey(publicKey), await roomKey);
-			await inviteWithConnector({ roomId, connectorId, roomKeyEncrypted });
+			await inviteWithConnector({ roomId, code, roomKeyEncrypted });
 			userConnectorCode = '';
 		}, 'Invite sent');
 		busy = false;
@@ -194,13 +195,13 @@
 		<h3 class="section-title"><UserPlus class="size-4 text-accent" /> Invite a user</h3>
 		<p class="text-sm text-muted">Ask them for a user connector code (on their account page).</p>
 		<form class="flex gap-2" onsubmit={invite}>
-			<input
-				type="text"
-				bind:value={userConnectorCode}
-				placeholder="User connector code"
+			<NumericInput
+				length={6}
+				segments={2}
+				bind:input={userConnectorCode}
+				aria-label="User connector code"
 				required
-				autocomplete="off"
-				class="min-w-0 flex-1 font-mono text-xs"
+				class="min-w-0 flex-1 font-mono"
 			/>
 			<button class="btn btn-accent" disabled={busy}>Invite</button>
 		</form>
