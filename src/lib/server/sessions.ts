@@ -1,6 +1,7 @@
 import { getRequestEvent } from '$app/server';
 import { randomBytes } from "crypto";
 import { redis, SHA256 } from "bun";
+import { error } from "@sveltejs/kit";
 
 const SESSION_LIFETIME_SEC = 60 * 60 * 24;
 
@@ -8,9 +9,12 @@ const generateSessionToken = () => randomBytes(32).toString('hex')
 
 const hashSessionToken = (sessionToken: string) => SHA256.hash(sessionToken, 'hex')
 
+// Returns the authenticated user's locals. Throws 401 if there is no valid session,
+// since remote function requests are not covered by the route guard in hooks.server.ts
 export const getLocals = () => {
 	const { locals } = getRequestEvent()
-	return locals
+	if (!locals.userId || !locals.sessionToken) error(401, 'Unauthorized')
+	return { userId: locals.userId, sessionToken: locals.sessionToken }
 }
 
 export const getSessionCookie = () => {
@@ -48,9 +52,12 @@ export const getSessionUser = async (sessionToken: string) => redis.get(`session
 
 export const getAllUserSessions = async (userId: string) => redis.smembers(`user_sessions:${userId}`);
 
-export const deleteSession = async (sessionToken: string) => {
-	const tokenHash = hashSessionToken(sessionToken)
+export const getSessionUserByHash = async (tokenHash: string) => redis.get(`session:${tokenHash}`);
 
+export const deleteSession = async (sessionToken: string) => deleteSessionByHash(hashSessionToken(sessionToken))
+
+// Other sessions are only known by their token hash (see getAllUserSessions)
+export const deleteSessionByHash = async (tokenHash: string) => {
 	const userId = await redis.get(`session:${tokenHash}`);
 
 	if (userId) {

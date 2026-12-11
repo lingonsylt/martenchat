@@ -4,8 +4,8 @@ declare global {
 	namespace App {
 		// interface Error {}
 		interface Locals {
-			userId: string
-			sessionToken: string
+			userId?: string
+			sessionToken?: string
 		}
 		// interface PageData {}
 		// interface PageState {}

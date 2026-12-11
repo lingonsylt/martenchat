@@ -27,9 +27,12 @@ export const deleteTopic = form(
 	async ({ id }) => {
 		const { userId } = getLocals()
 
-		const room = await db.orm.public.Room.first({ id })
-		if (!room || room.ownerId !== userId) error(400, 'Room is not owned or existent')
+		const topic = await db.orm.public.Topic.select('roomId').where({ id }).first()
+		if (!topic) error(400, 'Topic is not owned or existent')
 
-		await db.orm.public.Room.where({ id }).delete()
+		const room = await db.orm.public.Room.first({ id: topic.roomId })
+		if (!room || room.ownerId !== userId) error(400, 'Topic is not owned or existent')
+
+		await db.orm.public.Topic.where({ id }).delete()
 	}
 )

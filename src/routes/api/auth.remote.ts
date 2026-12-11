@@ -1,8 +1,8 @@
-import { command, form, getRequestEvent } from "$app/server";
+import { command, form } from "$app/server";
 import * as v from "valibot";
 import { db } from "../../prisma/db";
-import { createSession, deleteAllUserSessions, deleteSession, deleteSessionCookie, getLocals, getSessionUser, setSessionCookie } from "#lib/server/sessions.ts";
-import { error, invalid } from "@sveltejs/kit";
+import { createSession, deleteAllUserSessions, deleteSession, deleteSessionByHash, deleteSessionCookie, getLocals, getSessionUserByHash, setSessionCookie } from "#lib/server/sessions.ts";
+import { error, invalid, redirect } from "@sveltejs/kit";
 import { encryptedSchema, nonEmptyString, sessionTokenSchema } from "#lib/schemas.ts";
 import { generateAccountNumber } from "#lib/random.ts";
 
@@ -59,13 +59,14 @@ export const register = command(
 
 export const deleteUser = form(
 	async () => {
-		const { locals } = getRequestEvent();
+		const { userId } = getLocals()
 
-		const ownedRooms = await db.orm.public.Room.first({ ownerId: locals.userId })
+		const ownedRooms = await db.orm.public.Room.first({ ownerId: userId })
 		if (ownedRooms) error(400, 'User with owned rooms cannot be deleted')
 
-		await db.orm.public.User.where({ id: locals.userId }).delete()
-		await deleteAllUserSessions(locals.userId)
+		await db.orm.public.User.where({ id: userId }).delete()
+		await deleteAllUserSessions(userId)
+		deleteSessionCookie()
 	}
 )
 
@@ -83,32 +84,32 @@ export const validateAuthKey = command(
 )
 
 export const deleteThisSession = form(async () => {
-	const { locals } = getRequestEvent()
+	const { sessionToken } = getLocals()
 
-	if (locals.sessionToken) {
-		await deleteSession(locals.sessionToken);
-		deleteSessionCookie()
-	}
+	await deleteSession(sessionToken);
+	deleteSessionCookie()
+	redirect(303, '/auth')
 });
 
 export const deleteOtherSession = form(
 	v.object({
+		// SHA-256 hex hash of the session token, as listed by getAllUserSessions
 		id: sessionTokenSchema()
 	}),
 	async ({ id }) => {
-		const { locals } = getRequestEvent()
-		const sessionToken = id
+		const { userId } = getLocals()
+		const tokenHash = id
 
-		const userId = await getSessionUser(sessionToken)
-		if (!userId || userId !== locals.userId) invalid('Session does not exist')
+		const sessionUserId = await getSessionUserByHash(tokenHash)
+		if (!sessionUserId || sessionUserId !== userId) invalid('Session does not exist')
 
-		await deleteSession(sessionToken)
+		await deleteSessionByHash(tokenHash)
 	})
 
 export const deleteAllSessions = form(
 	async () => {
-		const { locals } = getRequestEvent()
-		await deleteAllUserSessions(locals.userId)
+		const { userId } = getLocals()
+		await deleteAllUserSessions(userId)
 		deleteSessionCookie()
 	}
 )
