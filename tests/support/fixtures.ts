@@ -181,3 +181,16 @@ export const reloadAndUnlock = async (page: Page, passphrase = 'correct horse ba
 	await dialog.getByRole('button', { name: 'Unlock' }).click();
 	await expect(dialog).toBeHidden();
 };
+
+/** Joins a room with a room connector code, keeping the default room profile */
+export const joinRoomWithCode = async (page: Page, code: string) => {
+	const dialog = await joinWithCode(page, code);
+	await dialog.getByRole('button', { name: 'Join room' }).click();
+	await expect(dialog).toBeHidden();
+	await expect(page.getByTestId('room-name')).not.toBeEmpty();
+};
+
+export const openTopic = async (page: Page, index = 0) => {
+	await page.getByRole('navigation', { name: 'Topics' }).getByRole('link').nth(index).click();
+	await expect(page.getByTestId('topic-name')).not.toBeEmpty();
+};
