@@ -9,13 +9,14 @@ stores ciphertext.
 - **Rooms and topics.** Rooms have an owner, members and topics; messages live in topics.
 - **Joining rooms.** Room connectors (codes made by the owner, used by anyone who has one) and user
   connectors (codes made by a user, given to an owner, who invites them). Both can be single use,
-  limited to a number of uses or unlimited, and can be deleted.
+  limited to a number of uses or unlimited, and can be deleted. Room connectors can require the
+  owner to approve each join request.
 - **Profiles.** A name and picture per user, and per room membership (copied from the user profile by
   default).
 - **Messages.** Replies, editing, deleting, up to 5 encrypted attachments of up to 10 MB each, grouping
   of consecutive messages and day separators.
-- **Live updates** over server-sent events: messages, edits, deletions, topics, members, invites,
-  typing indicators and removals show up without reloading.
+- **Live updates** over server-sent events: messages, edits, deletions, topics, renames, members,
+  invites, join requests, typing indicators and removals show up without reloading.
 - **Notifications.** Unread dots on rooms and topics, notices for new messages elsewhere and invites,
   and optional desktop notifications.
 - **Universal search** with <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd> on macOS) for
@@ -23,7 +24,8 @@ stores ciphertext.
 - **Contract enforcement** (see below).
 - **Account page.** Profile, invites, user connectors, notification settings, sessions (sign out one,
   this or all) and account deletion.
-- **Moderation.** Owners can remove members and transfer ownership.
+- **Room management.** Owners can rename rooms and topics, remove members and transfer ownership.
+- **Small screens.** The sidebar becomes a drawer, and rooms show either their topics or a topic.
 
 ## Encryption
 
