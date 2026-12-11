@@ -1,0 +1,287 @@
+[
+  {
+    "id": "table.JoinRequest",
+    "label": "Create table \"JoinRequest\"",
+    "summary": "Creates table \"JoinRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "JoinRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"JoinRequest\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"JoinRequest\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"JoinRequest\"",
+        "sql": "CREATE TABLE \"public\".\"JoinRequest\" (\n  \"avatarFileId\" text,\n  \"avatarKeyEncrypted\" bytea,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"nameEncrypted\" bytea NOT NULL,\n  \"roomId\" uuid NOT NULL,\n  \"roomKeyEncrypted\" bytea NOT NULL,\n  \"userId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"JoinRequest\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"JoinRequest\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.RoomConnector.requiresApproval",
+    "label": "Add column \"requiresApproval\" to \"RoomConnector\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "requiresApproval",
+        "table": "RoomConnector"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"requiresApproval\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "RoomConnector",
+          "requiresApproval"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"requiresApproval\"",
+        "sql": "ALTER TABLE \"public\".\"RoomConnector\" ADD COLUMN \"requiresApproval\" bool DEFAULT false NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"requiresApproval\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "RoomConnector",
+          "requiresApproval"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.JoinRequest.JoinRequest_roomId_userId_key",
+    "label": "Add unique constraint on \"JoinRequest\" (roomId, userId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "JoinRequest_roomId_userId_key",
+        "table": "JoinRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"JoinRequest_roomId_userId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "JoinRequest_roomId_userId_key",
+          "public",
+          "\"public\".\"JoinRequest\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"JoinRequest_roomId_userId_key\"",
+        "sql": "ALTER TABLE \"public\".\"JoinRequest\" ADD CONSTRAINT \"JoinRequest_roomId_userId_key\" UNIQUE (\"roomId\", \"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"JoinRequest_roomId_userId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "JoinRequest_roomId_userId_key",
+          "public",
+          "\"public\".\"JoinRequest\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.JoinRequest.JoinRequest_roomId_idx_fe51d647",
+    "label": "Create index \"JoinRequest_roomId_idx_fe51d647\" on \"JoinRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "JoinRequest_roomId_idx_fe51d647",
+        "table": "JoinRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"JoinRequest_roomId_idx_fe51d647\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"JoinRequest_roomId_idx_fe51d647\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"JoinRequest_roomId_idx_fe51d647\"",
+        "sql": "CREATE INDEX \"JoinRequest_roomId_idx_fe51d647\" ON \"public\".\"JoinRequest\" (\"roomId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"JoinRequest_roomId_idx_fe51d647\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"JoinRequest_roomId_idx_fe51d647\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.JoinRequest.JoinRequest_userId_idx_a489d58a",
+    "label": "Create index \"JoinRequest_userId_idx_a489d58a\" on \"JoinRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "JoinRequest_userId_idx_a489d58a",
+        "table": "JoinRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"JoinRequest_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"JoinRequest_userId_idx_a489d58a\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"JoinRequest_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"JoinRequest_userId_idx_a489d58a\" ON \"public\".\"JoinRequest\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"JoinRequest_userId_idx_a489d58a\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"JoinRequest_userId_idx_a489d58a\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.JoinRequest.JoinRequest_roomId_fkey",
+    "label": "Add foreign key \"JoinRequest_roomId_fkey\" on \"JoinRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "JoinRequest_roomId_fkey",
+        "table": "JoinRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"JoinRequest_roomId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "JoinRequest_roomId_fkey",
+          "public",
+          "\"public\".\"JoinRequest\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"JoinRequest_roomId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"JoinRequest\"\nADD CONSTRAINT \"JoinRequest_roomId_fkey\"\nFOREIGN KEY (\"roomId\")\nREFERENCES \"public\".\"Room\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"JoinRequest_roomId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "JoinRequest_roomId_fkey",
+          "public",
+          "\"public\".\"JoinRequest\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.JoinRequest.JoinRequest_userId_fkey",
+    "label": "Add foreign key \"JoinRequest_userId_fkey\" on \"JoinRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "JoinRequest_userId_fkey",
+        "table": "JoinRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"JoinRequest_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "JoinRequest_userId_fkey",
+          "public",
+          "\"public\".\"JoinRequest\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"JoinRequest_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"JoinRequest\"\nADD CONSTRAINT \"JoinRequest_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"JoinRequest_userId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "JoinRequest_userId_fkey",
+          "public",
+          "\"public\".\"JoinRequest\""
+        ]
+      }
+    ]
+  }
+]

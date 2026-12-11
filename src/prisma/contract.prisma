@@ -20,6 +20,7 @@ model User {
   connectors          UserConnector[]
   invites             RoomInvite[]
   roomBans            RoomBan[]
+  joinRequests        JoinRequest[]
 
   // Set when the user was removed from too many rooms by contract violation votes
   bannedAt            Timestamptz?
@@ -45,6 +46,7 @@ model Room {
   invites       RoomInvite[]
   reports       Report[]
   bans          RoomBan[]
+  joinRequests  JoinRequest[]
 
   createdAt     Timestamptz                @default(now())
   updatedAt     temporal.updatedAtString()
@@ -170,6 +172,8 @@ model RoomConnector {
 
   // null = unlimited
   usesLeft         Int?
+  // Joining creates a JoinRequest for the owner to approve, instead of a membership
+  requiresApproval Boolean                    @default(false)
 
   createdAt        Timestamptz                @default(now())
 
@@ -233,4 +237,28 @@ model RoomBan {
 
   @@unique([roomId, userId])
   @@index([userId])
+}
+
+// A request to join a room through a room connector that requires approval. Holds everything
+// the membership needs, so the owner only has to approve it
+model JoinRequest {
+  id                 Uuid        @id @default(uuid())
+
+  room               Room        @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  roomId             Uuid
+
+  user               User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId             Uuid
+
+  // Like the Membership fields: name and avatar key encrypted with the room key, room key
+  // encrypted with the user's master key
+  nameEncrypted      Bytes
+  roomKeyEncrypted   Bytes
+  avatarFileId       String?
+  avatarKeyEncrypted Bytes?
+
+  createdAt          Timestamptz @default(now())
+
+  @@unique([roomId, userId])
+  @@index([roomId])
 }
