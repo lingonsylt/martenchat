@@ -214,3 +214,56 @@ test('join requests can be withdrawn', async ({ page, browser, cdn }) => {
 	await expect(page.getByTestId('join-requests-badge')).toBeHidden();
 	await guest.close();
 });
+
+test('connector codes are checked and accept spaced or dashed digits', async ({ page, browser, cdn }) => {
+	await register(page);
+	const roomName = await createRoom(page);
+	const code = await createRoomConnector(page, 'Unlimited uses');
+	const [digits, secret] = code.split('.');
+
+	const guest = await newUserPage(browser, cdn);
+
+	// Malformed codes are caught before asking the server
+	for (const invalid of [digits, `${digits.slice(0, 5)}.${secret}`, `${digits}.${secret}.extra`]) {
+		await joinWithCode(guest.page, invalid);
+		await expectErrorToast(guest.page, 'This is not a valid room connector code');
+		await guest.page.getByTestId('toast-error').getByRole('button', { name: 'Dismiss' }).click();
+		await guest.page.keyboard.press('Escape');
+	}
+
+	// The right digits with a different secret fail the verifier, like an unknown code
+	const otherSecret = secret.startsWith('A') ? `B${secret.slice(1)}` : `A${secret.slice(1)}`;
+	await joinWithCode(guest.page, `${digits}.${otherSecret}`);
+	await expectErrorToast(guest.page, 'Connector not found or used up');
+	await guest.page.keyboard.press('Escape');
+
+	// Digits typed in groups still work
+	for (const formatted of [`${digits.slice(0, 3)} ${digits.slice(3)}.${secret}`, `${digits.slice(0, 3)}-${digits.slice(3)}.${secret}`]) {
+		const dialog = await joinWithCode(guest.page, formatted);
+		await expect(dialog.getByRole('heading')).toContainText(roomName);
+		await guest.page.keyboard.press('Escape');
+		await expect(dialog).toBeHidden();
+	}
+
+	// User connector codes are entered as digits only, shown in two groups
+	const invitee = await newUserPage(browser, cdn);
+	await invitee.page.getByRole('button', { name: 'Create connector' }).click();
+	const userCode = (await invitee.page.getByTestId('connector-code').textContent())!.trim();
+
+	await page.getByRole('button', { name: 'Room settings' }).click();
+	const settings = page.getByRole('dialog');
+	const input = settings.getByLabel('User connector code');
+	await input.pressSequentially('12a3');
+	await expect(input).toHaveValue('123');
+	await settings.getByRole('button', { name: 'Invite' }).click();
+	await expectErrorToast(page, 'User connector codes have 6 digits');
+
+	await input.fill('');
+	await input.pressSequentially(`${userCode}99`);
+	await expect(input).toHaveValue(`${userCode.slice(0, 3)} ${userCode.slice(3)}`);
+	await settings.getByRole('button', { name: 'Invite' }).click();
+	await expect(page.getByTestId('toast-success').filter({ hasText: 'Invite sent' })).toBeVisible();
+
+	await guest.close();
+	await invitee.close();
+});
