@@ -1,16 +1,27 @@
 // use prisma-8
 model User {
-  id            Uuid                       @id @default(uuid())
+  id                  Uuid                       @id @default(uuid())
 
-  accountNumber String                     @unique
-  nameEncrypted Bytes
-  authKeyHash   String
+  accountNumber       String                     @unique
+  nameEncrypted       Bytes
+  authKeyHash         String
 
-  memberships   Membership[]
-  ownedRooms    Room[]
+  // RSA-OAEP key pair, used to receive room keys through UserConnectors.
+  // Generated client-side; the private key is encrypted with the master key
+  publicKey           Bytes?
+  privateKeyEncrypted Bytes?
 
-  createdAt     Timestamptz                @default(now())
-  updatedAt     temporal.updatedAtString()
+  // CDN file id of the encrypted avatar, and its file key encrypted with the master key
+  avatarFileId        String?
+  avatarKeyEncrypted  Bytes?
+
+  memberships         Membership[]
+  ownedRooms          Room[]
+  connectors          UserConnector[]
+  invites             RoomInvite[]
+
+  createdAt           Timestamptz                @default(now())
+  updatedAt           temporal.updatedAtString()
 
   @@check(expression: sql`"accountNumber" ~ '^[0-9]{16}$'`, name: "account_number_format")
   @@index([accountNumber])
@@ -26,6 +37,8 @@ model Room {
 
   memberships   Membership[]
   topics        Topic[]
+  connectors    RoomConnector[]
+  invites       RoomInvite[]
 
   createdAt     Timestamptz                @default(now())
   updatedAt     temporal.updatedAtString()
@@ -46,21 +59,25 @@ model Topic {
 }
 
 model Membership {
-  id               Uuid                       @id @default(uuid())
+  id                 Uuid                       @id @default(uuid())
 
-  nameEncrypted    Bytes
-  roomKeyEncrypted Bytes
+  nameEncrypted      Bytes
+  roomKeyEncrypted   Bytes
 
-  room             Room                       @relation(fields: [roomId], references: [id], onDelete: Cascade)
-  roomId           Uuid
+  // CDN file id of the encrypted avatar, and its file key encrypted with the room key
+  avatarFileId       String?
+  avatarKeyEncrypted Bytes?
 
-  user             User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId           Uuid
+  room               Room                       @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  roomId             Uuid
 
-  messages         Message[]
+  user               User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId             Uuid
 
-  createdAt        Timestamptz                @default(now())
-  updatedAt        temporal.updatedAtString()
+  messages           Message[]
+
+  createdAt          Timestamptz                @default(now())
+  updatedAt          temporal.updatedAtString()
 
   @@unique([roomId, userId])
   @@index([roomId])
@@ -84,8 +101,86 @@ model Message {
   replyToId        Uuid?
   replies          Message[]
 
+  attachments      Attachment[]
+
   createdAt        Timestamptz                @default(now())
   updatedAt        temporal.updatedAtString()
 
   @@index([topicId])
+}
+
+// An encrypted file on the CDN, attached to a message
+model Attachment {
+  id            Uuid                       @id @default(uuid())
+
+  fileId        String
+  // File key encrypted with the room key
+  keyEncrypted  Bytes
+  // JSON metadata (name, type, size) encrypted with the file key
+  metaEncrypted Bytes
+
+  message       Message                    @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  messageId     Uuid
+
+  createdAt     Timestamptz                @default(now())
+
+  @@index([messageId])
+}
+
+// Created by a user and shared with a room owner, who uses it to invite the user.
+// The id is the shareable code
+model UserConnector {
+  id        Uuid                       @id @default(uuid())
+
+  user      User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    Uuid
+
+  // null = unlimited
+  usesLeft  Int?
+
+  createdAt Timestamptz                @default(now())
+
+  @@index([userId])
+}
+
+// Created by a room owner and shared with users, who use it to join the room.
+// The shareable code is "<id>.<secret>"; the secret never reaches the server
+model RoomConnector {
+  id               Uuid                       @id @default(uuid())
+
+  room             Room                       @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  roomId           Uuid
+
+  // Room key encrypted with a key derived from the secret
+  roomKeyEncrypted Bytes
+  // SHA-256 of a verifier derived from the secret, proves possession of the secret
+  verifierHash     String
+  // The secret encrypted with the room key, so the owner can copy the code again later
+  secretEncrypted  Bytes
+
+  // null = unlimited
+  usesLeft         Int?
+
+  createdAt        Timestamptz                @default(now())
+
+  @@index([roomId])
+}
+
+// A pending invite created by a room owner through a UserConnector
+model RoomInvite {
+  id               Uuid                       @id @default(uuid())
+
+  room             Room                       @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  roomId           Uuid
+
+  user             User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId           Uuid
+
+  // Room key encrypted with the invited user's public key
+  roomKeyEncrypted Bytes
+
+  createdAt        Timestamptz                @default(now())
+
+  @@unique([roomId, userId])
+  @@index([userId])
 }

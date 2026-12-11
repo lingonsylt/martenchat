@@ -1,0 +1,857 @@
+[
+  {
+    "id": "table.Attachment",
+    "label": "Create table \"Attachment\"",
+    "summary": "Creates table \"Attachment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Attachment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Attachment\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Attachment\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Attachment\"",
+        "sql": "CREATE TABLE \"public\".\"Attachment\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"fileId\" text NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"keyEncrypted\" bytea NOT NULL,\n  \"messageId\" uuid NOT NULL,\n  \"metaEncrypted\" bytea NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Attachment\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Attachment\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.RoomConnector",
+    "label": "Create table \"RoomConnector\"",
+    "summary": "Creates table \"RoomConnector\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "RoomConnector"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"RoomConnector\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RoomConnector\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"RoomConnector\"",
+        "sql": "CREATE TABLE \"public\".\"RoomConnector\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"roomId\" uuid NOT NULL,\n  \"roomKeyEncrypted\" bytea NOT NULL,\n  \"secretEncrypted\" bytea NOT NULL,\n  \"usesLeft\" int4,\n  \"verifierHash\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"RoomConnector\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RoomConnector\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.RoomInvite",
+    "label": "Create table \"RoomInvite\"",
+    "summary": "Creates table \"RoomInvite\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "RoomInvite"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"RoomInvite\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RoomInvite\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"RoomInvite\"",
+        "sql": "CREATE TABLE \"public\".\"RoomInvite\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"roomId\" uuid NOT NULL,\n  \"roomKeyEncrypted\" bytea NOT NULL,\n  \"userId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"RoomInvite\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RoomInvite\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.UserConnector",
+    "label": "Create table \"UserConnector\"",
+    "summary": "Creates table \"UserConnector\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "UserConnector"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"UserConnector\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserConnector\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"UserConnector\"",
+        "sql": "CREATE TABLE \"public\".\"UserConnector\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"userId\" uuid NOT NULL,\n  \"usesLeft\" int4,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"UserConnector\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserConnector\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Membership.avatarFileId",
+    "label": "Add column \"avatarFileId\" to \"Membership\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "avatarFileId",
+        "table": "Membership"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"avatarFileId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Membership",
+          "avatarFileId"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"avatarFileId\"",
+        "sql": "ALTER TABLE \"public\".\"Membership\" ADD COLUMN \"avatarFileId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"avatarFileId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Membership",
+          "avatarFileId"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Membership.avatarKeyEncrypted",
+    "label": "Add column \"avatarKeyEncrypted\" to \"Membership\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "avatarKeyEncrypted",
+        "table": "Membership"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"avatarKeyEncrypted\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Membership",
+          "avatarKeyEncrypted"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"avatarKeyEncrypted\"",
+        "sql": "ALTER TABLE \"public\".\"Membership\" ADD COLUMN \"avatarKeyEncrypted\" bytea"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"avatarKeyEncrypted\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Membership",
+          "avatarKeyEncrypted"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.User.avatarFileId",
+    "label": "Add column \"avatarFileId\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "avatarFileId",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"avatarFileId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "avatarFileId"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"avatarFileId\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"avatarFileId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"avatarFileId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "avatarFileId"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.User.avatarKeyEncrypted",
+    "label": "Add column \"avatarKeyEncrypted\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "avatarKeyEncrypted",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"avatarKeyEncrypted\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "avatarKeyEncrypted"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"avatarKeyEncrypted\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"avatarKeyEncrypted\" bytea"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"avatarKeyEncrypted\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "avatarKeyEncrypted"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.User.privateKeyEncrypted",
+    "label": "Add column \"privateKeyEncrypted\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "privateKeyEncrypted",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"privateKeyEncrypted\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "privateKeyEncrypted"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"privateKeyEncrypted\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"privateKeyEncrypted\" bytea"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"privateKeyEncrypted\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "privateKeyEncrypted"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.User.publicKey",
+    "label": "Add column \"publicKey\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "publicKey",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"publicKey\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "publicKey"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"publicKey\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"publicKey\" bytea"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"publicKey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "publicKey"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.RoomInvite.RoomInvite_roomId_userId_key",
+    "label": "Add unique constraint on \"RoomInvite\" (roomId, userId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "RoomInvite_roomId_userId_key",
+        "table": "RoomInvite"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"RoomInvite_roomId_userId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RoomInvite_roomId_userId_key",
+          "public",
+          "\"public\".\"RoomInvite\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"RoomInvite_roomId_userId_key\"",
+        "sql": "ALTER TABLE \"public\".\"RoomInvite\" ADD CONSTRAINT \"RoomInvite_roomId_userId_key\" UNIQUE (\"roomId\", \"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"RoomInvite_roomId_userId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RoomInvite_roomId_userId_key",
+          "public",
+          "\"public\".\"RoomInvite\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Attachment.Attachment_messageId_idx_3cdded8d",
+    "label": "Create index \"Attachment_messageId_idx_3cdded8d\" on \"Attachment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Attachment_messageId_idx_3cdded8d",
+        "table": "Attachment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Attachment_messageId_idx_3cdded8d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Attachment_messageId_idx_3cdded8d\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Attachment_messageId_idx_3cdded8d\"",
+        "sql": "CREATE INDEX \"Attachment_messageId_idx_3cdded8d\" ON \"public\".\"Attachment\" (\"messageId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Attachment_messageId_idx_3cdded8d\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Attachment_messageId_idx_3cdded8d\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RoomConnector.RoomConnector_roomId_idx_fe51d647",
+    "label": "Create index \"RoomConnector_roomId_idx_fe51d647\" on \"RoomConnector\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RoomConnector_roomId_idx_fe51d647",
+        "table": "RoomConnector"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RoomConnector_roomId_idx_fe51d647\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RoomConnector_roomId_idx_fe51d647\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RoomConnector_roomId_idx_fe51d647\"",
+        "sql": "CREATE INDEX \"RoomConnector_roomId_idx_fe51d647\" ON \"public\".\"RoomConnector\" (\"roomId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RoomConnector_roomId_idx_fe51d647\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RoomConnector_roomId_idx_fe51d647\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RoomInvite.RoomInvite_roomId_idx_fe51d647",
+    "label": "Create index \"RoomInvite_roomId_idx_fe51d647\" on \"RoomInvite\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RoomInvite_roomId_idx_fe51d647",
+        "table": "RoomInvite"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RoomInvite_roomId_idx_fe51d647\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RoomInvite_roomId_idx_fe51d647\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RoomInvite_roomId_idx_fe51d647\"",
+        "sql": "CREATE INDEX \"RoomInvite_roomId_idx_fe51d647\" ON \"public\".\"RoomInvite\" (\"roomId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RoomInvite_roomId_idx_fe51d647\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RoomInvite_roomId_idx_fe51d647\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RoomInvite.RoomInvite_userId_idx_a489d58a",
+    "label": "Create index \"RoomInvite_userId_idx_a489d58a\" on \"RoomInvite\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RoomInvite_userId_idx_a489d58a",
+        "table": "RoomInvite"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RoomInvite_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RoomInvite_userId_idx_a489d58a\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RoomInvite_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"RoomInvite_userId_idx_a489d58a\" ON \"public\".\"RoomInvite\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RoomInvite_userId_idx_a489d58a\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RoomInvite_userId_idx_a489d58a\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.UserConnector.UserConnector_userId_idx_a489d58a",
+    "label": "Create index \"UserConnector_userId_idx_a489d58a\" on \"UserConnector\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "UserConnector_userId_idx_a489d58a",
+        "table": "UserConnector"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"UserConnector_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserConnector_userId_idx_a489d58a\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"UserConnector_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"UserConnector_userId_idx_a489d58a\" ON \"public\".\"UserConnector\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"UserConnector_userId_idx_a489d58a\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserConnector_userId_idx_a489d58a\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Attachment.Attachment_messageId_fkey",
+    "label": "Add foreign key \"Attachment_messageId_fkey\" on \"Attachment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Attachment_messageId_fkey",
+        "table": "Attachment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Attachment_messageId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Attachment_messageId_fkey",
+          "public",
+          "\"public\".\"Attachment\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Attachment_messageId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Attachment\"\nADD CONSTRAINT \"Attachment_messageId_fkey\"\nFOREIGN KEY (\"messageId\")\nREFERENCES \"public\".\"Message\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Attachment_messageId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Attachment_messageId_fkey",
+          "public",
+          "\"public\".\"Attachment\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.RoomConnector.RoomConnector_roomId_fkey",
+    "label": "Add foreign key \"RoomConnector_roomId_fkey\" on \"RoomConnector\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "RoomConnector_roomId_fkey",
+        "table": "RoomConnector"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"RoomConnector_roomId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RoomConnector_roomId_fkey",
+          "public",
+          "\"public\".\"RoomConnector\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"RoomConnector_roomId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"RoomConnector\"\nADD CONSTRAINT \"RoomConnector_roomId_fkey\"\nFOREIGN KEY (\"roomId\")\nREFERENCES \"public\".\"Room\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"RoomConnector_roomId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RoomConnector_roomId_fkey",
+          "public",
+          "\"public\".\"RoomConnector\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.RoomInvite.RoomInvite_roomId_fkey",
+    "label": "Add foreign key \"RoomInvite_roomId_fkey\" on \"RoomInvite\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "RoomInvite_roomId_fkey",
+        "table": "RoomInvite"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"RoomInvite_roomId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RoomInvite_roomId_fkey",
+          "public",
+          "\"public\".\"RoomInvite\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"RoomInvite_roomId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"RoomInvite\"\nADD CONSTRAINT \"RoomInvite_roomId_fkey\"\nFOREIGN KEY (\"roomId\")\nREFERENCES \"public\".\"Room\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"RoomInvite_roomId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RoomInvite_roomId_fkey",
+          "public",
+          "\"public\".\"RoomInvite\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.RoomInvite.RoomInvite_userId_fkey",
+    "label": "Add foreign key \"RoomInvite_userId_fkey\" on \"RoomInvite\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "RoomInvite_userId_fkey",
+        "table": "RoomInvite"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"RoomInvite_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RoomInvite_userId_fkey",
+          "public",
+          "\"public\".\"RoomInvite\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"RoomInvite_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"RoomInvite\"\nADD CONSTRAINT \"RoomInvite_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"RoomInvite_userId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RoomInvite_userId_fkey",
+          "public",
+          "\"public\".\"RoomInvite\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.UserConnector.UserConnector_userId_fkey",
+    "label": "Add foreign key \"UserConnector_userId_fkey\" on \"UserConnector\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "UserConnector_userId_fkey",
+        "table": "UserConnector"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"UserConnector_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserConnector_userId_fkey",
+          "public",
+          "\"public\".\"UserConnector\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"UserConnector_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"UserConnector\"\nADD CONSTRAINT \"UserConnector_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"UserConnector_userId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserConnector_userId_fkey",
+          "public",
+          "\"public\".\"UserConnector\""
+        ]
+      }
+    ]
+  }
+]

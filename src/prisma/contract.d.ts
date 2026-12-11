@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'a6fc3afcafabaaca0b7477911b0f95dce6bb8193347f9f012a174aaaec218175'>;
+  StorageHashBase<'975aa081dcc7145924765452fb6e7eb7d8a5e756dc6b8559c4cecfb85887cf8d'>;
 export type ExecutionHash =
-  ExecutionHashBase<'945bed37fd15f4e4f97c7b9545aaf454d31eb98f3b79fbe7206936bc91beb6f0'>;
+  ExecutionHashBase<'8b00e63c1cd1d7a4a766b5df9a38363d5fbb26174703d51356b7b3087919ae79'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -234,7 +234,17 @@ type DefaultLiteralValue<CodecId extends string, Encoded> = CodecId extends keyo
 
 export type FieldOutputTypes = {
   readonly public: {
+    readonly Attachment: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly fileId: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly keyEncrypted: CodecTypes['pg/bytea@1']['output'];
+      readonly messageId: CodecTypes['pg/uuid@1']['output'];
+      readonly metaEncrypted: CodecTypes['pg/bytea@1']['output'];
+    };
     readonly Membership: {
+      readonly avatarFileId: CodecTypes['pg/text@1']['output'] | null;
+      readonly avatarKeyEncrypted: CodecTypes['pg/bytea@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly id: CodecTypes['pg/uuid@1']['output'];
       readonly nameEncrypted: CodecTypes['pg/bytea@1']['output'];
@@ -260,6 +270,22 @@ export type FieldOutputTypes = {
       readonly ownerId: CodecTypes['pg/uuid@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
+    readonly RoomConnector: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly roomId: CodecTypes['pg/uuid@1']['output'];
+      readonly roomKeyEncrypted: CodecTypes['pg/bytea@1']['output'];
+      readonly secretEncrypted: CodecTypes['pg/bytea@1']['output'];
+      readonly usesLeft: CodecTypes['pg/int4@1']['output'] | null;
+      readonly verifierHash: CodecTypes['pg/text@1']['output'];
+    };
+    readonly RoomInvite: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly roomId: CodecTypes['pg/uuid@1']['output'];
+      readonly roomKeyEncrypted: CodecTypes['pg/bytea@1']['output'];
+      readonly userId: CodecTypes['pg/uuid@1']['output'];
+    };
     readonly Topic: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly id: CodecTypes['pg/uuid@1']['output'];
@@ -270,16 +296,36 @@ export type FieldOutputTypes = {
     readonly User: {
       readonly accountNumber: CodecTypes['pg/text@1']['output'];
       readonly authKeyHash: CodecTypes['pg/text@1']['output'];
+      readonly avatarFileId: CodecTypes['pg/text@1']['output'] | null;
+      readonly avatarKeyEncrypted: CodecTypes['pg/bytea@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly id: CodecTypes['pg/uuid@1']['output'];
       readonly nameEncrypted: CodecTypes['pg/bytea@1']['output'];
+      readonly privateKeyEncrypted: CodecTypes['pg/bytea@1']['output'] | null;
+      readonly publicKey: CodecTypes['pg/bytea@1']['output'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
+    readonly UserConnector: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly userId: CodecTypes['pg/uuid@1']['output'];
+      readonly usesLeft: CodecTypes['pg/int4@1']['output'] | null;
     };
   };
 };
 export type FieldInputTypes = {
   readonly public: {
+    readonly Attachment: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly fileId: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly keyEncrypted: CodecTypes['pg/bytea@1']['input'];
+      readonly messageId: CodecTypes['pg/uuid@1']['input'];
+      readonly metaEncrypted: CodecTypes['pg/bytea@1']['input'];
+    };
     readonly Membership: {
+      readonly avatarFileId: CodecTypes['pg/text@1']['input'] | null;
+      readonly avatarKeyEncrypted: CodecTypes['pg/bytea@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly id: CodecTypes['pg/uuid@1']['input'];
       readonly nameEncrypted: CodecTypes['pg/bytea@1']['input'];
@@ -305,6 +351,22 @@ export type FieldInputTypes = {
       readonly ownerId: CodecTypes['pg/uuid@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
+    readonly RoomConnector: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly roomId: CodecTypes['pg/uuid@1']['input'];
+      readonly roomKeyEncrypted: CodecTypes['pg/bytea@1']['input'];
+      readonly secretEncrypted: CodecTypes['pg/bytea@1']['input'];
+      readonly usesLeft: CodecTypes['pg/int4@1']['input'] | null;
+      readonly verifierHash: CodecTypes['pg/text@1']['input'];
+    };
+    readonly RoomInvite: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly roomId: CodecTypes['pg/uuid@1']['input'];
+      readonly roomKeyEncrypted: CodecTypes['pg/bytea@1']['input'];
+      readonly userId: CodecTypes['pg/uuid@1']['input'];
+    };
     readonly Topic: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly id: CodecTypes['pg/uuid@1']['input'];
@@ -315,16 +377,36 @@ export type FieldInputTypes = {
     readonly User: {
       readonly accountNumber: CodecTypes['pg/text@1']['input'];
       readonly authKeyHash: CodecTypes['pg/text@1']['input'];
+      readonly avatarFileId: CodecTypes['pg/text@1']['input'] | null;
+      readonly avatarKeyEncrypted: CodecTypes['pg/bytea@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly id: CodecTypes['pg/uuid@1']['input'];
       readonly nameEncrypted: CodecTypes['pg/bytea@1']['input'];
+      readonly privateKeyEncrypted: CodecTypes['pg/bytea@1']['input'] | null;
+      readonly publicKey: CodecTypes['pg/bytea@1']['input'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
+    readonly UserConnector: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly userId: CodecTypes['pg/uuid@1']['input'];
+      readonly usesLeft: CodecTypes['pg/int4@1']['input'] | null;
     };
   };
 };
 export type StorageColumnTypes = {
   readonly public: {
+    readonly Attachment: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly fileId: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly keyEncrypted: CodecTypes['pg/bytea@1']['output'];
+      readonly messageId: CodecTypes['pg/uuid@1']['output'];
+      readonly metaEncrypted: CodecTypes['pg/bytea@1']['output'];
+    };
     readonly Membership: {
+      readonly avatarFileId: CodecTypes['pg/text@1']['output'] | null;
+      readonly avatarKeyEncrypted: CodecTypes['pg/bytea@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly id: CodecTypes['pg/uuid@1']['output'];
       readonly nameEncrypted: CodecTypes['pg/bytea@1']['output'];
@@ -350,6 +432,22 @@ export type StorageColumnTypes = {
       readonly ownerId: CodecTypes['pg/uuid@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
+    readonly RoomConnector: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly roomId: CodecTypes['pg/uuid@1']['output'];
+      readonly roomKeyEncrypted: CodecTypes['pg/bytea@1']['output'];
+      readonly secretEncrypted: CodecTypes['pg/bytea@1']['output'];
+      readonly usesLeft: CodecTypes['pg/int4@1']['output'] | null;
+      readonly verifierHash: CodecTypes['pg/text@1']['output'];
+    };
+    readonly RoomInvite: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly roomId: CodecTypes['pg/uuid@1']['output'];
+      readonly roomKeyEncrypted: CodecTypes['pg/bytea@1']['output'];
+      readonly userId: CodecTypes['pg/uuid@1']['output'];
+    };
     readonly Topic: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly id: CodecTypes['pg/uuid@1']['output'];
@@ -360,16 +458,36 @@ export type StorageColumnTypes = {
     readonly User: {
       readonly accountNumber: CodecTypes['pg/text@1']['output'];
       readonly authKeyHash: CodecTypes['pg/text@1']['output'];
+      readonly avatarFileId: CodecTypes['pg/text@1']['output'] | null;
+      readonly avatarKeyEncrypted: CodecTypes['pg/bytea@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly id: CodecTypes['pg/uuid@1']['output'];
       readonly nameEncrypted: CodecTypes['pg/bytea@1']['output'];
+      readonly privateKeyEncrypted: CodecTypes['pg/bytea@1']['output'] | null;
+      readonly publicKey: CodecTypes['pg/bytea@1']['output'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
+    readonly UserConnector: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly userId: CodecTypes['pg/uuid@1']['output'];
+      readonly usesLeft: CodecTypes['pg/int4@1']['output'] | null;
     };
   };
 };
 export type StorageColumnInputTypes = {
   readonly public: {
+    readonly Attachment: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly fileId: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly keyEncrypted: CodecTypes['pg/bytea@1']['input'];
+      readonly messageId: CodecTypes['pg/uuid@1']['input'];
+      readonly metaEncrypted: CodecTypes['pg/bytea@1']['input'];
+    };
     readonly Membership: {
+      readonly avatarFileId: CodecTypes['pg/text@1']['input'] | null;
+      readonly avatarKeyEncrypted: CodecTypes['pg/bytea@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly id: CodecTypes['pg/uuid@1']['input'];
       readonly nameEncrypted: CodecTypes['pg/bytea@1']['input'];
@@ -395,6 +513,22 @@ export type StorageColumnInputTypes = {
       readonly ownerId: CodecTypes['pg/uuid@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
+    readonly RoomConnector: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly roomId: CodecTypes['pg/uuid@1']['input'];
+      readonly roomKeyEncrypted: CodecTypes['pg/bytea@1']['input'];
+      readonly secretEncrypted: CodecTypes['pg/bytea@1']['input'];
+      readonly usesLeft: CodecTypes['pg/int4@1']['input'] | null;
+      readonly verifierHash: CodecTypes['pg/text@1']['input'];
+    };
+    readonly RoomInvite: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly roomId: CodecTypes['pg/uuid@1']['input'];
+      readonly roomKeyEncrypted: CodecTypes['pg/bytea@1']['input'];
+      readonly userId: CodecTypes['pg/uuid@1']['input'];
+    };
     readonly Topic: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly id: CodecTypes['pg/uuid@1']['input'];
@@ -405,16 +539,38 @@ export type StorageColumnInputTypes = {
     readonly User: {
       readonly accountNumber: CodecTypes['pg/text@1']['input'];
       readonly authKeyHash: CodecTypes['pg/text@1']['input'];
+      readonly avatarFileId: CodecTypes['pg/text@1']['input'] | null;
+      readonly avatarKeyEncrypted: CodecTypes['pg/bytea@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly id: CodecTypes['pg/uuid@1']['input'];
       readonly nameEncrypted: CodecTypes['pg/bytea@1']['input'];
+      readonly privateKeyEncrypted: CodecTypes['pg/bytea@1']['input'] | null;
+      readonly publicKey: CodecTypes['pg/bytea@1']['input'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
+    readonly UserConnector: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly userId: CodecTypes['pg/uuid@1']['input'];
+      readonly usesLeft: CodecTypes['pg/int4@1']['input'] | null;
     };
   };
 };
 
 export namespace Models {
+  export type public_Attachment = {
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    fileId: CodecTypes['pg/text@1']['output'];
+    id: CodecTypes['pg/uuid@1']['output'];
+    keyEncrypted: CodecTypes['pg/bytea@1']['output'];
+    messageId: CodecTypes['pg/uuid@1']['output'];
+    metaEncrypted: CodecTypes['pg/bytea@1']['output'];
+    message: public_Message;
+    readonly [RelationKeys]?: 'message';
+  };
   export type public_Membership = {
+    avatarFileId: CodecTypes['pg/text@1']['output'] | null;
+    avatarKeyEncrypted: CodecTypes['pg/bytea@1']['output'] | null;
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     id: CodecTypes['pg/uuid@1']['output'];
     nameEncrypted: CodecTypes['pg/bytea@1']['output'];
@@ -436,11 +592,12 @@ export namespace Models {
     replyToId: CodecTypes['pg/uuid@1']['output'] | null;
     topicId: CodecTypes['pg/uuid@1']['output'];
     updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    attachments: public_Attachment[];
     author: public_Membership | null;
     replies: public_Message[];
     replyTo: public_Message | null;
     topic: public_Topic;
-    readonly [RelationKeys]?: 'author' | 'replies' | 'replyTo' | 'topic';
+    readonly [RelationKeys]?: 'attachments' | 'author' | 'replies' | 'replyTo' | 'topic';
   };
   export type public_Room = {
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -448,10 +605,33 @@ export namespace Models {
     nameEncrypted: CodecTypes['pg/bytea@1']['output'];
     ownerId: CodecTypes['pg/uuid@1']['output'];
     updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    connectors: public_RoomConnector[];
+    invites: public_RoomInvite[];
     memberships: public_Membership[];
     owner: public_User;
     topics: public_Topic[];
-    readonly [RelationKeys]?: 'memberships' | 'owner' | 'topics';
+    readonly [RelationKeys]?: 'connectors' | 'invites' | 'memberships' | 'owner' | 'topics';
+  };
+  export type public_RoomConnector = {
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    id: CodecTypes['pg/uuid@1']['output'];
+    roomId: CodecTypes['pg/uuid@1']['output'];
+    roomKeyEncrypted: CodecTypes['pg/bytea@1']['output'];
+    secretEncrypted: CodecTypes['pg/bytea@1']['output'];
+    usesLeft: CodecTypes['pg/int4@1']['output'] | null;
+    verifierHash: CodecTypes['pg/text@1']['output'];
+    room: public_Room;
+    readonly [RelationKeys]?: 'room';
+  };
+  export type public_RoomInvite = {
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    id: CodecTypes['pg/uuid@1']['output'];
+    roomId: CodecTypes['pg/uuid@1']['output'];
+    roomKeyEncrypted: CodecTypes['pg/bytea@1']['output'];
+    userId: CodecTypes['pg/uuid@1']['output'];
+    room: public_Room;
+    user: public_User;
+    readonly [RelationKeys]?: 'room' | 'user';
   };
   export type public_Topic = {
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -466,23 +646,41 @@ export namespace Models {
   export type public_User = {
     accountNumber: CodecTypes['pg/text@1']['output'];
     authKeyHash: CodecTypes['pg/text@1']['output'];
+    avatarFileId: CodecTypes['pg/text@1']['output'] | null;
+    avatarKeyEncrypted: CodecTypes['pg/bytea@1']['output'] | null;
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     id: CodecTypes['pg/uuid@1']['output'];
     nameEncrypted: CodecTypes['pg/bytea@1']['output'];
+    privateKeyEncrypted: CodecTypes['pg/bytea@1']['output'] | null;
+    publicKey: CodecTypes['pg/bytea@1']['output'] | null;
     updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    connectors: public_UserConnector[];
+    invites: public_RoomInvite[];
     memberships: public_Membership[];
     ownedRooms: public_Room[];
-    readonly [RelationKeys]?: 'memberships' | 'ownedRooms';
+    readonly [RelationKeys]?: 'connectors' | 'invites' | 'memberships' | 'ownedRooms';
+  };
+  export type public_UserConnector = {
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    id: CodecTypes['pg/uuid@1']['output'];
+    userId: CodecTypes['pg/uuid@1']['output'];
+    usesLeft: CodecTypes['pg/int4@1']['output'] | null;
+    user: public_User;
+    readonly [RelationKeys]?: 'user';
   };
 }
 
 export declare const models: {
   public: {
+    Attachment: Models.public_Attachment;
     Membership: Models.public_Membership;
     Message: Models.public_Message;
     Room: Models.public_Room;
+    RoomConnector: Models.public_RoomConnector;
+    RoomInvite: Models.public_RoomInvite;
     Topic: Models.public_Topic;
     User: Models.public_User;
+    UserConnector: Models.public_UserConnector;
   };
 };
 
@@ -504,8 +702,85 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly Attachment: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly fileId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly keyEncrypted: {
+                  readonly dataType: 'pg/bytea';
+                  readonly codecId: 'pg/bytea@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly messageId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly metaEncrypted: {
+                  readonly dataType: 'pg/bytea';
+                  readonly codecId: 'pg/bytea@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Attachment_messageId_idx_3cdded8d';
+                  readonly prefix: 'Attachment_messageId_idx';
+                  readonly columns: readonly ['messageId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Attachment';
+                    readonly columns: readonly ['messageId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Message';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly Membership: {
               columns: {
+                readonly avatarFileId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly avatarKeyEncrypted: {
+                  readonly dataType: 'pg/bytea';
+                  readonly codecId: 'pg/bytea@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly createdAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-temporal@1';
@@ -769,6 +1044,154 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly RoomConnector: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly roomId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly roomKeyEncrypted: {
+                  readonly dataType: 'pg/bytea';
+                  readonly codecId: 'pg/bytea@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly secretEncrypted: {
+                  readonly dataType: 'pg/bytea';
+                  readonly codecId: 'pg/bytea@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly usesLeft: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly verifierHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'RoomConnector_roomId_idx_fe51d647';
+                  readonly prefix: 'RoomConnector_roomId_idx';
+                  readonly columns: readonly ['roomId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'RoomConnector';
+                    readonly columns: readonly ['roomId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Room';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly RoomInvite: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly roomId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly roomKeyEncrypted: {
+                  readonly dataType: 'pg/bytea';
+                  readonly codecId: 'pg/bytea@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['roomId', 'userId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'RoomInvite_roomId_idx_fe51d647';
+                  readonly prefix: 'RoomInvite_roomId_idx';
+                  readonly columns: readonly ['roomId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'RoomInvite_userId_idx_a489d58a';
+                  readonly prefix: 'RoomInvite_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'RoomInvite';
+                    readonly columns: readonly ['roomId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Room';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'RoomInvite';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly Topic: {
               columns: {
                 readonly createdAt: {
@@ -842,6 +1265,18 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly avatarFileId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly avatarKeyEncrypted: {
+                  readonly dataType: 'pg/bytea';
+                  readonly codecId: 'pg/bytea@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly createdAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-temporal@1';
@@ -861,6 +1296,18 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly privateKeyEncrypted: {
+                  readonly dataType: 'pg/bytea';
+                  readonly codecId: 'pg/bytea@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly publicKey: {
+                  readonly dataType: 'pg/bytea';
+                  readonly codecId: 'pg/bytea@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly updatedAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-string@1';
@@ -873,6 +1320,59 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly UserConnector: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly usesLeft: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'UserConnector_userId_idx_a489d58a';
+                  readonly prefix: 'UserConnector_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'UserConnector';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
           };
         };
       };
@@ -884,21 +1384,102 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly Attachment: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'Attachment';
+    };
     readonly Membership: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Membership';
     };
     readonly Message: { readonly namespace: 'public' & NamespaceId; readonly model: 'Message' };
     readonly Room: { readonly namespace: 'public' & NamespaceId; readonly model: 'Room' };
+    readonly RoomConnector: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'RoomConnector';
+    };
+    readonly RoomInvite: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'RoomInvite';
+    };
     readonly Topic: { readonly namespace: 'public' & NamespaceId; readonly model: 'Topic' };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+    readonly UserConnector: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'UserConnector';
+    };
   };
   readonly domain: {
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly Attachment: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly fileId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly keyEncrypted: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bytea@1' };
+              };
+              readonly messageId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly metaEncrypted: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bytea@1' };
+              };
+            };
+            readonly relations: {
+              readonly message: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Message';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['messageId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Attachment';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly fileId: { readonly column: 'fileId' };
+                readonly id: { readonly column: 'id' };
+                readonly keyEncrypted: { readonly column: 'keyEncrypted' };
+                readonly messageId: { readonly column: 'messageId' };
+                readonly metaEncrypted: { readonly column: 'metaEncrypted' };
+              };
+            };
+          };
           readonly Membership: {
             readonly fields: {
+              readonly avatarFileId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly avatarKeyEncrypted: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bytea@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -969,6 +1550,8 @@ type ContractBase = Omit<
               readonly table: 'Membership';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly avatarFileId: { readonly column: 'avatarFileId' };
+                readonly avatarKeyEncrypted: { readonly column: 'avatarKeyEncrypted' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
                 readonly nameEncrypted: { readonly column: 'nameEncrypted' };
@@ -1021,6 +1604,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly attachments: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Attachment';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['messageId'];
+                };
+              };
               readonly author: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1114,6 +1708,28 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly connectors: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'RoomConnector';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['roomId'];
+                };
+              };
+              readonly invites: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'RoomInvite';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['roomId'];
+                };
+              };
               readonly memberships: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1155,6 +1771,123 @@ type ContractBase = Omit<
                 readonly nameEncrypted: { readonly column: 'nameEncrypted' };
                 readonly ownerId: { readonly column: 'ownerId' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly RoomConnector: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly roomId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly roomKeyEncrypted: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bytea@1' };
+              };
+              readonly secretEncrypted: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bytea@1' };
+              };
+              readonly usesLeft: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly verifierHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly room: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Room' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['roomId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'RoomConnector';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly roomId: { readonly column: 'roomId' };
+                readonly roomKeyEncrypted: { readonly column: 'roomKeyEncrypted' };
+                readonly secretEncrypted: { readonly column: 'secretEncrypted' };
+                readonly usesLeft: { readonly column: 'usesLeft' };
+                readonly verifierHash: { readonly column: 'verifierHash' };
+              };
+            };
+          };
+          readonly RoomInvite: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly roomId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly roomKeyEncrypted: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bytea@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly room: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Room' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['roomId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'RoomInvite';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly roomId: { readonly column: 'roomId' };
+                readonly roomKeyEncrypted: { readonly column: 'roomKeyEncrypted' };
+                readonly userId: { readonly column: 'userId' };
               };
             };
           };
@@ -1231,6 +1964,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly avatarFileId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly avatarKeyEncrypted: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bytea@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -1246,6 +1987,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bytea@1' };
               };
+              readonly privateKeyEncrypted: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bytea@1' };
+              };
+              readonly publicKey: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bytea@1' };
+              };
               readonly updatedAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -1255,6 +2004,28 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly connectors: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'UserConnector';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly invites: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'RoomInvite';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly memberships: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1281,10 +2052,58 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly accountNumber: { readonly column: 'accountNumber' };
                 readonly authKeyHash: { readonly column: 'authKeyHash' };
+                readonly avatarFileId: { readonly column: 'avatarFileId' };
+                readonly avatarKeyEncrypted: { readonly column: 'avatarKeyEncrypted' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
                 readonly nameEncrypted: { readonly column: 'nameEncrypted' };
+                readonly privateKeyEncrypted: { readonly column: 'privateKeyEncrypted' };
+                readonly publicKey: { readonly column: 'publicKey' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly UserConnector: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly usesLeft: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'UserConnector';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly userId: { readonly column: 'userId' };
+                readonly usesLeft: { readonly column: 'usesLeft' };
               };
             };
           };
@@ -1327,6 +2146,14 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
+            readonly entry: 'Attachment';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
             readonly entry: 'Membership';
             readonly field: 'id';
             readonly namespace: 'public';
@@ -1378,6 +2205,22 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
+            readonly entry: 'RoomConnector';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'RoomInvite';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
             readonly entry: 'Topic';
             readonly field: 'id';
             readonly namespace: 'public';
@@ -1406,6 +2249,14 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'User';
             readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'UserConnector';
+            readonly field: 'id';
             readonly namespace: 'public';
           };
         },
