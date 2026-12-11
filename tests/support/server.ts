@@ -96,4 +96,6 @@ children.push(
 	})
 );
 
+// Children too, so stop-server.sh can stop them even if this process cannot
+await writeFile(pidFile, [process.pid, ...children.map((child) => child.pid)].join("\n"));
 console.log(`test environment ready on http://127.0.0.1:${APP_PORT}`);
