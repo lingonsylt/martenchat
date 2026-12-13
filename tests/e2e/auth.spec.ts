@@ -33,6 +33,13 @@ test('shows errors for invalid sign in and registration', async ({ page }) => {
 	await expect(page.getByRole('alert')).toHaveText('The passphrases do not match');
 });
 
+test('account number input takes 16 digits only, shown in groups of 4', async ({ page }) => {
+	await page.goto('/auth');
+	const input = page.getByLabel('Account number');
+	await input.pressSequentially('12a34-5678 9012345678999');
+	await expect(input).toHaveValue('1234 5678 9012 3456');
+});
+
 test('redirects to sign in without a session', async ({ page }) => {
 	await page.goto('/account');
 	await expect(page).toHaveURL(/\/auth$/);

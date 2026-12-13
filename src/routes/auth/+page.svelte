@@ -9,12 +9,12 @@
 	import { errorMessage } from '#lib/client/toast.svelte.ts';
 	import { trimToLimit } from '#lib/limits.ts';
 	import LimitedInput from '#lib/components/LimitedInput.svelte';
+	import NumericInput from '#lib/components/NumericInput.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { CircleAlert } from '@lucide/svelte';
 	import { login, register } from '../api/auth.remote';
 
-	const ZEROS = '0000 0000 0000 0000';
 	const MIN_PASSPHRASE_LENGTH = 8;
 
 	let mode = $state<'login' | 'register'>('login');
@@ -30,7 +30,7 @@
 	const handleLogin = async () => {
 		const baseKey = await passphraseToKey(passphrase);
 		const authKey = await deriveAuthKey(baseKey);
-		const { ok } = await login({ accountNumber: accountNumber.replace(/\D/g, ''), authKey });
+		const { ok } = await login({ accountNumber, authKey });
 		if (!ok) throw new Error('Sign in failed');
 
 		setMasterKey(await deriveMasterKey(baseKey));
@@ -104,14 +104,13 @@
 				{:else}
 					<label class="flex flex-col gap-1 text-sm">
 						Account number
-						<input
-							inputmode="numeric"
+						<NumericInput
+							length={16}
+							segments={4}
 							autocomplete="username"
-							maxlength={19}
-							placeholder={ZEROS}
 							required
 							class="font-mono"
-							bind:value={accountNumber}
+							bind:input={accountNumber}
 						/>
 					</label>
 				{/if}
