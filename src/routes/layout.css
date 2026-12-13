@@ -3,6 +3,8 @@
 
 /* Black theme: pure black background, white text, grey section borders and colored accents */
 @theme {
+	--font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 	--color-accent: var(--color-cyan-400);
 	--color-accent-strong: var(--color-cyan-300);
 	--color-success: var(--color-emerald-400);
