@@ -13,20 +13,20 @@
 
 {#if modal.component}
 	<div
-		class="fixed inset-0 z-40 flex items-center justify-center bg-black/80 p-4"
+		class="fixed inset-0 z-40 flex items-center justify-center bg-overlay p-4 backdrop-blur-[2px]"
 		onclick={(e) => {
 			if (modal.closable && e.target === e.currentTarget) closeModal();
 		}}
 		role="presentation"
 	>
 		<div
-			class="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-lg border border-neutral-500 bg-black p-6"
+			class="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-line bg-panel p-6 shadow-[var(--shadow)]"
 			role="dialog"
 			aria-modal="true"
 			tabindex="-1"
 		>
 			{#if modal.closable}
-				<button class="btn-icon absolute top-3 right-3" aria-label="Close" onclick={closeModal}>
+				<button class="btn-icon absolute top-4 right-4" aria-label="Close" onclick={closeModal}>
 					<X class="size-5" />
 				</button>
 			{/if}

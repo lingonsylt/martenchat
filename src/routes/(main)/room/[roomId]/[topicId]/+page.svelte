@@ -7,7 +7,10 @@
 	import TypingIndicator from '#lib/components/TypingIndicator.svelte';
 	import Cryptext from '#lib/components/Cryptext.svelte';
 	import type { Message as MessageData, Messages } from '#lib/types.ts';
-	import { ChevronLeft, MessageSquare, Users } from '@lucide/svelte';
+	import { ChevronLeft } from '@lucide/svelte';
+	import Avatar from '#lib/components/Avatar.svelte';
+	import { isMembersOpen, toggleMembers } from '#lib/client/ui.svelte.ts';
+	import { MediaQuery } from 'svelte/reactivity';
 	import { openModal } from '#lib/client/modal.svelte.ts';
 	import Members from '#lib/components/modals/Members.svelte';
 	import { resolve } from '$app/paths';
@@ -30,6 +33,16 @@
 	const topic = $derived(room.topics.find((t) => t.id === params.topicId));
 	const latest = $derived(await getTopicMessages({ topicId: params.topicId }));
 	const key = $derived(getRoomKey(params.roomId));
+
+	// Wide screens show members next to the topic, smaller ones in a dialog
+	const wide = new MediaQuery('min-width: 1024px');
+	const membersShown = $derived(wide.current && isMembersOpen());
+	const onMembers = () => (wide.current ? toggleMembers() : openModal(Members, { roomId: params.roomId }));
+	const firstMembers = $derived(room.memberships.slice(0, 3));
+	const avatarOf = (member: (typeof room.memberships)[number]) =>
+		member.avatarFileId && member.avatarKeyEncrypted
+			? { fileId: member.avatarFileId, keyEncrypted: member.avatarKeyEncrypted as Uint8Array<ArrayBuffer> }
+			: null;
 
 	// Older pages, loaded on demand (newest first, like the query results)
 	let older = $state<Messages>([]);
@@ -162,7 +175,7 @@
 </script>
 
 <div class="flex min-w-0 flex-1 flex-col">
-	<header class="flex items-center gap-2 border-b border-line px-4 py-3">
+	<header class="flex items-center gap-2 border-b border-line px-4 py-3 md:px-6">
 		<a
 			href={resolve('/(main)/room/[roomId]', { roomId: params.roomId })}
 			class="btn-icon -ml-2 md:hidden"
@@ -170,33 +183,45 @@
 		>
 			<ChevronLeft class="size-5" />
 		</a>
-		<MessageSquare class="size-4 text-accent" />
-		<h2 class="truncate font-semibold" data-testid="topic-name">
-			{#if topic}<Cryptext encr={topic.nameEncrypted} {key} kind="name" />{/if}
+		<h2 class="min-w-0 truncate text-base font-semibold">
+			<span class="font-normal text-faint" aria-hidden="true">#</span>
+			<span data-testid="topic-name">{#if topic}<Cryptext encr={topic.nameEncrypted} {key} kind="name" />{/if}</span>
 		</h2>
 		<button
-			class="btn-icon ml-auto lg:hidden"
-			aria-label="Show members"
-			title="Members"
-			onclick={() => openModal(Members, { roomId: params.roomId })}
+			class="ml-auto flex items-center rounded-full p-0.5 transition-opacity hover:opacity-80"
+			aria-label={membersShown ? 'Hide members' : 'Show members'}
+			title={membersShown ? 'Hide members' : 'Show members'}
+			aria-pressed={wide.current ? membersShown : undefined}
+			onclick={onMembers}
 		>
-			<Users class="size-4" />
+			{#each firstMembers as member, index (member.id)}
+				<span class={['rounded-full ring-2 ring-panel', index > 0 && '-ml-2']}>
+					<Avatar avatar={avatarOf(member)} wrappingKey={key} nameEncrypted={member.nameEncrypted} size="sm" />
+				</span>
+			{/each}
+			{#if room.memberships.length > firstMembers.length}
+				<span
+					class="-ml-2 flex size-6 items-center justify-center rounded-full bg-active text-[10px] text-muted ring-2 ring-panel"
+				>
+					+{room.memberships.length - firstMembers.length}
+				</span>
+			{/if}
 		</button>
 	</header>
 
-	<div class="min-h-0 flex-1 overflow-y-auto py-2" bind:this={list} onscroll={onScroll} data-testid="message-list">
+	<div class="min-h-0 flex-1 overflow-y-auto py-3" bind:this={list} onscroll={onScroll} data-testid="message-list">
 		{#if latest.length >= MESSAGE_PAGE_SIZE && hasMoreOlder}
 			<div class="flex justify-center py-2">
 				<button class="btn text-xs" onclick={loadOlder} disabled={loadingOlder}>Load older messages</button>
 			</div>
 		{/if}
 		{#if messages.length === 0}
-			<p class="px-4 py-8 text-center text-sm text-muted">No messages yet. Say hi!</p>
+			<p class="px-4 py-12 text-center text-sm text-muted">No messages yet. Say hi!</p>
 		{/if}
 		{#if mounted}
 			{#each messages as message, index (message.id)}
 				{#if index === 0 || dayOf(messages[index - 1]) !== dayOf(message)}
-					<div class="flex items-center gap-3 px-4 py-2 text-xs text-muted" role="separator">
+					<div class="flex items-center gap-3 px-4 py-3 text-xs text-muted md:px-6" role="separator">
 						<span class="h-px flex-1 bg-line"></span>{dayLabel(message)}<span class="h-px flex-1 bg-line"></span>
 					</div>
 				{/if}

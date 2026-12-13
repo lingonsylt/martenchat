@@ -45,7 +45,7 @@
 		{id}
 		role="tooltip"
 		hidden={!position}
-		class="fixed z-50 rounded border border-line bg-neutral-950 px-3 py-2 text-sm text-neutral-200 shadow-lg"
+		class="fixed z-50 rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm leading-relaxed text-fg2 shadow-[var(--shadow)]"
 		style:width="{width}px"
 		style:max-width="calc(100vw - 16px)"
 		style:top="{position?.top ?? 0}px"

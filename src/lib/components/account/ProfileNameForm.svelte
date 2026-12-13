@@ -37,9 +37,9 @@
 </script>
 
 <form class="flex max-w-md items-end gap-2" onsubmit={saveName}>
-	<label class="flex flex-1 flex-col gap-1 text-sm">
+	<label class="flex min-w-0 flex-1 flex-col gap-1.5 text-sm font-medium">
 		Name
-		<LimitedInput bind:input={name} kind="name" required />
+		<LimitedInput bind:input={name} kind="name" required class="w-full font-normal" />
 	</label>
-	<button class="btn btn-accent" disabled={busy}>Save</button>
+	<button class="btn btn-accent h-[42px] px-4" disabled={busy}>Save</button>
 </form>

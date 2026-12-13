@@ -12,7 +12,7 @@
 	import NumericInput from '#lib/components/NumericInput.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { CircleAlert } from '@lucide/svelte';
+	import { CircleAlert, Lock } from '@lucide/svelte';
 	import { login, register } from '../api/auth.remote';
 
 	const MIN_PASSPHRASE_LENGTH = 8;
@@ -77,69 +77,76 @@
 
 <svelte:head><title>Sign in · mårtenchat</title></svelte:head>
 
-<div class="flex min-h-dvh items-center justify-center p-4">
-	<div class="w-full max-w-sm">
-		<p class="mb-6 text-center text-3xl font-bold">mårten<span class="text-accent">chat</span></p>
-		<div class="rounded-lg border border-neutral-500">
-			<div class="grid grid-cols-2 border-b border-neutral-500 text-sm" role="tablist">
-				<button
-					role="tab"
-					aria-selected={mode === 'login'}
-					class={['py-2', mode === 'login' ? 'text-accent' : 'text-muted hover:text-white']}
-					onclick={() => switchMode('login')}>Sign in</button
-				>
-				<button
-					role="tab"
-					aria-selected={mode === 'register'}
-					class={['border-l border-neutral-500 py-2', mode === 'register' ? 'text-accent' : 'text-muted hover:text-white']}
-					onclick={() => switchMode('register')}>Create account</button
-				>
-			</div>
-			<form onsubmit={handleSubmit} class="flex flex-col gap-4 p-6">
-				{#if mode === 'register'}
-					<label class="flex flex-col gap-1 text-sm">
-						Name
-						<LimitedInput bind:input={name} kind="name" required autocomplete="off" />
-					</label>
-				{:else}
-					<label class="flex flex-col gap-1 text-sm">
-						Account number
-						<NumericInput
-							length={16}
-							segments={4}
-							autocomplete="username"
-							required
-							class="font-mono"
-							bind:input={accountNumber}
-						/>
-					</label>
-				{/if}
-				<label class="flex flex-col gap-1 text-sm">
-					Passphrase
-					<input
-						type="password"
+<div class="flex min-h-dvh flex-col items-center justify-center gap-6 bg-rail p-4">
+	<p class="flex items-center gap-2.5 text-[22px] font-semibold tracking-tight">
+		<span class="flex size-9 items-center justify-center rounded-xl bg-accent text-lg font-bold text-on-accent" aria-hidden="true"
+			>m</span
+		>
+		mårtenchat
+	</p>
+	<div class="w-full max-w-sm rounded-2xl border border-line bg-card p-2">
+		<div class="grid grid-cols-2 gap-1 rounded-xl bg-rail p-1 text-sm" role="tablist">
+			<button
+				role="tab"
+				aria-selected={mode === 'login'}
+				class={['rounded-lg py-2 transition-colors', mode === 'login' ? 'bg-card font-medium shadow-sm' : 'text-muted hover:text-fg']}
+				onclick={() => switchMode('login')}>Sign in</button
+			>
+			<button
+				role="tab"
+				aria-selected={mode === 'register'}
+				class={['rounded-lg py-2 transition-colors', mode === 'register' ? 'bg-card font-medium shadow-sm' : 'text-muted hover:text-fg']}
+				onclick={() => switchMode('register')}>Create account</button
+			>
+		</div>
+		<form onsubmit={handleSubmit} class="flex flex-col gap-4 px-4 pt-5 pb-4">
+			{#if mode === 'register'}
+				<label class="flex flex-col gap-1.5 text-sm font-medium">
+					Name
+					<LimitedInput bind:input={name} kind="name" required autocomplete="off" class="h-11 font-normal" />
+				</label>
+			{:else}
+				<label class="flex flex-col gap-1.5 text-sm font-medium">
+					Account number
+					<NumericInput
+						length={16}
+						segments={4}
+						autocomplete="username"
 						required
-						autocomplete={mode === 'register' ? 'new-password' : 'current-password'}
-						bind:value={passphrase}
+						class="h-11 font-mono text-[15px] font-normal tracking-wider"
+						bind:input={accountNumber}
 					/>
 				</label>
-				{#if mode === 'register'}
-					<label class="flex flex-col gap-1 text-sm">
-						Repeat passphrase
-						<input type="password" required autocomplete="new-password" bind:value={passphraseRepeat} />
-					</label>
-					<p class="text-xs text-muted">Your passphrase cannot be recovered if you forget it.</p>
-				{/if}
-				{#if error}
-					<p class="flex items-start gap-2 text-sm text-danger" role="alert">
-						<CircleAlert class="mt-0.5 size-4 shrink-0" />
-						{error}
-					</p>
-				{/if}
-				<button type="submit" class="btn btn-accent" disabled={submitting}>
-					{#if submitting}Working…{:else if mode === 'register'}Create account{:else}Enter mårten{/if}
-				</button>
-			</form>
-		</div>
+			{/if}
+			<label class="flex flex-col gap-1.5 text-sm font-medium">
+				Passphrase
+				<input
+					type="password"
+					required
+					class="h-11 font-normal"
+					autocomplete={mode === 'register' ? 'new-password' : 'current-password'}
+					bind:value={passphrase}
+				/>
+			</label>
+			{#if mode === 'register'}
+				<label class="flex flex-col gap-1.5 text-sm font-medium">
+					Repeat passphrase
+					<input type="password" required class="h-11 font-normal" autocomplete="new-password" bind:value={passphraseRepeat} />
+				</label>
+				<p class="text-xs text-muted">Your passphrase cannot be recovered if you forget it.</p>
+			{/if}
+			{#if error}
+				<p class="flex items-start gap-2 rounded-lg bg-danger-bg px-3 py-2 text-sm text-danger" role="alert">
+					<CircleAlert class="mt-0.5 size-4 shrink-0" />
+					{error}
+				</p>
+			{/if}
+			<button type="submit" class="btn btn-accent h-11 text-[15px]" disabled={submitting}>
+				{#if submitting}Working…{:else if mode === 'register'}Create account{:else}Enter mårtenchat{/if}
+			</button>
+		</form>
 	</div>
+	<p class="flex items-center gap-1.5 text-xs text-muted">
+		<Lock class="size-3 text-accent" /> Your passphrase never leaves this device
+	</p>
 </div>

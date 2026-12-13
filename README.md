@@ -25,7 +25,10 @@ stores ciphertext.
 - **Account page.** Profile, invites, user connectors, notification settings, sessions (sign out one,
   this or all) and account deletion.
 - **Room management.** Owners can rename rooms and topics, remove members and transfer ownership.
-- **Small screens.** The sidebar becomes a drawer, and rooms show either their topics or a topic.
+- **Layout.** A rail of rooms on the left, the room's topics next to it, the open topic on an inset
+  panel and a members panel that can be hidden. On small screens rooms show either their topics or
+  a topic, which then takes the whole screen.
+- **Dark and light themes**, switched with the sun/moon button in the rail and remembered per browser.
 
 ## Encryption
 

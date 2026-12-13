@@ -21,23 +21,27 @@
 {#await meta then { name, type, size }}
 	{#if isImage(type)}
 		{#await loadFileUrl(ref, roomKey, type)}
-			<div class="flex h-32 w-48 items-center justify-center rounded border border-line text-xs text-muted">
+			<div class="flex h-32 w-48 items-center justify-center rounded-xl bg-card text-xs text-muted">
 				Decrypting…
 			</div>
 		{:then url}
 			<!-- Object URL of the decrypted file -->
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 			<a href={url} target="_blank" rel="noopener" class="block w-fit">
-				<img src={url} alt={name} class="max-h-72 max-w-full rounded border border-line" />
+				<img src={url} alt={name} class="max-h-72 max-w-full rounded-xl" />
 			</a>
 		{:catch}
 			<span class="text-xs text-danger">Could not load {name}</span>
 		{/await}
 	{:else}
-		<div class="flex w-fit max-w-full items-center gap-2 rounded border border-line px-3 py-2 text-sm">
-			<FileText class="size-4 shrink-0 text-accent" />
-			<span class="truncate">{name}</span>
-			<span class="shrink-0 text-xs text-muted">{formatSize(size)}</span>
+		<div class="mt-1 flex w-72 max-w-full items-center gap-3 rounded-xl bg-card px-3 py-2.5">
+			<span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-active text-accent" aria-hidden="true">
+				<FileText class="size-4" />
+			</span>
+			<span class="flex min-w-0 flex-1 flex-col leading-tight">
+				<span class="truncate text-sm">{name}</span>
+				<span class="text-xs text-muted">{formatSize(size)}</span>
+			</span>
 			{#await loadFileUrl(ref, roomKey, type || undefined)}
 				<span class="text-xs text-muted">…</span>
 			{:then url}

@@ -11,10 +11,8 @@
 			role={toast.kind === 'error' ? 'alert' : 'status'}
 			data-testid="toast-{toast.kind}"
 			class={[
-				'flex items-start gap-2 rounded border bg-black px-3 py-2 text-sm shadow-lg',
-				toast.kind === 'error' && 'border-danger',
-				toast.kind === 'success' && 'border-success',
-				toast.kind === 'info' && 'border-accent'
+				'flex items-start gap-2.5 rounded-xl border border-line bg-card px-3.5 py-3 text-sm shadow-[var(--shadow)]',
+				toast.kind === 'error' && 'border-danger/50'
 			]}
 		>
 			{#if toast.kind === 'error'}

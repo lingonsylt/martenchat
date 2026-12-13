@@ -3,6 +3,7 @@ import {
 	createTopic,
 	expect,
 	expectErrorToast,
+	openRoomMenu,
 	register,
 	sendMessage,
 	test
@@ -57,7 +58,8 @@ test('shows errors from failing commands as toasts', async ({ page }) => {
 	await register(page);
 
 	// Client-side validation error
-	await page.getByRole('button', { name: 'Join room' }).click();
+	await openRoomMenu(page);
+	await page.getByRole('menuitem', { name: 'Join room' }).click();
 	await page.getByRole('dialog').getByLabel('Room connector code').fill('not a code');
 	await page.getByRole('dialog').getByRole('button', { name: 'Continue' }).click();
 	await expectErrorToast(page, 'This is not a valid room connector code');

@@ -174,22 +174,22 @@
 
 {#if open}
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-	<div class="fixed inset-0 z-40 flex items-start justify-center bg-black/70 pt-[12vh]" onclick={hide}>
+	<div class="fixed inset-0 z-40 flex items-start justify-center bg-overlay pt-[12vh] backdrop-blur-[2px]" onclick={hide}>
 		<div
-			class="flex max-h-[70vh] w-[36rem] max-w-[calc(100vw-2rem)] flex-col rounded border border-neutral-500 bg-black shadow-2xl"
+			class="flex max-h-[70vh] w-[36rem] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-line bg-panel shadow-[var(--shadow)]"
 			role="dialog"
 			aria-modal="true"
 			aria-label="Search"
 			tabindex="-1"
 			onclick={(e) => e.stopPropagation()}
 		>
-			<div class="flex items-center gap-2 border-b border-line px-3">
-				<Search class="size-4 shrink-0 text-accent" />
+			<div class="flex items-center gap-2.5 border-b border-line px-4">
+				<Search class="size-4 shrink-0 text-muted" />
 				<input
 					bind:this={input}
 					bind:value={query}
 					onkeydown={onInputKeydown}
-					class="w-full border-0 bg-transparent px-0 py-3 outline-none focus:ring-0"
+					class="w-full border-0 bg-transparent px-0 py-3.5 outline-none focus:ring-0"
 					placeholder="Search rooms, topics, messages and actions"
 					aria-label="Search"
 					role="combobox"
@@ -197,23 +197,23 @@
 					aria-controls="search-results"
 					aria-activedescendant={results.length ? `search-result-${selected}` : undefined}
 				/>
-				<kbd class="rounded border border-line px-1.5 text-xs text-muted">Esc</kbd>
+				<kbd class="rounded-md bg-active px-1.5 font-mono text-[11px] text-muted">Esc</kbd>
 			</div>
-			<ul id="search-results" class="min-h-0 flex-1 overflow-y-auto py-1" role="listbox" aria-label="Results">
+			<ul id="search-results" class="min-h-0 flex-1 overflow-y-auto p-1.5" role="listbox" aria-label="Results">
 				{#each results as item, index (item.id)}
 					{#if index === 0 || results[index - 1].group !== item.group}
-						<li class="px-3 pt-2 pb-1 text-xs tracking-wide text-muted uppercase" role="presentation">{item.group}</li>
+						<li class="px-2.5 pt-2.5 pb-1 text-xs text-muted" role="presentation">{item.group}</li>
 					{/if}
 					<li
 						id="search-result-{index}"
 						role="option"
 						aria-selected={index === selected}
-						class={['mx-1 flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm', index === selected && 'bg-neutral-800']}
+						class={['flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm', index === selected && 'bg-active']}
 						onmousemove={() => (selected = index)}
 						onclick={() => choose(item)}
 						data-testid="search-result"
 					>
-						<item.icon class="size-4 shrink-0 text-accent" />
+						<item.icon class="size-4 shrink-0 text-muted" />
 						<span class="min-w-0 flex-1 truncate">{item.label}</span>
 						{#if item.detail}<span class="max-w-[40%] shrink-0 truncate text-xs text-muted">{item.detail}</span>{/if}
 					</li>
@@ -221,7 +221,7 @@
 					<li class="px-3 py-6 text-center text-sm text-muted">Nothing found</li>
 				{/each}
 			</ul>
-			<p class="border-t border-line px-3 py-2 text-xs text-muted">
+			<p class="border-t border-line px-4 py-2.5 text-xs text-muted">
 				Only finds messages already opened in this browser.
 			</p>
 		</div>

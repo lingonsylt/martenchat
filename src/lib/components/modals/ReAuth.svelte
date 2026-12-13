@@ -46,5 +46,5 @@
 	<button class="btn btn-accent" disabled={submitting}>{submitting ? 'Unlocking…' : 'Unlock'}</button>
 </form>
 <form {...deleteThisSession.for('reauth')} class="mt-3 text-center">
-	<button class="text-xs text-muted underline hover:text-white">Sign out instead</button>
+	<button class="text-xs text-muted underline hover:text-fg">Sign out instead</button>
 </form>
