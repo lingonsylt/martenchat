@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getRoomKey } from '#lib/client/keys.svelte.ts';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import { openModal } from '#lib/client/modal.svelte.ts';
 	import { setMember } from '#lib/client/state.svelte.ts';
 	import { decryptString } from '#lib/client/crypto.ts';
@@ -17,7 +17,7 @@
 	const { params, children }: LayoutProps = $props();
 
 	const room = $derived(await getRoom(params.roomId));
-	const key = $derived(getRoomKey(room.id));
+	const key = $derived(keys.awaitRoom(room.id));
 
 	const avatarOf = (member: (typeof room.memberships)[number]) =>
 		member.avatarFileId && member.avatarKeyEncrypted

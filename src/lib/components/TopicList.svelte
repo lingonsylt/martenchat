@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { thenRefresh } from '#lib/client/refresh.ts';
 	import { openModal } from '#lib/client/modal.svelte.ts';
-	import { getRoomKey } from '#lib/client/keys.svelte.ts';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import { attempt } from '#lib/client/toast.svelte.ts';
 	import { isTopicUnread } from '#lib/client/unread.svelte.ts';
 	import type { Topics } from '#lib/types.ts';
@@ -24,7 +24,7 @@
 
 	const { roomId, topics, isOwner }: Props = $props();
 
-	const key = $derived(getRoomKey(roomId));
+	const key = $derived(keys.awaitRoom(roomId));
 
 	const rename = async (topic: Topics[number]) => {
 		const roomKey = await key;

@@ -6,7 +6,7 @@
 		encryptSymmetricKeySymmetrical,
 		parseRoomConnectorCode
 	} from '#lib/client/crypto.ts';
-	import { getMasterKey, setRoomKey } from '#lib/client/keys.svelte.ts';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import { closeModal } from '#lib/client/modal.svelte.ts';
 	import { buildMembershipProfile, getAccountAvatar, loadProfileDefaults, type AvatarChoice } from '#lib/client/profile.ts';
 	import { attempt, toast } from '#lib/client/toast.svelte.ts';
@@ -79,7 +79,7 @@
 		const { code: connectorCode, verifier, roomId, roomKey } = preview;
 		submitting = true;
 		await attempt(async () => {
-			const masterKey = await getMasterKey();
+			const masterKey = await keys.awaitMaster();
 			const profile = await buildMembershipProfile({ name, avatar, account, masterKey, roomKey });
 			const roomKeyEncrypted = await encryptSymmetricKeySymmetrical(masterKey, roomKey);
 
@@ -97,7 +97,7 @@
 				toast('Join request sent. You will be told when the owner answers', 'success');
 				return;
 			}
-			setRoomKey(roomId, roomKey);
+			keys.setRoom(roomId, roomKey);
 			await refreshRoomBeforeOpening(getRoom(roomId));
 			await goto(resolve('/(main)/room/[roomId]', { roomId }));
 		});

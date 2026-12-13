@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { thenRefresh } from '#lib/client/refresh.ts';
 	import { encryptString } from '#lib/client/crypto.ts';
 	import { uploadAttachment } from '#lib/client/files.ts';
 	import { attempt, toast } from '#lib/client/toast.svelte.ts';
@@ -9,7 +8,7 @@
 	import type { Message } from '#lib/types.ts';
 	import ReplyPreview from './ReplyPreview.svelte';
 	import type { UUID } from 'crypto';
-	import { getTopicMessages, sendMessage, sendTyping } from '../../routes/api/messages.remote';
+	import { sendMessage, sendTyping } from '../../routes/api/messages.remote';
 
 	interface Props {
 		key: MaybePendingKey;
@@ -95,7 +94,8 @@
 
 			const contentEncrypted = await encryptString(roomKey, trimmed);
 			const replyToId = replyTo?.id;
-			await thenRefresh(sendMessage({ topicId, contentEncrypted, replyToId, attachments }), getTopicMessages({ topicId }));
+			// The message list updates through its live query (getLiveMessages)
+			await sendMessage({ topicId, contentEncrypted, replyToId, attachments });
 			input = '';
 			files = [];
 			lastTypingAt = 0;

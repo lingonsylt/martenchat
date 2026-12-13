@@ -1,7 +1,7 @@
 import { createEncryptedKeyPair, decryptString, encryptString } from '#lib/client/crypto.ts';
 import { rewrapAvatar, uploadAvatar, type EncryptedFileRef } from '#lib/client/files.ts';
 import { trimToLimit } from '#lib/limits.ts';
-import { getMasterKey } from '#lib/client/keys.svelte.ts';
+import { keys } from '#lib/client/keys.svelte.ts';
 import { setKeyPair } from '../../routes/api/account.remote';
 
 // What avatar a membership should get: a copy of the profile avatar, a new image, or none
@@ -29,7 +29,7 @@ export const decryptProfileName = (account: Account, masterKey: CryptoKey) =>
 
 // Defaults for a new membership profile: a copy of the user's profile
 export const loadProfileDefaults = async (account: Account) => {
-	const name = await getMasterKey()
+	const name = await keys.awaitMaster()
 		.then((key) => decryptProfileName(account, key))
 		.catch(() => '');
 	const avatar: AvatarChoice = getAccountAvatar(account) ? { kind: 'profile' } : { kind: 'none' };

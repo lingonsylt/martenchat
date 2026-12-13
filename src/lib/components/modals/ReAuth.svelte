@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { deriveAuthKey, deriveMasterKey, passphraseToKey } from '#lib/client/crypto.ts';
-	import { setMasterKey } from '#lib/client/keys.svelte.ts';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import { closeModal } from '#lib/client/modal.svelte.ts';
 	import { errorMessage } from '#lib/client/toast.svelte.ts';
 	import { KeyRound } from '@lucide/svelte';
@@ -22,7 +22,7 @@
 				passphrase = '';
 				error = 'Wrong passphrase';
 			} else {
-				setMasterKey(await deriveMasterKey(baseKey));
+				keys.setMaster(await deriveMasterKey(baseKey));
 				closeModal();
 			}
 		} catch (err) {

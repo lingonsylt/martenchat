@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { thenRefresh } from '#lib/client/refresh.ts';
 	import { uploadAvatar } from '#lib/client/files.ts';
-	import { getMasterKey } from '#lib/client/keys.svelte.ts';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import { getAccountAvatar } from '#lib/client/profile.ts';
 	import { attempt } from '#lib/client/toast.svelte.ts';
 	import { ImageUp, Trash2, UserRound } from '@lucide/svelte';
@@ -11,7 +11,7 @@
 	import Avatar from '../Avatar.svelte';
 
 	const account = $derived(await getAccountData());
-	const masterKey = getMasterKey();
+	const masterKey = keys.awaitMaster();
 
 	// The name form needs the master key, which only exists in the browser
 	let mounted = $state(false);

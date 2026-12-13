@@ -1,20 +1,49 @@
-import type { UUID } from "crypto";
 import { clearSearchIndex } from "./search-index";
 
-type MaybeKey = CryptoKey | null | undefined
+// Decrypted keys, in memory only. `getMaster` / `getRoom` return what is there right now (for
+// reactive reads), `awaitMaster` / `awaitRoom` wait until the key has been set
+class KeyChain {
+	masterKey = $state<CryptoKey | null>(null)
+	roomKeys = $state<Record<string, CryptoKey | null>>({})
 
-interface Secrets {
-	masterKey: MaybeKey
-	roomKeys: Record<UUID, MaybeKey>
+	getMaster() {
+		return this.masterKey
+	}
+
+	async awaitMaster() {
+		return this.getMaster() ?? waitForKey('master')
+	}
+
+	getRoom(roomId: string) {
+		return this.roomKeys[roomId]
+	}
+
+	async awaitRoom(roomId: string) {
+		return this.getRoom(roomId) ?? waitForKey(roomId)
+	}
+
+	setMaster(key: CryptoKey) {
+		this.masterKey = key
+		settleWaiter('master', key)
+	}
+
+	setRoom(roomId: string, key: CryptoKey) {
+		this.roomKeys[roomId] = key
+		settleWaiter(roomId, key)
+	}
+
+	clearKeys() {
+		this.masterKey = null
+		Object.keys(this.roomKeys).forEach((roomId) => this.clearRoomKey(roomId))
+		clearSearchIndex()
+	}
+
+	clearRoomKey(roomId: string) {
+		delete this.roomKeys[roomId]
+	}
 }
 
-const secrets: Secrets = $state({
-	masterKey: null,
-	roomKeys: {}
-});
-
-export const rawGetMasterKey = () => secrets.masterKey
-export const rawGetRoomKey = (roomId: string) => secrets.roomKeys[roomId as UUID]
+export const keys = new KeyChain()
 
 // Not UI state: internal promise bookkeeping, intentionally non-reactive
 // eslint-disable-next-line svelte/prefer-svelte-reactivity
@@ -34,30 +63,4 @@ const settleWaiter = (keyId: string, key: CryptoKey) => {
 	if (!waiter) return
 	waiter.resolve(key)
 	waiters.delete(keyId)
-
-}
-export const getMasterKey = async () =>
-	rawGetMasterKey() ?? waitForKey('master')
-
-
-export const getRoomKey = async (roomId: string) =>
-	rawGetRoomKey(roomId) ?? waitForKey(roomId)
-
-
-export const setMasterKey = (key: CryptoKey) => {
-	secrets.masterKey = key
-	settleWaiter('master', key)
-}
-
-export const setRoomKey = (roomId: string, key: CryptoKey) => {
-	secrets.roomKeys[roomId as UUID] = key
-	settleWaiter(roomId, key)
-}
-
-export const clearRoomKey = (roomId: string) => delete secrets.roomKeys[roomId as UUID]
-
-export const clearKeys = () => {
-	secrets.masterKey = null
-	Object.entries(secrets.roomKeys).forEach(((x) => clearRoomKey(x[0])))
-	clearSearchIndex()
 }

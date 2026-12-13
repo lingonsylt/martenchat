@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { deriveAuthKey, passphraseToKey } from '#lib/client/crypto.ts';
-	import { clearKeys } from '#lib/client/keys.svelte.ts';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import { closeModal } from '#lib/client/modal.svelte.ts';
 	import { attempt } from '#lib/client/toast.svelte.ts';
 	import { goto } from '$app/navigation';
@@ -20,7 +20,7 @@
 		});
 		submitting = false;
 		if (done) {
-			clearKeys();
+			keys.clearKeys();
 			closeModal();
 			await goto(resolve('/auth'));
 		}

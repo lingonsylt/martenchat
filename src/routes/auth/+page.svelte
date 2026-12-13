@@ -5,7 +5,7 @@
 		encryptString,
 		passphraseToKey
 	} from '#lib/client/crypto.ts';
-	import { setMasterKey } from '#lib/client/keys.svelte.ts';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import { errorMessage } from '#lib/client/toast.svelte.ts';
 	import { trimToLimit } from '#lib/limits.ts';
 	import LimitedInput from '#lib/components/LimitedInput.svelte';
@@ -33,7 +33,7 @@
 		const { ok } = await login({ accountNumber, authKey });
 		if (!ok) throw new Error('Sign in failed');
 
-		setMasterKey(await deriveMasterKey(baseKey));
+		keys.setMaster(await deriveMasterKey(baseKey));
 		await goto(resolve('/(main)'));
 	};
 
@@ -53,7 +53,7 @@
 		const result = await register({ nameEncrypted, authKey });
 		if (!result.ok) throw new Error(result.error ?? 'Registration failed');
 
-		setMasterKey(masterKey);
+		keys.setMaster(masterKey);
 		await goto(resolve('/(main)/account'));
 	};
 

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { refreshRoomBeforeOpening, thenRefresh } from '#lib/client/refresh.ts';
 	import { encryptSymmetricKeySymmetrical } from '#lib/client/crypto.ts';
-	import { getMasterKey, setRoomKey } from '#lib/client/keys.svelte.ts';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import { closeModal } from '#lib/client/modal.svelte.ts';
 	import { buildMembershipProfile, getAccountAvatar, loadProfileDefaults, type AvatarChoice } from '#lib/client/profile.ts';
 	import { attempt } from '#lib/client/toast.svelte.ts';
@@ -35,7 +35,7 @@
 		e.preventDefault();
 		submitting = true;
 		await attempt(async () => {
-			const masterKey = await getMasterKey();
+			const masterKey = await keys.awaitMaster();
 			const profile = await buildMembershipProfile({ name, avatar, account, masterKey, roomKey });
 			const roomKeyEncrypted = await encryptSymmetricKeySymmetrical(masterKey, roomKey);
 
@@ -46,7 +46,7 @@
 				avatar: profile.avatar
 			}), getMemberships(), getInvites());
 
-			setRoomKey(roomId, roomKey);
+			keys.setRoom(roomId, roomKey);
 			closeModal();
 			await refreshRoomBeforeOpening(getRoom(roomId));
 			await goto(resolve('/(main)/room/[roomId]', { roomId }));

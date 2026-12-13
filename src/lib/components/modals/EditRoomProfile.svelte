@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { thenRefresh } from '#lib/client/refresh.ts';
 	import { decryptString } from '#lib/client/crypto.ts';
-	import { getMasterKey, getRoomKey } from '#lib/client/keys.svelte.ts';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import { closeModal } from '#lib/client/modal.svelte.ts';
 	import { buildMembershipProfile, getAccountAvatar, type AvatarChoice } from '#lib/client/profile.ts';
 	import { attempt } from '#lib/client/toast.svelte.ts';
@@ -25,7 +25,7 @@
 	const account = $derived(await getAccountData());
 
 	const currentName = await untrack(() =>
-		getRoomKey(roomId)
+		keys.awaitRoom(roomId)
 			.then((key) => decryptString(key, nameEncrypted))
 			.catch(() => '')
 	);
@@ -42,8 +42,8 @@
 				name,
 				avatar,
 				account,
-				masterKey: await getMasterKey(),
-				roomKey: await getRoomKey(roomId)
+				masterKey: await keys.awaitMaster(),
+				roomKey: await keys.awaitRoom(roomId)
 			});
 			await thenRefresh(updateMembershipProfile({ roomId, ...profile }), getRoom(roomId));
 			closeModal();

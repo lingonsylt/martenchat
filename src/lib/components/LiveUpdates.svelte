@@ -2,7 +2,7 @@
 	// Listens for live events from the server and refreshes whatever they affect. Also shows
 	// notifications for new messages outside the open topic. Renders nothing
 	import { decryptString } from '#lib/client/crypto.ts';
-	import { clearKeys, rawGetRoomKey } from '#lib/client/keys.svelte.ts';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import { desktopNotificationsEnabled, emitLiveEvent, type ClientLiveEvent } from '#lib/client/live.ts';
 	import { refreshRoomBeforeOpening } from '#lib/client/refresh.ts';
 	import { toast } from '#lib/client/toast.svelte.ts';
@@ -12,7 +12,6 @@
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import { getAccountData, getInvites, getMyJoinRequests, getUserConnectors } from '../../routes/api/account.remote';
-	import { getTopicMessages } from '../../routes/api/messages.remote';
 	import { getRoom } from '../../routes/api/rooms.remote';
 	import { getMemberships } from '../../routes/(main)/remote';
 
@@ -39,7 +38,7 @@
 		const topic = room?.topics.find((t) => t.id === topicId);
 		if (!room || !topic) return null;
 		// Not waiting for the key: events are handled in order, and keys are missing while locked
-		const key = rawGetRoomKey(roomId);
+		const key = keys.getRoom(roomId);
 		if (!key) return null;
 		return { room: await decryptString(key, room.nameEncrypted), topic: await decryptString(key, topic.nameEncrypted) };
 	};
@@ -65,8 +64,8 @@
 		emitLiveEvent(event);
 		switch (event.type) {
 			case 'message': {
+				// The open topic's messages update by themselves (getLiveMessages)
 				const viewing = page.params.topicId === event.topicId;
-				if (viewing) getTopicMessages({ topicId: event.topicId }).refresh();
 				if (event.action === 'created') {
 					// Updates the unread markers
 					getMemberships().refresh();
@@ -99,7 +98,7 @@
 			case 'removed': {
 				const name = await (async () => {
 					const room = memberships.find((m) => m.room?.id === event.roomId)?.room;
-					const key = rawGetRoomKey(event.roomId);
+					const key = keys.getRoom(event.roomId);
 					return room && key ? decryptString(key, room.nameEncrypted) : 'a room';
 				})().catch(() => 'a room');
 				if (page.params.roomId === event.roomId) await goto(resolve('/(main)'));
@@ -137,11 +136,11 @@
 				break;
 			case 'banned':
 				toast('Your account was banned for breaking the rules of too many rooms', 'error');
-				clearKeys();
+				keys.clearKeys();
 				await goto(resolve('/auth'));
 				break;
 			case 'signedOut':
-				clearKeys();
+				keys.clearKeys();
 				await goto(resolve('/auth'));
 				break;
 		}
@@ -152,7 +151,6 @@
 		getMemberships().refresh();
 		getInvites().refresh();
 		if (page.params.roomId) getRoom(page.params.roomId).refresh();
-		if (page.params.topicId) getTopicMessages({ topicId: page.params.topicId }).refresh();
 		emitLiveEvent({ type: 'reconnected' });
 	};
 
@@ -181,7 +179,7 @@
 						await getAccountData().refresh();
 					} catch {
 						// Signed out
-						clearKeys();
+						keys.clearKeys();
 						await goto(resolve('/auth'));
 						return;
 					}

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { thenRefresh } from '#lib/client/refresh.ts';
 	import { encryptString, encryptSymmetricKeySymmetrical, generateSymmetricKey } from '#lib/client/crypto.ts';
-	import { getMasterKey } from '#lib/client/keys.svelte.ts';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import { closeModal } from '#lib/client/modal.svelte.ts';
 	import { buildMembershipProfile, getAccountAvatar, loadProfileDefaults, type AvatarChoice } from '#lib/client/profile.ts';
 	import { attempt } from '#lib/client/toast.svelte.ts';
@@ -33,7 +33,7 @@
 			const trimmedName = trimToLimit('name', roomName.trim());
 			if (!trimmedName) throw new Error('Please enter a room name');
 
-			const masterKey = await getMasterKey();
+			const masterKey = await keys.awaitMaster();
 			const roomKey = await generateSymmetricKey();
 
 			const roomNameEncrypted = await encryptString(roomKey, trimmedName);

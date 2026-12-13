@@ -9,7 +9,7 @@
 		importPublicKey,
 		isConnectorCode
 	} from '#lib/client/crypto.ts';
-	import { getRoomKey } from '#lib/client/keys.svelte.ts';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import { closeModal } from '#lib/client/modal.svelte.ts';
 	import { attempt } from '#lib/client/toast.svelte.ts';
 	import { goto } from '$app/navigation';
@@ -43,7 +43,7 @@
 	}
 	const { roomId, roomName }: Props = $props();
 
-	const roomKey = $derived(getRoomKey(roomId));
+	const roomKey = $derived(keys.awaitRoom(roomId));
 	const connectors = $derived(await getRoomConnectors(roomId));
 
 	const room = $derived(await getRoom(roomId));

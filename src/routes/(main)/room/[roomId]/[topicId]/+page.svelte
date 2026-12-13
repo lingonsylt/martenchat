@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { thenRefresh } from '#lib/client/refresh.ts';
-	import { getRoomKey } from '#lib/client/keys.svelte.js';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import { attempt } from '#lib/client/toast.svelte.ts';
 	import Message from '#lib/components/Message.svelte';
 	import MessageInput from '#lib/components/MessageInput.svelte';
@@ -14,7 +13,7 @@
 	import type { UUID } from 'crypto';
 	import { onMount, tick } from 'svelte';
 	import type { PageProps } from './$types';
-	import { deleteMessage, editMessage, getTopicMessages } from '../../../../api/messages.remote';
+	import { deleteMessage, editMessage, getLiveMessages, getTopicMessages } from '../../../../api/messages.remote';
 	import { encryptString } from '#lib/client/crypto.ts';
 	import { onLiveEvent } from '#lib/client/live.ts';
 	import { verifyRoomKey } from '#lib/client/contract.ts';
@@ -28,8 +27,9 @@
 
 	const room = $derived(await getRoom(params.roomId));
 	const topic = $derived(room.topics.find((t) => t.id === params.topicId));
-	const latest = $derived(await getTopicMessages({ topicId: params.topicId }));
-	const key = $derived(getRoomKey(params.roomId));
+	// The newest page, kept up to date by the server
+	const latest = $derived(await getLiveMessages({ topicId: params.topicId }));
+	const key = $derived(keys.awaitRoom(params.roomId));
 
 	// Older pages, loaded on demand (newest first, like the query results)
 	let older = $state<Messages>([]);
@@ -105,8 +105,8 @@
 		if (topic) markSeen(params.topicId, topic.lastMessageAt);
 	});
 
-	// New and edited messages arrive through the refreshed query (see LiveUpdates), but deleted
-	// messages may also be on older pages
+	// New, edited and deleted messages arrive through the live query, but deleted messages may also
+	// be on older pages
 	$effect(() => {
 		const topicId = params.topicId;
 		return onLiveEvent((event) => {
@@ -148,16 +148,16 @@
 	};
 
 	const removeMessage = async (id: string) => {
-		await thenRefresh(deleteMessage(id), getTopicMessages({ topicId: params.topicId }));
+		await deleteMessage(id);
 		older = older.filter((m) => m.id !== id);
 		unindexMessage(id);
 	};
 
 	const changeMessage = async (id: string, text: string) => {
 		const contentEncrypted = await encryptString(await key, text);
-		await thenRefresh(editMessage({ messageId: id, contentEncrypted }), getTopicMessages({ topicId: params.topicId }));
+		const edited = await editMessage({ messageId: id, contentEncrypted });
 		const index = older.findIndex((m) => m.id === id);
-		if (index !== -1) older[index] = { ...older[index], contentEncrypted, edited: true };
+		if (index !== -1) older[index] = edited;
 	};
 </script>
 

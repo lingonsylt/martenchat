@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { encryptString } from '#lib/client/crypto.ts';
-	import { getMasterKey } from '#lib/client/keys.svelte.ts';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import { thenRefresh } from '#lib/client/refresh.ts';
 	import { decryptProfileName, type Account } from '#lib/client/profile.ts';
 	import { attempt } from '#lib/client/toast.svelte.ts';
@@ -15,7 +15,7 @@
 	}
 	const { account }: Props = $props();
 
-	const masterKey = getMasterKey();
+	const masterKey = keys.awaitMaster();
 	const currentName = await untrack(() =>
 		masterKey.then((key) => decryptProfileName(account, key)).catch(() => '')
 	);

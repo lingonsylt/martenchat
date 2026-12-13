@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { decryptSymmetricKeySymmetrical } from '#lib/client/crypto.ts';
-	import { getMasterKey, rawGetMasterKey, setRoomKey } from '#lib/client/keys.svelte.ts';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import { openModal } from '#lib/client/modal.svelte.ts';
 	import { ensureKeyPair } from '#lib/client/profile.ts';
 	import { toastError } from '#lib/client/toast.svelte.ts';
@@ -19,7 +19,7 @@
 
 	let { children }: LayoutProps = $props();
 
-	const masterKey = getMasterKey();
+	const masterKey = keys.awaitMaster();
 
 	let search = $state<SearchPalette>();
 
@@ -41,12 +41,12 @@
 			if (!room) continue;
 			masterKey
 				.then((key) => decryptSymmetricKeySymmetrical(key, membership.roomKeyEncrypted))
-				.then((roomKey) => setRoomKey(room.id, roomKey))
+				.then((roomKey) => keys.setRoom(room.id, roomKey))
 				.catch(toastError);
 		}
 	});
 
-	const rawMasterKey = $derived(rawGetMasterKey());
+	const rawMasterKey = $derived(keys.getMaster());
 
 	// The master key only lives in memory, so it has to be re-derived after a reload
 	$effect(() => {

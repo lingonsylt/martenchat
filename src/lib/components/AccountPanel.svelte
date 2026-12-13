@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getMasterKey } from '#lib/client/keys.svelte.ts';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import { getAccountAvatar, type Account } from '#lib/client/profile.ts';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
@@ -13,7 +13,7 @@
 
 	const { account }: Props = $props();
 
-	const masterKey = getMasterKey();
+	const masterKey = keys.awaitMaster();
 	const active = $derived(page.url.pathname === '/account');
 </script>
 

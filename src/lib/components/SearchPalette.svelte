@@ -2,7 +2,7 @@
 	// Universal search, opened with Ctrl+K (or Cmd+K). Searches rooms, topics, actions and the
 	// messages decrypted in this browser. Everything is encrypted, so all searching happens here
 	import { decryptString } from '#lib/client/crypto.ts';
-	import { rawGetRoomKey } from '#lib/client/keys.svelte.ts';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import { openModal } from '#lib/client/modal.svelte.ts';
 	import { searchMessages } from '#lib/client/search-index.ts';
 	import type { Memberships } from '#lib/types.ts';
@@ -43,7 +43,7 @@
 	];
 
 	const decryptName = async (roomId: string, encrypted: Uint8Array) => {
-		const key = rawGetRoomKey(roomId);
+		const key = keys.getRoom(roomId);
 		return key ? decryptString(key, encrypted).catch(() => null) : null;
 	};
 

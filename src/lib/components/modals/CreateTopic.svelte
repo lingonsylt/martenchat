@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { thenRefresh } from '#lib/client/refresh.ts';
 	import { encryptString } from '#lib/client/crypto.ts';
-	import { getRoomKey } from '#lib/client/keys.svelte.ts';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import { closeModal } from '#lib/client/modal.svelte.ts';
 	import { attempt } from '#lib/client/toast.svelte.ts';
 	import { trimToLimit } from '#lib/limits.ts';
@@ -28,7 +28,7 @@
 			const trimmedName = trimToLimit('name', name.trim());
 			if (!trimmedName) throw new Error('Please enter a topic name');
 
-			const nameEncrypted = await encryptString(await getRoomKey(currentRoomId), trimmedName);
+			const nameEncrypted = await encryptString(await keys.awaitRoom(currentRoomId), trimmedName);
 			const { topicId } = await thenRefresh(
 				createTopic({ roomId: currentRoomId, nameEncrypted }),
 				getRoom(currentRoomId)

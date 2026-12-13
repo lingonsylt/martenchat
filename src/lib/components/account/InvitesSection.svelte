@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { thenRefresh } from '#lib/client/refresh.ts';
 	import { decryptPrivateKey, decryptString, decryptSymmetricKeyAsymmetrical } from '#lib/client/crypto.ts';
-	import { getMasterKey } from '#lib/client/keys.svelte.ts';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import { openModal } from '#lib/client/modal.svelte.ts';
 	import { attempt } from '#lib/client/toast.svelte.ts';
 	import { Check, Mail, X } from '@lucide/svelte';
@@ -14,7 +14,7 @@
 	// Invites carry the room key encrypted with the user's public key
 	const privateKey = $derived(
 		account.privateKeyEncrypted
-			? getMasterKey().then((masterKey) => decryptPrivateKey(masterKey, account.privateKeyEncrypted!))
+			? keys.awaitMaster().then((masterKey) => decryptPrivateKey(masterKey, account.privateKeyEncrypted!))
 			: null
 	);
 

@@ -1,7 +1,7 @@
 <script lang="ts">
 	// The members of a room, with report counts, and removal for the owner
 	import { decryptString } from '#lib/client/crypto.ts';
-	import { getRoomKey } from '#lib/client/keys.svelte.ts';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import { thenRefresh } from '#lib/client/refresh.ts';
 	import { attempt } from '#lib/client/toast.svelte.ts';
 	import { Crown, Flag, UserMinus } from '@lucide/svelte';
@@ -15,7 +15,7 @@
 	const { roomId }: Props = $props();
 
 	const room = $derived(await getRoom(roomId));
-	const key = $derived(getRoomKey(roomId));
+	const key = $derived(keys.awaitRoom(roomId));
 
 	type Member = (typeof room.memberships)[number];
 

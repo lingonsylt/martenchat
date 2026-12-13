@@ -1,7 +1,7 @@
 <script lang="ts">
 	// The user's pending requests to join rooms, which they can take back
 	import { decryptString, decryptSymmetricKeySymmetrical } from '#lib/client/crypto.ts';
-	import { getMasterKey } from '#lib/client/keys.svelte.ts';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import { thenRefresh } from '#lib/client/refresh.ts';
 	import { attempt } from '#lib/client/toast.svelte.ts';
 	import { DoorOpen, X } from '@lucide/svelte';
@@ -12,7 +12,7 @@
 	// The request holds the room key encrypted with the master key, like a membership
 	const roomName = async (request: (typeof requests)[number]) => {
 		if (!request.room) return 'A deleted room';
-		const roomKey = await decryptSymmetricKeySymmetrical(await getMasterKey(), request.roomKeyEncrypted);
+		const roomKey = await decryptSymmetricKeySymmetrical(await keys.awaitMaster(), request.roomKeyEncrypted);
 		return decryptString(roomKey, request.room.nameEncrypted);
 	};
 

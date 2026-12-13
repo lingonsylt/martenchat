@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { openModal } from '#lib/client/modal.svelte.ts';
-	import { getRoomKey } from '#lib/client/keys.svelte.ts';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import { isRoomUnread } from '#lib/client/unread.svelte.ts';
 	import type { Memberships } from '#lib/types.ts';
 	import { page } from '$app/state';
@@ -33,7 +33,7 @@
 				class={['nav-link', page.params.roomId === room.id && 'active']}
 			>
 				<Hash class="size-4 shrink-0 text-accent" />
-				<span class="truncate"><Cryptext encr={room.nameEncrypted} key={getRoomKey(room.id)} kind="name" /></span>
+				<span class="truncate"><Cryptext encr={room.nameEncrypted} key={keys.awaitRoom(room.id)} kind="name" /></span>
 				{#if isRoomUnread({ topics: room.topics.filter((t) => t.id !== page.params.topicId) })}
 					<span class="ml-auto size-2 shrink-0 rounded-full bg-accent" title="Unread messages" data-testid="unread"></span>
 				{/if}

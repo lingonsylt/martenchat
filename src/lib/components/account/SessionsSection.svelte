@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { thenRefresh } from '#lib/client/refresh.ts';
-	import { clearKeys } from '#lib/client/keys.svelte.ts';
+	import { keys } from '#lib/client/keys.svelte.ts';
 	import { attempt } from '#lib/client/toast.svelte.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -23,7 +23,7 @@
 			return true;
 		});
 		if (done) {
-			clearKeys();
+			keys.clearKeys();
 			await goto(resolve('/auth'));
 		}
 	};
@@ -56,7 +56,7 @@
 		{/each}
 	</ul>
 	<div class="flex flex-wrap gap-2">
-		<form {...deleteThisSession} onsubmit={() => clearKeys()}>
+		<form {...deleteThisSession} onsubmit={() => keys.clearKeys()}>
 			<button class="btn"><LogOut class="size-4 text-accent" /> Sign out</button>
 		</form>
 		<button class="btn btn-danger" onclick={signOutEverywhere}>Sign out everywhere</button>
