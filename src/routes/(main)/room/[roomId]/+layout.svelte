@@ -9,7 +9,8 @@
 	import RoomSettings from '#lib/components/modals/RoomSettings.svelte';
 	import MemberList from '#lib/components/MemberList.svelte';
 	import Members from '#lib/components/modals/Members.svelte';
-	import { Settings, UserPen, Users } from '@lucide/svelte';
+	import { isMembersOpen, toggleMembers } from '#lib/client/ui.svelte.ts';
+	import { Lock, Settings, UserPen, Users, X } from '@lucide/svelte';
 	import type { LayoutProps } from './$types';
 	import { page } from '$app/state';
 	import { getRoom } from '../../../api/rooms.remote';
@@ -52,46 +53,65 @@
 
 <div class="flex min-w-0 flex-1">
 	<!-- On small screens, either the topic list or the open topic is shown -->
-	<aside class={['w-full shrink-0 flex-col border-r border-line md:flex md:w-56', page.params.topicId ? 'hidden' : 'flex']}>
-		<header class="flex items-center gap-1 border-b border-line px-4 py-3">
-			<h1 class="flex-1 truncate text-lg" data-testid="room-name">
+	<aside
+		class={[
+			'min-w-0 flex-1 flex-col md:flex md:w-60 md:flex-none max-md:panel max-md:my-2 max-md:mr-2',
+			page.params.topicId ? 'hidden' : 'flex'
+		]}
+	>
+		<header class="px-5 pt-5 pb-1">
+			<h1 class="truncate text-[17px] tracking-tight" data-testid="room-name">
 				<Cryptext encr={room.nameEncrypted} {key} kind="name" />
 			</h1>
-			<button
-				class="btn-icon lg:hidden"
-				aria-label="Show members"
-				title="Members"
-				onclick={() => openModal(Members, { roomId: room.id })}
-			>
-				<Users class="size-4" />
+			<p class="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
+				<Lock class="size-3 text-accent" />
+				Encrypted · {room.memberships.length} member{room.memberships.length === 1 ? '' : 's'}
+			</p>
+		</header>
+		<TopicList topics={room.topics} roomId={room.id} isOwner={room.isOwner} />
+		<div class="flex flex-col gap-0.5 p-2.5">
+			<button class="nav-link text-sm lg:hidden" onclick={() => openModal(Members, { roomId: room.id })}>
+				<Users class="size-4 text-muted" /> Members
 			</button>
-			<button class="btn-icon" aria-label="Edit my room profile" title="Edit my room profile" onclick={editProfile}>
-				<UserPen class="size-4" />
+			<button class="nav-link text-sm" onclick={editProfile}>
+				<UserPen class="size-4 text-muted" /> Edit my room profile
 			</button>
 			{#if room.isOwner}
-				<button class="btn-icon relative" aria-label="Room settings" title="Room settings" onclick={openSettings}>
-					<Settings class="size-4" />
+				<button class="nav-link text-sm" onclick={openSettings}>
+					<Settings class="size-4 text-muted" /> Room settings
 					{#if room.joinRequests.length > 0}
 						<span
-							class="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-warn"
+							class="ml-auto rounded-full bg-warn-bg px-2 text-[11px] leading-5 text-warn"
 							title="{room.joinRequests.length} join request{room.joinRequests.length === 1 ? '' : 's'}"
 							data-testid="join-requests-badge"
-						></span>
+						>
+							{room.joinRequests.length}
+						</span>
 					{/if}
 				</button>
 			{/if}
-		</header>
-		<TopicList topics={room.topics} roomId={room.id} isOwner={room.isOwner} />
+		</div>
 	</aside>
 
-	<div class={['min-w-0 flex-1 md:flex', page.params.topicId ? 'flex' : 'hidden']}>
+	<div
+		class={[
+			'panel my-2 mr-2 min-w-0 flex-1 overflow-hidden max-md:m-1.5 md:flex',
+			page.params.topicId ? 'flex' : 'hidden',
+			isMembersOpen() && 'lg:mr-0'
+		]}
+	>
 		{@render children()}
 	</div>
 
-	<aside class="hidden w-56 shrink-0 flex-col border-l border-line lg:flex" aria-label="Members">
-		<h2 class="section-title border-b border-line px-4 py-4">
-			<Users class="size-4 text-accent" /> Members · {room.memberships.length}
-		</h2>
-		<MemberList roomId={room.id} />
-	</aside>
+	{#if isMembersOpen()}
+		<aside class="hidden w-60 shrink-0 flex-col lg:flex" aria-label="Members">
+			<header class="flex items-center gap-2 px-5 pt-6 pb-2 text-xs text-muted">
+				<h2 class="font-normal">Members · {room.memberships.length}</h2>
+				<button class="btn-icon ml-auto" aria-label="Hide members" title="Hide members" onclick={toggleMembers}>
+					<X class="size-4" />
+				</button>
+			</header>
+			<MemberList roomId={room.id} />
+		</aside>
+	{/if}
 </div>

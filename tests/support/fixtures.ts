@@ -90,8 +90,14 @@ export const login = async (page: Page, user: User, accountNumber = user.account
 	await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/);
 };
 
+/** Opens the menu behind the + in the room rail, with "Create room" and "Join room" */
+export const openRoomMenu = async (page: Page) => {
+	await page.getByRole('button', { name: 'Create or join a room' }).click();
+};
+
 export const createRoom = async (page: Page, roomName = uniqueName('room')) => {
-	await page.getByRole('button', { name: 'Create room' }).click();
+	await openRoomMenu(page);
+	await page.getByRole('menuitem', { name: 'Create room' }).click();
 	const dialog = page.getByRole('dialog');
 	await dialog.getByLabel('Room name').fill(roomName);
 	await dialog.getByRole('button', { name: 'Create' }).click();
@@ -162,7 +168,8 @@ export const createRoomConnector = async (page: Page, uses: 'Single use' | 'Unli
 };
 
 export const joinWithCode = async (page: Page, code: string) => {
-	await page.getByRole('button', { name: 'Join room' }).click();
+	await openRoomMenu(page);
+	await page.getByRole('menuitem', { name: 'Join room' }).click();
 	const dialog = page.getByRole('dialog');
 	await dialog.getByLabel('Room connector code').fill(code);
 	await dialog.getByRole('button', { name: 'Continue' }).click();

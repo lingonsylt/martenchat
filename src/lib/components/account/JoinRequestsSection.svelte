@@ -4,7 +4,6 @@
 	import { getMasterKey } from '#lib/client/keys.svelte.ts';
 	import { thenRefresh } from '#lib/client/refresh.ts';
 	import { attempt } from '#lib/client/toast.svelte.ts';
-	import { DoorOpen, X } from '@lucide/svelte';
 	import { cancelJoinRequest, getMyJoinRequests } from '../../../routes/api/account.remote';
 
 	const requests = $derived(await getMyJoinRequests());
@@ -21,14 +20,14 @@
 </script>
 
 {#if requests.length > 0}
-	<section class="flex flex-col gap-3 border-b border-line p-6">
-		<h2 class="section-title"><DoorOpen class="size-4 text-warn" /> Pending join requests</h2>
-		<ul class="flex flex-col divide-y divide-line rounded border border-line">
+	<section class="flex scroll-mt-6 flex-col gap-3 border-t border-line py-7 first:border-t-0 first:pt-0">
+		<h2 class="section-title">Pending join requests</h2>
+		<ul class="flex flex-col divide-y divide-line rounded-xl bg-card">
 			{#each requests as request (request.id)}
-				<li class="flex items-center gap-3 px-3 py-2" data-testid="my-join-request">
+				<li class="flex items-center gap-3 px-3.5 py-2.5" data-testid="my-join-request">
 					<span class="min-w-0 flex-1 truncate">
 						{#await roomName(request)}
-							<span class="text-neutral-600">…</span>
+							<span class="text-faint">…</span>
 						{:then name}
 							{name}
 						{:catch}
@@ -36,7 +35,7 @@
 						{/await}
 					</span>
 					<span class="text-xs text-muted">{new Date(String(request.createdAt)).toLocaleDateString()}</span>
-					<button class="btn" onclick={() => cancel(request.id)}><X class="size-4 text-danger" /> Withdraw</button>
+					<button class="btn btn-ghost" onclick={() => cancel(request.id)}>Withdraw</button>
 				</li>
 			{/each}
 		</ul>

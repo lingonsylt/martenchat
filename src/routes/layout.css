@@ -1,24 +1,124 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/forms';
 
-/* Black theme: pure black background, white text, grey section borders and colored accents */
-@theme {
+/*
+ * Two themes, dark (default) and light, picked with data-theme on <html> (see app.html and
+ * src/lib/client/theme.svelte.ts). The outer frame (rail, topic column, members) uses the rail color,
+ * the content sits on an inset panel. Colors are variables so utilities follow the theme.
+ */
+:root {
+	--rail: #09090b;
+	--panel: #101013;
+	--card: #17171b;
+	--hover: #16161a;
+	--active: #1c1c21;
+	--line: #1f1f25;
+	--fg: #ededef;
+	--fg2: #d4d4d8;
+	--muted: #8b8b93;
+	--faint: #52525b;
+	--accent: #67e8f9;
+	--accent-strong: #a5f3fc;
+	--on-accent: #0b0b0d;
+	--success: #86efac;
+	--success-bg: #16271d;
+	--danger: #fb7185;
+	--danger-bg: #2a1418;
+	--warn: #f5c07a;
+	--warn-bg: #33291b;
+	--field: #0d0d10;
+	--field-line: #2a2a31;
+	--overlay: rgb(0 0 0 / 0.62);
+	--edge: 0 0 0 1px #1a1a1f;
+	--shadow: 0 24px 60px rgb(0 0 0 / 0.5);
+	--tint-1-bg: #1f3236;
+	--tint-1-fg: #67e8f9;
+	--tint-2-bg: #3a2f22;
+	--tint-2-fg: #f5c07a;
+	--tint-3-bg: #352434;
+	--tint-3-fg: #e7a6e0;
+	--tint-4-bg: #23293a;
+	--tint-4-fg: #9fb4f5;
+	--tint-5-bg: #1c2d22;
+	--tint-5-fg: #86efac;
+	color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+	--rail: #ebe8e1;
+	--panel: #f9f8f5;
+	--card: #ffffff;
+	--hover: #f0ede7;
+	--active: #ffffff;
+	--line: #e3e0d8;
+	--fg: #1c1b19;
+	--fg2: #36342f;
+	--muted: #6b6862;
+	--faint: #a8a49b;
+	--accent: #0f766e;
+	--accent-strong: #115e59;
+	--on-accent: #ffffff;
+	--success: #15803d;
+	--success-bg: #e3f2e7;
+	--danger: #be123c;
+	--danger-bg: #fbe7eb;
+	--warn: #8a5a12;
+	--warn-bg: #f6ead3;
+	--field: #ffffff;
+	--field-line: #d9d5cc;
+	--overlay: rgb(40 35 25 / 0.32);
+	--edge: 0 0 0 1px #e3e0d8, 0 1px 3px rgb(30 25 15 / 0.05);
+	--shadow: 0 24px 60px rgb(30 25 15 / 0.18);
+	--tint-1-bg: #d6e7e4;
+	--tint-1-fg: #0f766e;
+	--tint-2-bg: #f3e2c7;
+	--tint-2-fg: #8a5a12;
+	--tint-3-bg: #efd9ec;
+	--tint-3-fg: #8a3c80;
+	--tint-4-bg: #dbe2f5;
+	--tint-4-fg: #34489a;
+	--tint-5-bg: #dcefe0;
+	--tint-5-fg: #15803d;
+	color-scheme: light;
+}
+
+@theme inline {
 	--font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
 	--font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-	--color-accent: var(--color-cyan-400);
-	--color-accent-strong: var(--color-cyan-300);
-	--color-success: var(--color-emerald-400);
-	--color-danger: var(--color-rose-400);
-	--color-warn: var(--color-amber-300);
-	--color-muted: var(--color-neutral-400);
-	--color-line: var(--color-neutral-700);
+	--color-rail: var(--rail);
+	--color-panel: var(--panel);
+	--color-card: var(--card);
+	--color-hover: var(--hover);
+	--color-active: var(--active);
+	--color-line: var(--line);
+	--color-fg: var(--fg);
+	--color-fg2: var(--fg2);
+	--color-muted: var(--muted);
+	--color-faint: var(--faint);
+	--color-accent: var(--accent);
+	--color-accent-strong: var(--accent-strong);
+	--color-on-accent: var(--on-accent);
+	--color-success: var(--success);
+	--color-success-bg: var(--success-bg);
+	--color-danger: var(--danger);
+	--color-danger-bg: var(--danger-bg);
+	--color-warn: var(--warn);
+	--color-warn-bg: var(--warn-bg);
+	--color-field: var(--field);
+	--color-field-line: var(--field-line);
+	--color-overlay: var(--overlay);
+}
+
+@utility panel {
+	border-radius: var(--radius-2xl);
+	background-color: var(--panel);
+	box-shadow: var(--edge);
 }
 
 @layer base {
 	html,
 	body {
-		@apply bg-black text-white antialiased;
-		color-scheme: dark;
+		@apply bg-rail text-fg antialiased;
 	}
 
 	button,
@@ -31,9 +131,9 @@
 	}
 
 	/*
-	 * Dark form controls. @tailwindcss/forms emits its (white) base styles after ours in the same
-	 * layer, so every selector here starts with :root to outrank it regardless of order. Utility
-	 * classes still win since they live in a later layer.
+	 * Form controls. @tailwindcss/forms emits its base styles after ours in the same layer, so every
+	 * selector here starts with :root to outrank it regardless of order. Utility classes still win
+	 * since they live in a later layer.
 	 */
 	:root
 		:is(
@@ -55,36 +155,36 @@
 			select,
 			textarea
 		) {
-		@apply rounded border-line bg-neutral-950 text-neutral-100 transition-colors placeholder:text-neutral-500 hover:border-neutral-500;
+		@apply rounded-lg border-field-line bg-field text-fg transition-colors placeholder:text-faint hover:border-muted;
 
 		&:focus {
-			@apply border-accent ring-accent ring-offset-black;
+			@apply border-accent ring-1 ring-accent ring-offset-0;
 		}
 
 		&:disabled {
-			@apply cursor-not-allowed opacity-50 hover:border-line;
+			@apply cursor-not-allowed opacity-50 hover:border-field-line;
 		}
 
 		&:autofill {
-			-webkit-text-fill-color: var(--color-neutral-100);
-			box-shadow: inset 0 0 0 100px var(--color-neutral-900);
-			caret-color: var(--color-neutral-100);
+			-webkit-text-fill-color: var(--fg);
+			box-shadow: inset 0 0 0 100px var(--card);
+			caret-color: var(--fg);
 		}
 	}
 
 	:root select option {
-		@apply bg-neutral-950 text-neutral-100;
+		@apply bg-field text-fg;
 	}
 
 	:root input:where([type='checkbox'], [type='radio']) {
-		@apply border-neutral-500 bg-neutral-950 text-accent;
+		@apply border-field-line bg-field text-accent;
 
 		&:checked {
 			@apply border-transparent bg-current;
 		}
 
 		&:focus {
-			@apply ring-accent ring-offset-black;
+			@apply ring-accent ring-offset-panel;
 		}
 	}
 
@@ -99,40 +199,57 @@
 	}
 
 	::selection {
-		@apply bg-accent text-black;
+		@apply bg-accent text-on-accent;
 	}
 }
 
 @layer components {
 	.btn {
-		@apply inline-flex items-center justify-center gap-2 rounded border border-line px-3 py-1.5 text-sm transition-colors hover:border-white;
+		@apply inline-flex items-center justify-center gap-2 rounded-lg border border-field-line bg-card px-3 py-1.5 text-sm text-fg transition-colors hover:border-muted;
 	}
 
 	.btn-accent {
-		@apply border-accent text-accent hover:bg-accent hover:text-black;
+		@apply border-transparent bg-accent font-medium text-on-accent hover:border-transparent hover:bg-accent-strong;
 	}
 
 	.btn-danger {
-		@apply border-danger text-danger hover:bg-danger hover:text-black;
+		@apply border-danger bg-transparent text-danger hover:border-danger hover:bg-danger hover:text-on-accent;
+	}
+
+	.btn-ghost {
+		@apply border-transparent bg-transparent text-fg2 hover:border-transparent hover:bg-hover hover:text-fg;
 	}
 
 	.btn-icon {
-		@apply inline-flex items-center justify-center rounded p-1 text-muted transition-colors hover:text-white;
+		@apply inline-flex items-center justify-center rounded-md p-1 text-muted transition-colors hover:bg-hover hover:text-fg;
+	}
+
+	/* Round icon buttons of the room rail */
+	.rail-button {
+		@apply flex size-10 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-hover hover:text-fg;
 	}
 
 	.section-title {
-		@apply flex items-center gap-2 text-xs font-semibold tracking-wider text-muted uppercase;
+		@apply flex items-center gap-2 text-[15px] font-semibold text-fg;
+	}
+
+	.label {
+		@apply px-2.5 pb-1.5 text-xs text-muted;
 	}
 
 	.nav-link {
-		@apply flex items-center gap-2 rounded px-2 py-1 text-neutral-200 transition-colors hover:bg-neutral-900 hover:text-white;
+		@apply flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-fg2 transition-colors hover:bg-hover hover:text-fg;
 	}
 
 	.nav-link.active {
-		@apply bg-neutral-900 text-accent;
+		@apply bg-active font-medium text-fg;
 	}
 
 	.code {
-		@apply rounded border border-line bg-neutral-950 px-2 py-1 font-mono text-xs break-all text-warn;
+		@apply rounded-md bg-card px-2 py-1 font-mono text-sm tracking-wider break-all text-accent;
+	}
+
+	.badge {
+		@apply inline-flex min-w-4.5 shrink-0 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] leading-4.5 font-semibold text-on-accent;
 	}
 }

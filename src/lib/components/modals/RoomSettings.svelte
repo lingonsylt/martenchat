@@ -163,7 +163,7 @@
 	<h2 class="text-lg">Settings for <span class="text-accent">{roomName}</span></h2>
 
 	<section class="flex flex-col gap-2">
-		<h3 class="section-title"><Pencil class="size-4 text-accent" /> Room name</h3>
+		<h3 class="section-title"><Pencil class="size-4 text-muted" /> Room name</h3>
 		<form class="flex gap-2" onsubmit={rename}>
 			<LimitedInput bind:input={newName} kind="name" required class="min-w-0 flex-1" aria-label="Room name" />
 			<button class="btn" disabled={busy}>Rename</button>
@@ -172,7 +172,7 @@
 
 	{#if room.joinRequests.length > 0}
 		<section class="flex flex-col gap-2 border-t border-line pt-4">
-			<h3 class="section-title"><DoorOpen class="size-4 text-warn" /> Join requests</h3>
+			<h3 class="section-title"><DoorOpen class="size-4 text-muted" /> Join requests</h3>
 			<ul class="flex flex-col divide-y divide-line rounded border border-line">
 				{#each room.joinRequests as request (request.id)}
 					<li class="flex items-center gap-2 px-3 py-2" data-testid="join-request">
@@ -193,7 +193,7 @@
 	{/if}
 
 	<section class="flex flex-col gap-2 border-t border-line pt-4">
-		<h3 class="section-title"><UserPlus class="size-4 text-accent" /> Invite a user</h3>
+		<h3 class="section-title"><UserPlus class="size-4 text-muted" /> Invite a user</h3>
 		<p class="text-sm text-muted">Enter the code from their account page.</p>
 		<form class="flex gap-2" onsubmit={invite}>
 			<NumericInput
@@ -210,7 +210,7 @@
 
 	<section class="flex flex-col gap-2 border-t border-line pt-4">
 		<h3 class="section-title">
-			<Cable class="size-4 text-success" /> Room connectors
+			<Cable class="size-4 text-muted" /> Room connectors
 			<HelpTip label="About room connectors">Anyone with a room connector code can join this room.</HelpTip>
 		</h3>
 		<div class="flex flex-wrap items-center gap-2">
@@ -243,7 +243,7 @@
 	{#if room.bans.length > 0}
 		<section class="flex flex-col gap-2 border-t border-line pt-4">
 			<h3 class="section-title">
-				<Ban class="size-4 text-danger" /> Removed by votes
+				<Ban class="size-4 text-muted" /> Removed by votes
 				<HelpTip label="About removals">
 					Members reported for breaking the room's rules. They cannot join again unless you allow it.
 				</HelpTip>
@@ -265,7 +265,7 @@
 	{/if}
 
 	<section class="flex flex-col gap-2 border-t border-line pt-4">
-		<h3 class="section-title"><Crown class="size-4 text-warn" /> Transfer ownership</h3>
+		<h3 class="section-title"><Crown class="size-4 text-muted" /> Transfer ownership</h3>
 		{#if otherMembers.length === 0}
 			<p class="text-sm text-muted">There is nobody to transfer the room to yet.</p>
 		{:else}
@@ -282,7 +282,7 @@
 	</section>
 
 	<section class="flex flex-col gap-2 border-t border-line pt-4">
-		<h3 class="section-title"><Trash2 class="size-4 text-danger" /> Delete room</h3>
+		<h3 class="section-title"><Trash2 class="size-4 text-muted" /> Delete room</h3>
 		<button class="btn btn-danger w-fit" onclick={removeRoom}>Delete room</button>
 	</section>
 </div>

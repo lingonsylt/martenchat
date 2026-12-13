@@ -91,9 +91,9 @@
 <article
 	id="message-{message.id}"
 	class={[
-		'group relative flex scroll-mt-16 gap-3 px-4 hover:bg-neutral-950',
-		compact ? 'py-0.5' : 'pt-2 pb-0.5',
-		highlighted && 'bg-neutral-900 ring-1 ring-accent ring-inset'
+		'group relative flex scroll-mt-16 gap-3 px-4 transition-colors hover:bg-hover md:px-6',
+		compact ? 'py-0.5' : 'pt-2.5 pb-0.5',
+		highlighted && 'bg-active ring-1 ring-accent ring-inset'
 	]}
 	data-testid="message"
 >
@@ -108,50 +108,51 @@
 	{:else}
 		<Avatar avatar={author?.avatar ?? null} wrappingKey={key} nameEncrypted={author?.nameEncrypted ?? null} />
 	{/if}
-	<div class="flex min-w-0 flex-1 flex-col gap-1">
-		{#if replyTo !== undefined}
-			{#if replyTo}
-				<a href="#message-{replyTo.id}" class="min-w-0 hover:underline" data-testid="reply-to">
-					<ReplyPreview message={replyTo} {key} />
-				</a>
-			{:else}
-				<span data-testid="reply-to"><ReplyPreview message={null} {key} /></span>
-			{/if}
-		{/if}
+	<div class="flex min-w-0 flex-1 flex-col gap-0.5">
 		{#if !editing}
 			<span
-				class="absolute -top-3 right-4 z-10 flex gap-1 rounded border border-line bg-black p-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100"
+				class="absolute -top-3.5 right-4 z-10 flex gap-0.5 rounded-lg border border-line bg-card p-0.5 opacity-0 shadow-sm group-hover:opacity-100 focus-within:opacity-100 md:right-6"
 			>
 				<button class="btn-icon" aria-label="Reply" onclick={() => onReply(message)}>
-					<Reply class="size-3.5 text-accent" />
+					<Reply class="size-3.5" />
 				</button>
 				{#if mine}
 					{#if message.contentEncrypted.length > 28}
 						<button class="btn-icon" aria-label="Edit message" onclick={startEditing}>
-							<Pencil class="size-3.5 text-accent" />
+							<Pencil class="size-3.5" />
 						</button>
 					{/if}
-					<button class="btn-icon" aria-label="Delete message" onclick={remove}>
-						<Trash2 class="size-3.5 text-danger" />
+					<button class="btn-icon hover:text-danger" aria-label="Delete message" onclick={remove}>
+						<Trash2 class="size-3.5" />
 					</button>
 				{/if}
 			</span>
 		{/if}
 		{#if !compact}
-		<div class="flex items-baseline gap-2 text-sm">
-			{#if author}
-				<span class={['font-semibold', mine ? 'text-accent' : 'text-white']}>
-					<Cryptext encr={author.nameEncrypted} {key} kind="name" />
-				</span>
-				{#if author.isOwner}<Crown class="size-3 self-center text-warn" aria-label="Owner" />{/if}
-			{:else}
-				<span class="font-semibold text-muted italic">deleted user</span>
+			<div class="flex items-baseline gap-2 text-sm">
+				{#if author}
+					<span class={['font-semibold', mine ? 'text-accent' : 'text-fg']}>
+						<Cryptext encr={author.nameEncrypted} {key} kind="name" />
+					</span>
+					{#if author.isOwner}<Crown class="size-3 self-center text-warn" aria-label="Owner" />{/if}
+				{:else}
+					<span class="font-semibold text-muted italic">deleted user</span>
+				{/if}
+				<time class="text-[11px] text-muted" datetime={time.toISOString()} title={time.toLocaleString()}>
+					{time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+				</time>
+				{#if message.edited}<span class="text-[11px] text-muted">(edited)</span>{/if}
+			</div>
+			<!-- Replies are never compact (see the topic page) -->
+			{#if replyTo !== undefined}
+				{#if replyTo}
+					<a href="#message-{replyTo.id}" class="my-0.5 min-w-0 hover:opacity-80" data-testid="reply-to">
+						<ReplyPreview message={replyTo} {key} />
+					</a>
+				{:else}
+					<span class="my-0.5" data-testid="reply-to"><ReplyPreview message={null} {key} /></span>
+				{/if}
 			{/if}
-			<time class="text-xs text-muted" datetime={time.toISOString()} title={time.toLocaleString()}>
-				{time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-			</time>
-			{#if message.edited}<span class="text-xs text-muted">(edited)</span>{/if}
-		</div>
 		{/if}
 		{#if editing}
 			<div class="flex flex-col gap-1">
@@ -168,9 +169,9 @@
 				<p class="text-xs text-muted">Enter to save · Shift+Enter for a new line · Escape to cancel</p>
 			</div>
 		{:else if message.contentEncrypted.length > 28}
-			<p class="break-words whitespace-pre-wrap" data-testid="message-content">
+			<p class="leading-relaxed break-words whitespace-pre-wrap text-fg2" data-testid="message-content">
 				{#await checked}
-					<span class="text-neutral-600">…</span>
+					<span class="text-faint">…</span>
 				{:then { text }}
 					{#if text !== null}
 						<span>{trimToLimit('message', text)}</span>

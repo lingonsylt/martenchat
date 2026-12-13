@@ -49,12 +49,12 @@
 	const typists = $derived([...typing.keys()].map((id) => getMember(id)).filter((member) => member !== undefined));
 </script>
 
-<p class="h-5 px-4 text-xs text-muted" aria-live="polite" data-testid="typing">
+<p class="h-5 px-5 text-xs text-muted md:px-7" aria-live="polite" data-testid="typing">
 	{#if typists.length > 3}
 		Several people are typing…
 	{:else if typists.length > 0}
 		{#each typists as member, index (member)}
-			{#if index > 0}{index === typists.length - 1 ? ' and ' : ', '}{/if}<span class="text-neutral-300"
+			{#if index > 0}{index === typists.length - 1 ? ' and ' : ', '}{/if}<span class="text-fg2"
 				><Cryptext encr={member.nameEncrypted} {key} kind="name" /></span
 			>{/each}
 		{typists.length === 1 ? 'is' : 'are'} typing…

@@ -2,6 +2,7 @@ import {
 	createRoom,
 	createTopic,
 	expect,
+	openRoomMenu,
 	register,
 	sendMessage,
 	test
@@ -33,7 +34,8 @@ test('profile picture is copied to new room profiles', async ({ page }) => {
 	await page.getByTestId('avatar-input').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: PNG });
 	await expect(page.locator('img[src^="blob:"]')).toHaveCount(2);
 
-	await page.getByRole('button', { name: 'Create room' }).click();
+	await openRoomMenu(page);
+	await page.getByRole('menuitem', { name: 'Create room' }).click();
 	const dialog = page.getByRole('dialog');
 	await expect(dialog.getByLabel('Use my profile picture')).toBeChecked();
 	await dialog.getByLabel('Room name').fill('Pictures');

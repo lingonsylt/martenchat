@@ -107,7 +107,7 @@
 
 <form
 	bind:this={form}
-	class={['flex flex-col gap-2 border-t p-3', dragging ? 'border-accent bg-neutral-950' : 'border-line']}
+	class="px-3 pb-3 md:px-5 md:pb-5"
 	onsubmit={handleSubmit}
 	ondragover={(e) => {
 		if (e.dataTransfer?.types.includes('Files')) {
@@ -118,49 +118,60 @@
 	ondragleave={() => (dragging = false)}
 	ondrop={onDrop}
 >
-	{#if replyTo}
-		<div class="flex items-center gap-2 rounded border border-line px-2 py-1" data-testid="replying-to">
-			<span class="shrink-0 text-xs text-muted">Replying to</span>
-			<span class="min-w-0 flex-1"><ReplyPreview message={replyTo} {key} /></span>
-			<button type="button" class="btn-icon -my-1" aria-label="Cancel reply" onclick={onCancelReply}>
-				<X class="size-3" />
+	<div
+		class={[
+			'flex flex-col gap-2 rounded-xl border bg-card p-1.5 transition-colors focus-within:border-accent',
+			dragging ? 'border-accent' : 'border-field-line'
+		]}
+	>
+		{#if replyTo}
+			<div class="mx-1 mt-1 flex items-center gap-2 rounded-lg bg-active px-2.5 py-1.5" data-testid="replying-to">
+				<span class="shrink-0 text-xs text-muted">Replying to</span>
+				<span class="min-w-0 flex-1"><ReplyPreview message={replyTo} {key} /></span>
+				<button type="button" class="btn-icon -my-1" aria-label="Cancel reply" onclick={onCancelReply}>
+					<X class="size-3.5" />
+				</button>
+			</div>
+		{/if}
+		{#if files.length > 0}
+			<ul class="mx-1 mt-1 flex flex-wrap gap-2">
+				{#each files as file, index (index)}
+					<li class="flex items-center gap-1.5 rounded-lg bg-active py-1 pr-1 pl-2.5 text-xs">
+						<Paperclip class="size-3 text-muted" />
+						<span class="max-w-40 truncate">{file.name}</span>
+						<button
+							type="button"
+							class="btn-icon"
+							aria-label="Remove {file.name}"
+							onclick={() => (files = files.filter((_, i) => i !== index))}
+						>
+							<X class="size-3" />
+						</button>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+		<div class="flex items-end gap-1">
+			<label class="btn-icon size-9 shrink-0 cursor-pointer" title="Attach files" aria-label="Attach files">
+				<Paperclip class="size-[18px]" />
+				<input type="file" multiple class="sr-only" onchange={pickFiles} data-testid="attachment-input" />
+			</label>
+			<textarea
+				class="field-sizing-content max-h-48 min-h-9 min-w-0 flex-1 resize-none border-0 bg-transparent px-1 py-2 leading-5 focus:ring-0"
+				rows="1"
+				placeholder="Send an encrypted message"
+				aria-label="Message"
+				bind:value={input}
+				onkeydown={onKeydown}
+				onpaste={onPaste}
+			></textarea>
+			<button
+				class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-on-accent transition-colors hover:bg-accent-strong"
+				disabled={sending}
+				aria-label="Send"
+			>
+				<SendHorizontal class="size-4" />
 			</button>
 		</div>
-	{/if}
-	{#if files.length > 0}
-		<ul class="flex flex-wrap gap-2">
-			{#each files as file, index (index)}
-				<li class="flex items-center gap-1 rounded border border-line px-2 py-1 text-xs">
-					<Paperclip class="size-3 text-accent" />
-					<span class="max-w-40 truncate">{file.name}</span>
-					<button
-						type="button"
-						class="btn-icon -my-1"
-						aria-label="Remove {file.name}"
-						onclick={() => (files = files.filter((_, i) => i !== index))}
-					>
-						<X class="size-3" />
-					</button>
-				</li>
-			{/each}
-		</ul>
-	{/if}
-	<div class="flex gap-2">
-		<label class="btn cursor-pointer" title="Attach files" aria-label="Attach files">
-			<Paperclip class="size-4 text-accent" />
-			<input type="file" multiple class="sr-only" onchange={pickFiles} data-testid="attachment-input" />
-		</label>
-		<textarea
-			class="field-sizing-content max-h-48 min-h-0 min-w-0 flex-1 resize-none"
-			rows="1"
-			placeholder="Send an encrypted message"
-			aria-label="Message"
-			bind:value={input}
-			onkeydown={onKeydown}
-			onpaste={onPaste}
-		></textarea>
-		<button class="btn btn-accent" disabled={sending} aria-label="Send">
-			<SendHorizontal class="size-4" />
-		</button>
 	</div>
 </form>

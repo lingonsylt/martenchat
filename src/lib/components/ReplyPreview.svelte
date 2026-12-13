@@ -2,7 +2,6 @@
 	// One line quoting the message being replied to
 	import { getMember } from '#lib/client/state.svelte.ts';
 	import type { MaybePendingKey, Message } from '#lib/types.ts';
-	import { CornerUpLeft } from '@lucide/svelte';
 	import Cryptext from './Cryptext.svelte';
 
 	interface Props {
@@ -15,10 +14,9 @@
 	const author = $derived(message?.authorId ? getMember(message.authorId) : undefined);
 </script>
 
-<span class="flex min-w-0 items-center gap-1.5 text-xs text-muted">
-	<CornerUpLeft class="size-3 shrink-0 text-accent" />
+<span class="flex min-w-0 items-center gap-1.5 border-l-2 border-line pl-2.5 text-[13px] text-muted">
 	{#if message}
-		<span class="shrink-0 font-semibold text-neutral-300">
+		<span class="shrink-0 font-medium text-fg2">
 			{#if author}<Cryptext encr={author.nameEncrypted} {key} kind="name" />{:else}deleted user{/if}
 		</span>
 		<span class="truncate">

@@ -22,7 +22,7 @@
 	const created = $derived(new Date(String(createdAt)).toLocaleString());
 </script>
 
-<li class="flex flex-col gap-2 px-3 py-2" data-testid="connector">
+<li class="flex flex-col gap-2 px-3.5 py-3" data-testid="connector">
 	<div class="flex items-center gap-2 text-sm">
 		<span class="flex-1 text-muted">
 			{label} · created {created} ·
@@ -31,10 +31,10 @@
 			</span>
 		</span>
 		{#if code}
-			<button class="btn-icon" aria-label="Copy code" onclick={copy}><Copy class="size-4 text-accent" /></button>
+			<button class="btn-icon" aria-label="Copy code" onclick={copy}><Copy class="size-4" /></button>
 		{/if}
-		<button class="btn-icon" aria-label="Delete connector" onclick={() => attempt(onDelete, 'Connector deleted')}>
-			<Trash2 class="size-4 text-danger" />
+		<button class="btn-icon hover:text-danger" aria-label="Delete connector" onclick={() => attempt(onDelete, 'Connector deleted')}>
+			<Trash2 class="size-4" />
 		</button>
 	</div>
 	{#if code}
