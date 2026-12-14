@@ -4,7 +4,7 @@
 	import { getMasterKey } from '#lib/client/keys.svelte.ts';
 	import { openModal } from '#lib/client/modal.svelte.ts';
 	import { attempt } from '#lib/client/toast.svelte.ts';
-	import { Check, Mail, X } from '@lucide/svelte';
+	import { Check } from '@lucide/svelte';
 	import { declineInvite, getAccountData, getInvites } from '../../../routes/api/account.remote';
 	import AcceptInvite from '../modals/AcceptInvite.svelte';
 
@@ -37,17 +37,17 @@
 		attempt(() => thenRefresh(declineInvite(inviteId), getInvites()), 'Invite declined');
 </script>
 
-<section id="invites" class="flex flex-col gap-3 border-b border-line p-6">
-	<h2 class="section-title"><Mail class="size-4 text-warn" /> Invites</h2>
+<section id="invites" class="flex scroll-mt-6 flex-col gap-3 border-t border-line py-7 first:border-t-0 first:pt-0">
+	<h2 class="section-title">Invites</h2>
 	{#if invites.length === 0}
 		<p class="text-sm text-muted">No pending invites.</p>
 	{:else}
-		<ul class="flex flex-col divide-y divide-line rounded border border-line">
+		<ul class="flex flex-col divide-y divide-line rounded-xl bg-card">
 			{#each invites as invite (invite.id)}
-				<li class="flex items-center gap-3 px-3 py-2" data-testid="invite">
+				<li class="flex items-center gap-3 px-3.5 py-2.5" data-testid="invite">
 					<span class="flex-1 truncate">
 						{#await openInvite(invite)}
-							<span class="text-neutral-600">…</span>
+							<span class="text-faint">…</span>
 						{:then opened}
 							{opened?.roomName ?? 'Unknown room'}
 						{:catch}
@@ -55,7 +55,7 @@
 						{/await}
 					</span>
 					<button class="btn btn-accent" onclick={() => accept(invite)}><Check class="size-4" /> Accept</button>
-					<button class="btn" onclick={() => decline(invite.id)}><X class="size-4 text-danger" /> Decline</button>
+					<button class="btn btn-ghost" onclick={() => decline(invite.id)}>Decline</button>
 				</li>
 			{/each}
 		</ul>

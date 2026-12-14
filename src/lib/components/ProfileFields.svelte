@@ -59,7 +59,7 @@
 		<input
 			type="file"
 			accept="image/*"
-			class="ml-6 text-xs file:btn file:mr-2 file:bg-black file:text-white"
+			class="ml-6 text-xs file:btn file:mr-2 file:bg-card file:text-fg"
 			onchange={(e) => (file = e.currentTarget.files?.[0] ?? null)}
 		/>
 	{/if}

@@ -8,7 +8,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { MessageSquare, Pencil, Plus, Trash2 } from '@lucide/svelte';
+	import { Pencil, Plus, Trash2 } from '@lucide/svelte';
 	import { decryptString, encryptString } from '#lib/client/crypto.ts';
 	import Rename from './modals/Rename.svelte';
 	import { getRoom } from '../../routes/api/rooms.remote';
@@ -48,21 +48,23 @@
 	};
 </script>
 
-<nav class="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-3" aria-label="Topics">
-	<h2 class="section-title mb-1 px-2">Topics</h2>
+<nav class="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2.5 py-4" aria-label="Topics">
+	<h2 class="label font-normal">Topics</h2>
 	{#if topics.length === 0}
-		<p class="px-2 text-sm text-muted">No topics yet.</p>
+		<p class="px-2.5 text-sm text-muted">No topics yet.</p>
 	{/if}
 	{#each topics as topic (topic.id)}
-		<div class={['nav-link group', page.params.topicId === topic.id && 'active']}>
+		{@const active = page.params.topicId === topic.id}
+		<div class={['nav-link group py-0 pr-1', active && 'active']}>
 			<a
 				href={resolve('/(main)/room/[roomId]/[topicId]', { roomId, topicId: topic.id })}
-				class="flex min-w-0 flex-1 items-center gap-2"
+				class="flex min-w-0 flex-1 items-center gap-2.5 py-2"
+				aria-current={active ? 'page' : undefined}
 			>
-				<MessageSquare class="size-4 shrink-0 text-accent" />
+				<span class={active ? 'text-accent' : 'text-faint'} aria-hidden="true">#</span>
 				<span class="truncate"><Cryptext encr={topic.nameEncrypted} {key} kind="name" /></span>
-				{#if page.params.topicId !== topic.id && isTopicUnread(topic)}
-					<span class="ml-auto size-2 shrink-0 rounded-full bg-accent" title="Unread messages" data-testid="unread"></span>
+				{#if !active && isTopicUnread(topic)}
+					<span class="ml-auto size-1.5 shrink-0 rounded-full bg-accent" title="Unread messages" data-testid="unread"></span>
 				{/if}
 			</a>
 			{#if isOwner}
@@ -71,21 +73,21 @@
 					aria-label="Rename topic"
 					onclick={() => rename(topic)}
 				>
-					<Pencil class="size-3.5 text-accent" />
+					<Pencil class="size-3.5" />
 				</button>
 				<button
-					class="btn-icon opacity-0 group-hover:opacity-100 focus:opacity-100"
+					class="btn-icon opacity-0 group-hover:opacity-100 hover:text-danger focus:opacity-100"
 					aria-label="Delete topic"
 					onclick={() => remove(topic.id)}
 				>
-					<Trash2 class="size-3.5 text-danger" />
+					<Trash2 class="size-3.5" />
 				</button>
 			{/if}
 		</div>
 	{/each}
 	{#if isOwner}
-		<button class="nav-link mt-2 text-sm text-muted" onclick={() => openModal(CreateTopic, { roomId })}>
-			<Plus class="size-4 text-success" /> Create topic
+		<button class="nav-link text-sm text-muted" onclick={() => openModal(CreateTopic, { roomId })}>
+			<Plus class="size-4" /> Create topic
 		</button>
 	{/if}
 </nav>

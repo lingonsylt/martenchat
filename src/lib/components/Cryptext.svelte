@@ -12,7 +12,7 @@
 </script>
 
 {#await patientDecrypt(key, encr)}
-	<span class="text-neutral-600">…</span>
+	<span class="text-faint">…</span>
 {:then text}
 	<span>{trimToLimit(kind, text)}</span>
 {:catch}

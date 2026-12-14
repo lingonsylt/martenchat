@@ -31,9 +31,9 @@
 	};
 </script>
 
-<ul class="flex flex-col gap-1 overflow-y-auto p-3">
+<ul class="flex min-h-0 flex-col gap-0.5 overflow-y-auto px-2.5 pb-3">
 	{#each room.memberships as member (member.id)}
-		<li class="group flex items-center gap-2 rounded px-2 py-1" data-testid="member">
+		<li class="group flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 transition-colors hover:bg-hover" data-testid="member">
 			<Avatar avatar={avatarOf(member)} wrappingKey={key} nameEncrypted={member.nameEncrypted} size="sm" />
 			<span class="min-w-0 flex-1 truncate text-sm">
 				<Cryptext encr={member.nameEncrypted} {key} kind="name" />
@@ -47,16 +47,21 @@
 					<Flag class="size-3" />{member.reportCount}/{room.reportsNeeded}
 				</span>
 			{/if}
+			{#if member.id === room.myMembershipId}
+				<span class="shrink-0 text-[11px] text-muted">you</span>
+			{/if}
 			{#if member.isOwner}
-				<Crown class="size-3.5 shrink-0 text-warn" aria-label="Owner" />
+				<span class="flex shrink-0 items-center gap-1 text-[11px] text-warn">
+					<Crown class="size-3" aria-hidden="true" /><span>owner</span>
+				</span>
 			{:else if room.isOwner}
 				<button
-					class="btn-icon -my-1 opacity-0 group-hover:opacity-100 focus:opacity-100"
+					class="btn-icon -my-1 opacity-0 group-hover:opacity-100 hover:text-danger focus:opacity-100"
 					aria-label="Remove member"
 					title="Remove from room"
 					onclick={() => remove(member)}
 				>
-					<UserMinus class="size-3.5 text-danger" />
+					<UserMinus class="size-3.5" />
 				</button>
 			{/if}
 		</li>

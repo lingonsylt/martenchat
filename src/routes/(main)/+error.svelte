@@ -5,7 +5,7 @@
 	import { CircleAlert } from '@lucide/svelte';
 </script>
 
-<div class="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+<div class="panel m-2 ml-0 flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
 	<CircleAlert class="size-8 text-danger" />
 	<h1 class="text-xl">{page.status}</h1>
 	<p class="text-muted">{page.error?.message ?? 'Something went wrong'}</p>
