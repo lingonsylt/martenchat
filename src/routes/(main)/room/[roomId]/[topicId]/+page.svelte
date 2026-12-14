@@ -5,41 +5,51 @@
 	import MessageInput from '#lib/components/MessageInput.svelte';
 	import TypingIndicator from '#lib/components/TypingIndicator.svelte';
 	import Cryptext from '#lib/components/Cryptext.svelte';
-	import type { Message as MessageData, Messages } from '#lib/types.ts';
+	import type { Message as MessageData } from '#lib/types.ts';
 	import { ChevronLeft, MessageSquare, Users } from '@lucide/svelte';
 	import { openModal } from '#lib/client/modal.svelte.ts';
 	import Members from '#lib/components/modals/Members.svelte';
 	import { resolve } from '$app/paths';
 	import type { UUID } from 'crypto';
-	import { onMount, tick } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import type { PageProps } from './$types';
-	import { deleteMessage, editMessage, getLiveMessages, getTopicMessages } from '../../../../api/messages.remote';
+	import { deleteMessage, editMessage, getLiveMessages } from '../../../../api/messages.remote';
 	import { encryptString } from '#lib/client/crypto.ts';
-	import { onLiveEvent } from '#lib/client/live.ts';
 	import { verifyRoomKey } from '#lib/client/contract.ts';
-	import { unindexMessage } from '#lib/client/search-index.ts';
+	import { messageStore } from '#lib/client/stores.svelte.ts';
 	import { markSeen } from '#lib/client/unread.svelte.ts';
 	import { page } from '$app/state';
-	import { MESSAGE_PAGE_SIZE } from '#lib/limits.ts';
 	import { getRoom } from '../../../../api/rooms.remote';
 
 	const { params }: PageProps = $props();
 
 	const room = $derived(await getRoom(params.roomId));
 	const topic = $derived(room.topics.find((t) => t.id === params.topicId));
-	// The newest page, kept up to date by the server
-	const latest = $derived(await getLiveMessages({ topicId: params.topicId }));
 	const key = $derived(keys.awaitRoom(params.roomId));
 
-	// Older pages, loaded on demand (newest first, like the query results)
-	let older = $state<Messages>([]);
-	let hasMoreOlder = $state(true);
+	// Oldest first (see messageStore)
+	const messages = $derived(messageStore.get(params.topicId));
+	const loaded = $derived(messageStore.store.has(params.topicId));
 	let loadingOlder = $state(false);
 
-	// Oldest first for display, without duplicates between pages
-	const messages = $derived.by(() => {
-		const ids = new Set(latest.map((m) => m.id));
-		return [...latest, ...older.filter((m) => !ids.has(m.id))].reverse();
+	// Load the newest messages and listen for new ones
+	// (untracked: starting the queries reads their state, which would rerun the effect)
+	$effect(() => {
+		const topicId = params.topicId;
+		untrack(() => {
+			attempt(() => messageStore.loadNewest(topicId));
+			messageStore.listenFor(topicId);
+		});
+		return () => messageStore.stopListening();
+	});
+
+	// Messages sent while the live query was disconnected are missed, so load the newest
+	// messages again whenever it (re)connects. (Bun sends the response headers with the first
+	// change, so `connected` only turns true then)
+	const live = $derived(getLiveMessages({ topicId: params.topicId }));
+	$effect(() => {
+		const topicId = params.topicId;
+		if (live.connected) untrack(() => attempt(() => messageStore.loadNewest(topicId)));
 	});
 
 	// Messages are encrypted, so there is nothing to render on the server. Rendering the list only
@@ -77,10 +87,8 @@
 	let stickToBottom = true;
 
 	$effect(() => {
-		// Reset pagination when switching topics
+		// Reset when switching topics
 		void params.topicId;
-		older = [];
-		hasMoreOlder = true;
 		replyingTo = null;
 		stickToBottom = true;
 	});
@@ -99,22 +107,10 @@
 
 	// Everything up to the newest message has been seen (see unread markers)
 	$effect(() => {
-		const newest = latest[0];
+		const newest = messages.at(-1);
 		if (newest) markSeen(params.topicId, newest.createdAt);
 		// lastMessageAt stays put when the newest message is deleted, so mark it too
 		if (topic) markSeen(params.topicId, topic.lastMessageAt);
-	});
-
-	// New, edited and deleted messages arrive through the live query, but deleted messages may also
-	// be on older pages
-	$effect(() => {
-		const topicId = params.topicId;
-		return onLiveEvent((event) => {
-			if (event.type === 'message' && event.topicId === topicId && event.action === 'deleted') {
-				older = older.filter((m) => m.id !== event.messageId);
-				unindexMessage(event.messageId);
-			}
-		});
 	});
 
 	// Search results link to a message: scroll to it once it is rendered
@@ -138,26 +134,18 @@
 
 	const loadOlder = async () => {
 		loadingOlder = true;
-		const offset = latest.length + older.length;
-		const page = await attempt(() => getTopicMessages({ topicId: params.topicId, offset }));
-		if (page) {
-			older = [...older, ...page];
-			hasMoreOlder = page.length === MESSAGE_PAGE_SIZE;
-		}
+		await attempt(() => messageStore.loadHunk(params.topicId));
 		loadingOlder = false;
 	};
 
 	const removeMessage = async (id: string) => {
 		await deleteMessage(id);
-		older = older.filter((m) => m.id !== id);
-		unindexMessage(id);
+		messageStore.remove(params.topicId, id);
 	};
 
 	const changeMessage = async (id: string, text: string) => {
 		const contentEncrypted = await encryptString(await key, text);
-		const edited = await editMessage({ messageId: id, contentEncrypted });
-		const index = older.findIndex((m) => m.id === id);
-		if (index !== -1) older[index] = edited;
+		messageStore.addSingle(params.topicId, await editMessage({ messageId: id, contentEncrypted }));
 	};
 </script>
 
@@ -185,12 +173,12 @@
 	</header>
 
 	<div class="min-h-0 flex-1 overflow-y-auto py-2" bind:this={list} onscroll={onScroll} data-testid="message-list">
-		{#if latest.length >= MESSAGE_PAGE_SIZE && hasMoreOlder}
+		{#if loaded && messageStore.hasOlder(params.topicId)}
 			<div class="flex justify-center py-2">
 				<button class="btn text-xs" onclick={loadOlder} disabled={loadingOlder}>Load older messages</button>
 			</div>
 		{/if}
-		{#if messages.length === 0}
+		{#if loaded && messages.length === 0}
 			<p class="px-4 py-8 text-center text-sm text-muted">No messages yet. Say hi!</p>
 		{/if}
 		{#if mounted}

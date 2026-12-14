@@ -135,3 +135,29 @@ test('members viewing a deleted topic are sent back to the room', async ({ page,
 	await expect(guest.page.getByRole('navigation', { name: 'Topics' })).toContainText('No topics yet');
 	await guest.close();
 });
+
+test('older messages load in hunks, alongside live ones', async ({ page, browser, cdn }) => {
+	test.slow();
+	await register(page);
+	await createRoom(page);
+	await createTopic(page);
+	for (let i = 1; i <= 55; i++) await sendMessage(page, `Message ${i}.`);
+	const code = await createRoomConnector(page, 'Single use');
+
+	// The guest gets the newest hunk
+	const guest = await newUserPage(browser, cdn);
+	await joinRoomWithCode(guest.page, code);
+	await openTopic(guest.page);
+	const messages = guest.page.getByTestId('message');
+	await expect(messages).toHaveCount(50);
+	await expect(messages.last()).toContainText('Message 55.');
+
+	// A live message, then the older hunk: nothing is skipped or shown twice
+	await sendMessage(page, 'Message 56.');
+	await expect(messages).toHaveCount(51);
+	await guest.page.getByRole('button', { name: 'Load older messages' }).click();
+	await expect(messages).toHaveCount(56);
+	await expect(messages.first()).toContainText('Message 1.');
+	await expect(guest.page.getByRole('button', { name: 'Load older messages' })).toBeHidden();
+	await guest.close();
+});

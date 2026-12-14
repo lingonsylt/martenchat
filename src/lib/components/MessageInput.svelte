@@ -7,6 +7,7 @@
 	import { Paperclip, SendHorizontal, X } from '@lucide/svelte';
 	import type { Message } from '#lib/types.ts';
 	import ReplyPreview from './ReplyPreview.svelte';
+	import { messageStore } from '#lib/client/stores.svelte.ts';
 	import type { UUID } from 'crypto';
 	import { sendMessage, sendTyping } from '../../routes/api/messages.remote';
 
@@ -94,8 +95,7 @@
 
 			const contentEncrypted = await encryptString(roomKey, trimmed);
 			const replyToId = replyTo?.id;
-			// The message list updates through its live query (getLiveMessages)
-			await sendMessage({ topicId, contentEncrypted, replyToId, attachments });
+			messageStore.addSingle(topicId, await sendMessage({ topicId, contentEncrypted, replyToId, attachments }));
 			input = '';
 			files = [];
 			lastTypingAt = 0;

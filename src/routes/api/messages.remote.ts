@@ -121,8 +121,8 @@ export const sendTyping = command(uuidSchema(), async (topicId) => {
 	publish({ type: 'typing', roomId: membership.roomId, topicId, membershipId: membership.id })
 })
 
-// Returns a page of messages, newest first. Used for older pages; the newest page is live
-// (getLiveMessages)
+// Returns a hunk of messages, newest first: the newest with offset 0, older ones as the user
+// scrolls up. New messages arrive through getLiveMessages
 export const getTopicMessages = query(
 	v.object({
 		topicId: uuidSchema(),
@@ -142,25 +142,36 @@ const isTopicMessageEvent = (topicId: string) =>
 	(event: LiveEvent): event is Extract<LiveEvent, { type: 'message' }> =>
 		event.type === 'message' && event.topicId === topicId
 
-// The newest page of a topic's messages (newest first), sent again whenever a message in the topic
-// is sent, edited or deleted
+type Message = NonNullable<Awaited<ReturnType<typeof getMessage>>>
+
+// A message by someone else that was sent or edited (with its new content), or deleted
+export type MessageChange = { type: 'saved'; message: Message } | { type: 'deleted'; messageId: string }
+
+// Messages other members send, edit or delete in a topic from now on (see messageStore.listenFor).
+// The user's own changes are not included: the commands return them
 export const getLiveMessages = query.live(
 	v.object({ topicId: uuidSchema() }),
-	async function* ({ topicId }) {
+	async function* ({ topicId }): AsyncGenerator<MessageChange> {
 		const { userId } = getLocals()
 		const { signal } = getRequestEvent().request
 
-		// Subscribe before the first read, so that no change in between is missed
+		const membership = await getMembership(userId, topicId)
+		if (!membership) error(404, 'Topic not found')
+
 		const changes = listen(isTopicMessageEvent(topicId), signal)
-
 		try {
-			while (true) {
-				// Access is checked again on every change: the user may have left the room
+			for await (const event of changes) {
+				if (event.authorMembershipId === membership.id) continue
+				// Checked again on every change: the user may have left the room
 				if (!(await verifyTopicAccess(userId, topicId))) error(404, 'Topic not found')
-				yield await getMessagePage(topicId, 0)
 
-				const { done } = await changes.next()
-				if (done) return
+				if (event.action === 'deleted') {
+					yield { type: 'deleted', messageId: event.messageId }
+				} else {
+					const message = await messagesOf({ id: event.messageId }).first()
+					// Deleted again in the meantime: its deletion follows
+					if (message) yield { type: 'saved', message }
+				}
 			}
 		} finally {
 			await changes.return()
