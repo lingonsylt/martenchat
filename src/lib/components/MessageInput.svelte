@@ -63,6 +63,17 @@
 	};
 
 	let form = $state<HTMLFormElement>();
+	let textarea = $state<HTMLTextAreaElement>();
+
+	// Typing anywhere on the page, outside other fields and dialogs, goes to the message input
+	const onWindowKeydown = (e: KeyboardEvent) => {
+		if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+		if (e.key.length !== 1 || !textarea || document.activeElement === textarea) return;
+		const target = e.target as HTMLElement | null;
+		if (target?.closest('input, textarea, select, button, a, [contenteditable], [role="dialog"]')) return;
+		if (document.querySelector('[role="dialog"]')) return;
+		textarea.focus();
+	};
 
 	// Enter sends, Shift+Enter starts a new line
 	const onKeydown = (e: KeyboardEvent) => {
@@ -104,6 +115,8 @@
 		sending = false;
 	};
 </script>
+
+<svelte:window onkeydown={onWindowKeydown} />
 
 <form
 	bind:this={form}
@@ -161,6 +174,7 @@
 				rows="1"
 				placeholder="Send an encrypted message"
 				aria-label="Message"
+				bind:this={textarea}
 				bind:value={input}
 				onkeydown={onKeydown}
 				onpaste={onPaste}

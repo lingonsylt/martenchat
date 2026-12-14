@@ -8,7 +8,7 @@
 	import type { Memberships } from '#lib/types.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { Hash, LogIn, MessageSquare, MessageSquareText, Plus, Search, Settings } from '@lucide/svelte';
+	import { Hash, Layers, LogIn, MessageSquareText, Plus, Search, Settings } from '@lucide/svelte';
 	import type { Component } from 'svelte';
 	import { tick } from 'svelte';
 	import CreateRoom from './modals/CreateRoom.svelte';
@@ -59,7 +59,7 @@
 			items.push({
 				id: `room-${room.id}`,
 				label: roomName,
-				icon: Hash,
+				icon: Layers,
 				group: 'Rooms',
 				run: () => goto(resolve('/(main)/room/[roomId]', { roomId: room.id }))
 			});
@@ -71,7 +71,7 @@
 					id: `topic-${topic.id}`,
 					label: topicName,
 					detail: roomName,
-					icon: MessageSquare,
+					icon: Hash,
 					group: 'Topics',
 					run: () => goto(resolve('/(main)/room/[roomId]/[topicId]', { roomId: room.id, topicId: topic.id }))
 				});
